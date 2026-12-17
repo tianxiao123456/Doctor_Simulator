@@ -241,7 +241,7 @@ test('mobile viewport shows homepage GitHub link, bottom drawer, 4x2 actions, an
 
     const githubLink = page.locator('#githubRepoLink');
     await expect(githubLink).toBeVisible();
-    await expect(githubLink).toContainText('开源仓库 · GitHub');
+    await expect(githubLink).toContainText('项目仓库 · GitHub');
     await expect(githubLink).toHaveAttribute('href', 'https://github.com/tianxiao123456/Doctor_Simulator');
     await expect(githubLink).toHaveAttribute('target', '_blank');
     await expect(page.locator('.disclaimer-footer')).toHaveCount(0);

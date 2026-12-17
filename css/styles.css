@@ -1806,7 +1806,7 @@
         .night-op-grid {
             grid-template-columns: repeat(2, 1fr);
         }
-        /* ===== 主页现代医疗工作台风格、开局向导底纹衔接、Bento 双栏与 GitHub 开源仓库链接 ===== */
+        /* ===== 主页现代医疗工作台风格、开局向导底纹衔接、Bento 双栏与 GitHub 仓库链接 ===== */
         body.screen-wizard-active {
             background-color: var(--bg);
             background-image:
