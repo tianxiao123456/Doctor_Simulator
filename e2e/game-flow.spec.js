@@ -450,12 +450,68 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
 
     const okNotif = page.locator('.notification-card[data-notif-type="surgery_ok"]').first();
     await expect(okNotif).toBeVisible();
+    await expect(page.locator('.info-block').filter({ hasText: '手术记录' })).toContainText('术后好转');
 
     // Button stays enabled after success; reopening shows -30 repeat surgery warning.
     await expect(page.locator('#btnSurgery')).toBeEnabled();
     await page.locator('#btnSurgery').click();
     await expect(page.locator('.surgery-repeat-warn')).toBeVisible();
     await page.locator('#surgeryCancel').click();
+
+    // A critical patient with only 5 minutes on the clock must still deteriorate
+    // during the 10-minute pre-op preparation instead of receiving a free pause.
+    const prepPatient = await page.evaluate(() => {
+        const appendicitis = getCasePool('general_surgery').find(c => c.id === 'gs_appendicitis_01');
+        const patient = spawnPatient(appendicitis, { allowVariant: true });
+        if (!patient) throw new Error('Failed to spawn pre-op countdown patient');
+        const wardSlot = findFreeSlot(true, false);
+        if (!wardSlot) throw new Error('No free ward slot for pre-op countdown patient');
+        patient.slotKey = wardSlot;
+        patient.status = 'active';
+        patient.critical = true;
+        patient.stabilized = false;
+        patient.severityTier = 5;
+        patient.complexity = -95;
+        patient.deathCountdown = 5;
+        patient.surgeryResolved = false;
+        selectPatient(patient.uid, patient.slotKey);
+
+        // End the overtime window exactly as the 10-minute preparation expires.
+        // This exercises handoff while the patient has died but prep is not yet
+        // cleaned up by schedulePatientSurgery's post-advanceTime guard.
+        gameState.overtimeActive = true;
+        gameState.endMinutes = gameState.gameMinutes - 50;
+        return {
+            uid: patient.uid,
+            slotKey: patient.slotKey,
+            successfulSurgeriesBefore: gameState.successfulSurgeries || 0
+        };
+    });
+    await page.locator('#btnSurgery').click();
+    const prepOption = page.locator('.surgery-option.hint-highlight').first();
+    await expect(prepOption).toBeVisible();
+    await prepOption.click();
+    await page.locator('#surgeryConfirm').click();
+    const prepResult = await page.evaluate(uid => {
+        const patient = gameState.patients.find(item => item.uid === uid);
+        return {
+            status: patient?.status,
+            inSurgery: patient?.inSurgery,
+            preparingSurgery: patient?.preparingSurgery,
+            surgeryState: patient?.surgeryState,
+            deathCountdown: patient?.deathCountdown,
+            surgeryHistoryCount: patient?.surgeryHistory?.length || 0,
+            successfulSurgeries: gameState.successfulSurgeries || 0,
+            screen: gameState.screen
+        };
+    }, prepPatient.uid);
+    expect(prepResult.status).toBe('deceased');
+    expect(prepResult.inSurgery).toBe(false);
+    expect(prepResult.preparingSurgery).toBe(false);
+    expect(prepResult.surgeryState).toBeNull();
+    expect(prepResult.surgeryHistoryCount).toBe(0);
+    expect(prepResult.successfulSurgeries).toBe(prepPatient.successfulSurgeriesBefore);
+    expect(prepResult.screen).toBe('handoff');
 
     expect(pageErrors).toEqual([]);
 });
@@ -502,6 +558,11 @@ test('first-time department selection prompts tutorial, runs spotlight tour, tog
     await page.locator('[data-exam-id]').first().click();
     await page.locator('#examConfirm').click();
     await expect(page.locator('.tutorial-step-count')).toHaveText('6 / 10');
+    const tutorialDiagnosisScoring = await page.evaluate(() =>
+        TUTORIAL_STEPS.find(step => step.id === 'make_diagnosis').bodyHtml
+    );
+    expect(tutorialDiagnosisScoring).toContain('确诊正确 <strong>+50</strong>');
+    expect(tutorialDiagnosisScoring).toContain('误诊 <strong>-80</strong>');
     const penalizedByTutorial = await page.evaluate(() => Boolean(gameState.usedHintsThisShift));
     expect(penalizedByTutorial).toBe(false);
 

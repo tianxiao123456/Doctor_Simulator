@@ -174,7 +174,7 @@
                 taskPrompt: '点击高亮的「开具诊断」，选中诊断并点确认（教学提示不扣分）',
                 bodyHtml: `
                     <ul class="tutorial-bullet-list">
-                        <li><strong>诊断影响</strong>：确诊正确 <strong>+35</strong>，误诊 <strong>-25</strong>；若确诊为跨科疾病，旁边的<code>会诊</code>键会自动点亮。</li>
+                        <li><strong>诊断影响</strong>：确诊正确 <strong>+50</strong>，误诊 <strong>-80</strong>；若确诊为跨科疾病，旁边的<code>会诊</code>键会自动点亮。</li>
                         <li><strong>图鉴收录</strong>：给出诊断后该病例会自动收入「图鉴」，方便随时复盘标准诊疗方案。</li>
                     </ul>`
             },
@@ -1839,9 +1839,9 @@
                 const workflowProgressHtml = buildWorkflowProgressHtml(workflowGuidance);
                 const surgeryHistoryHtml = Array.isArray(p.surgeryHistory) && p.surgeryHistory.length > 0
                     ? `<div class="info-block"><h4>手术记录</h4>${p.surgeryHistory.map((item) => {
-                        const outcomeTag = item.outcome === 'success'
+                        const outcomeTag = item.kind === 'success'
                             ? '（术后好转）'
-                            : (item.outcome === 'redundant' ? '（重复手术）' : '（术后恶化/无指征）');
+                            : (item.kind === 'redundant' ? '（重复手术）' : '（术后恶化/无指征）');
                         return `<p>· ${escapeHtml(item.displayName)}${outcomeTag}</p>`;
                     }).join('')}</div>`
                     : '';

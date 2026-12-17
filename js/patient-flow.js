@@ -656,13 +656,17 @@
 
             const durationMin = Math.max(15, Number(chosenSurgery.durationMin || 35));
             const wasAlreadyResolved = Boolean(p.surgeryResolved);
-            p.inSurgery = true;
+            // Preparation is not surgery: the patient's deterioration and critical
+            // countdown must continue during these 10 minutes.
+            p.preparingSurgery = true;
+            p.inSurgery = false;
             p.surgeryState = {
                 surgeryId: chosenSurgery.id,
                 displayName: chosenSurgery.displayName,
                 correct: Boolean(chosenSurgery.correct),
                 hasSurgicalIndication: Boolean(hasSurgicalIndication),
                 wasAlreadyResolved,
+                preparing: true,
                 scheduledAt: gameState.gameMinutes,
                 durationMin,
                 completeAt: gameState.gameMinutes + 10 + durationMin
@@ -670,8 +674,20 @@
 
             advanceTime(10, 'surgery_prep');
 
-            // If advancing 10 min already ended the shift, settlePendingSurgeriesForHandoff settled it.
-            if (gameState.screen !== 'game' || !p.inSurgery || !p.surgeryState) return;
+            // Handoff may settle a preparation in progress; a patient may also
+            // deteriorate or die before the operation actually begins.
+            if (gameState.screen !== 'game' || p.status !== 'active' ||
+                !p.preparingSurgery || !p.surgeryState) {
+                if (p.preparingSurgery) {
+                    p.preparingSurgery = false;
+                    p.surgeryState = null;
+                }
+                return;
+            }
+
+            p.preparingSurgery = false;
+            p.inSurgery = true;
+            p.surgeryState.preparing = false;
 
             const completeAt = gameState.gameMinutes + durationMin;
             p.surgeryState.completeAt = completeAt;
@@ -688,11 +704,12 @@
 
         function completePatientSurgery(patientId, options = {}) {
             const p = gameState.patients.find(pp => pp.uid === patientId);
-            if (!p || !p.inSurgery || !p.surgeryState) return null;
+            if (!p || (!p.inSurgery && !p.preparingSurgery) || !p.surgeryState) return null;
 
             const state = p.surgeryState;
             const earlyAtHandoff = Boolean(options.earlyAtHandoff);
             p.inSurgery = false;
+            p.preparingSurgery = false;
             p.surgeryState = null;
             if (!Array.isArray(p.surgeryHistory)) p.surgeryHistory = [];
 
@@ -776,7 +793,23 @@
 
         function settlePendingSurgeriesForHandoff() {
             gameState.patients.forEach(p => {
-                if (p && p.inSurgery && p.surgeryState) {
+                if (!p) return;
+
+                // A patient who died or otherwise left active care during pre-op
+                // preparation must not receive a surgery outcome at handoff.
+                if (p.status !== 'active') {
+                    if (p.preparingSurgery || p.inSurgery) {
+                        p.preparingSurgery = false;
+                        p.inSurgery = false;
+                        p.surgeryState = null;
+                        gameState.scheduledEvents = gameState.scheduledEvents.filter(
+                            event => !(event && event.type === 'surgery_complete' && event.patientId === p.uid)
+                        );
+                    }
+                    return;
+                }
+
+                if ((p.inSurgery || p.preparingSurgery) && p.surgeryState) {
                     completePatientSurgery(p.uid, { earlyAtHandoff: true });
                 }
             });
