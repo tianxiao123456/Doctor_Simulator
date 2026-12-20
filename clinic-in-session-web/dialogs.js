@@ -136,7 +136,7 @@ function openExamModal(patientId) {
             <p class="exam-policy-note">精力耗时 ×${(snapshot.effects.timeTenths/10).toFixed(1)} · 熟练减时 ${snapshot.skills.proficiency*3}% · 已计入下方时长。检查并行进行，全部回报后患者返诊。</p>
             <p class="exam-policy-note">${gameState.department === 'psychiatry'
                 ? '完成任一项推荐检查即可拿到检查分。量表不占额外排查额度；其余额外排查前两项免扣，第三项起每项扣 2 分，最多扣 10 分。'
-                : '按推荐检查完成比例计分。病例未配置的项目不提供推测结果。'}</p>
+                : '按推荐检查完成比例计分。补充化验仅在完成医嘱后显示为游戏模拟结果；不等同于到院已完成检查。'}</p>
             ${groups.map(group => `<section class="exam-group">
                 <h3>${escapeHtml(group.title)}</h3>
                 <div class="exam-grid">${group.items.map(entry => {
