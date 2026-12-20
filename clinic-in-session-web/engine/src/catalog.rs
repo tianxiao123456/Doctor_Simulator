@@ -202,12 +202,57 @@ pub(crate) fn checks() -> &'static Vec<V> {
     });
     &DATA
 }
+fn simulated_lab_data() -> &'static V {
+    static DATA: LazyLock<V> = LazyLock::new(|| {
+        serde_json::from_str(include_str!("../../database/simulated-labs.json"))
+            .expect("invalid simulated lab reports")
+    });
+    &DATA
+}
+
+fn lab_alias(id: &str) -> &'static [&'static str] {
+    match id {
+        "renal" | "bun" => &["renal", "bun"],
+        "cmp" | "electrolytes" => &["cmp", "electrolytes"],
+        "ctn" | "trop" => &["ctn", "trop"],
+        "hepatic" | "lf_panel" => &["hepatic", "lf_panel"],
+        _ => &[],
+    }
+}
+
+// Read-only report resolution: recommendations, scoring, scheduling and the arrival chart
+// deliberately do not consult the simulated table.
 pub(crate) fn exam_result(c: &V, id: &str) -> String {
-    c["exams"]
-        .as_array()
-        .and_then(|a| a.iter().find(|e| e["id"] == id))
-        .and_then(|e| e["result"].as_str())
-        .or_else(|| workup_results(c)[id].as_str())
+    let key = c["id"].as_str().unwrap_or_default();
+    let table = simulated_lab_data();
+    let authored = |requested: &str| {
+        let result = c["exams"]
+            .as_array()?
+            .iter()
+            .find(|e| e["id"] == requested)
+            .and_then(|e| e["result"].as_str())
+            .filter(|s| !s.trim().is_empty())?;
+        let patch = &table["refinementsByCase"][key][requested];
+        if patch["prior"].as_str() == Some(result) {
+            return patch["result"].as_str().or(Some(result));
+        }
+        Some(result)
+    };
+
+    authored(id)
+        .or_else(|| workup_results(c)[id].as_str().filter(|s| !s.trim().is_empty()))
+        .or_else(|| {
+            // Only the general catalog has no separate workup reports. Psychiatry can
+            // author distinct timing/notes for aliases, including intentional gaps.
+            if c["department"] != "psychiatry" {
+                return lab_alias(id).iter().find_map(|alias| authored(alias));
+            }
+            None
+        })
+        .or_else(|| {
+            let canonical = lab_alias(id).first().copied().unwrap_or(id);
+            table["fillsByCase"][key][canonical].as_str()
+        })
         .unwrap_or("暂无检查结果")
         .into()
 }

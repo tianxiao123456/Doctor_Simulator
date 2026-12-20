@@ -133,6 +133,7 @@ fn all_exams() {
             .sum::<usize>(),
         7421
     );
+    let labs: V = serde_json::from_str(include_str!("../../database/simulated-labs.json")).unwrap();
     for c in cases() {
         for item in checks() {
             let id = item["id"].as_str().unwrap();
@@ -147,10 +148,65 @@ fn all_exams() {
             if c["id"] != "psy_acute_toxic_delirium_huang" {
                 assert_ne!(expected, "暂无检查结果");
             }
+            let override_value = &labs["refinementsByCase"][c["id"].as_str().unwrap()][id];
+            let expected = if override_value["prior"].as_str() == Some(expected) {
+                override_value["result"].as_str().unwrap()
+            } else {
+                expected
+            };
             assert_eq!(exam_result(c, id), expected);
         }
     }
 }
+
+#[test]
+fn simulated_labs_cover_general_catalog_without_rewriting_orders_or_results() {
+    let ids = "ua cbc renal bun egfr cmp electrolytes abg ck ctn bnp d_dimer hba1c glu ketone tsh ft4 anca anti_gbm ana coag crp lip amy lipase hepatic plasma_osmo uric_acid hcg hiv_screen pt_inr ferritin serum_iron lf_panel trop urine_protein albumin culture_blood culture_sputum gas_stool complement";
+    let labs: V = serde_json::from_str(include_str!("../../database/simulated-labs.json")).unwrap();
+    assert_eq!(labs["fillsByCase"].as_object().unwrap().len(), 112);
+    assert_eq!(labs["fillsByCase"].as_object().unwrap().values().map(|by_type| by_type.as_object().unwrap().len()).sum::<usize>(), 3801);
+    for c in general_cases() {
+        let key = c["id"].as_str().unwrap();
+        for id in ids.split_whitespace() {
+            let result = exam_result(c, id);
+            assert!(!matches!(result.as_str(), "" | "暂无检查结果"), "{key}:{id}");
+            if let Some(original) = c["exams"].as_array().unwrap().iter().find(|row| row["id"] == id) {
+                let patch = &labs["refinementsByCase"][key][id];
+                if patch.is_null() {
+                    assert_eq!(result, original["result"].as_str().unwrap(), "{key}:{id}");
+                } else {
+                    assert_eq!(original["result"], patch["prior"]);
+                    assert!(result.starts_with("【游戏模拟化验】"));
+                }
+            }
+        }
+    }
+    let ix = all_cases().iter().position(|c| c["id"] == "derm_zoster_01").unwrap();
+    let c = &all_cases()[ix];
+    assert_eq!(exam_result(c, "cmp"), exam_result(c, "electrolytes"));
+    assert_eq!(exam_result(c, "head_ct"), "暂无检查结果");
+    assert!(!is_recommended_exam(c, "crp"));
+    assert!(!counts_as_workup(c, "crp"));
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 1020,
+        department: "dermatology".into(),
+        difficulty: "normal".into(),
+        ..Game::default()
+    };
+    g.spawn(ix);
+    assert!(g.patients[0].exams.is_empty());
+    assert!(!g.render_state(true).to_string().contains("C 反应蛋白 3.2 mg/L"));
+    g.apply(&json!({"kind":"exam","i":0,"choices":["crp"]})).unwrap();
+    assert!(g.patients[0].exams.is_empty());
+    g.advance(35, false);
+    let reports = &g.patients[0].exams;
+    assert_eq!(reports.len(), 1);
+    assert_eq!(reports[0]["result"], exam_result(c, "crp"));
+    assert!(reports[0]["result"].as_str().unwrap().contains("3.2 mg/L"));
+}
+
 #[test]
 fn fictional_huang_chunfeng_case_loads_and_scores_initial_monitoring() {
     let index = cases()
