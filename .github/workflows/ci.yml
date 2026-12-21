@@ -20,21 +20,38 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate all active specialty data
+        run: python3 tools/validate_specialties.py
+      - name: Run active Rust engine regressions
+        run: cargo test --locked --manifest-path engine/Cargo.toml --lib
+      - name: Check active JavaScript syntax
+        run: |
+          find . -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -n 1 node --check
+          node --check tests/web.cjs
+      - name: Check shipped WebAssembly bridge
+        run: node tests/cardiology-smoke.cjs
       - name: Install test dependencies
+        working-directory: legacy
         run: npm install --no-package-lock --no-audit --no-fund
       - name: Install Chromium
+        working-directory: legacy
         run: npx playwright install --with-deps chromium
-      - name: Run regression tests
+      - name: Run legacy regression tests
+        working-directory: legacy
         run: npm test
-      - name: Check JavaScript syntax
+      - name: Check legacy JavaScript syntax
+        working-directory: legacy
         run: npm run check
-      - name: Run browser end-to-end tests
+      - name: Run active browser end-to-end tests
+        run: NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
+      - name: Run legacy browser end-to-end tests
+        working-directory: legacy
         run: npm run test:e2e
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-diagnostics
-          path: test-results/
+          path: legacy/test-results/
           if-no-files-found: ignore
           retention-days: 7
