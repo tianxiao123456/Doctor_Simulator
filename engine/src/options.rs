@@ -55,18 +55,23 @@ impl Game {
         if !psychiatry && active && has_drug_route && p.medication_ready() {
             let correct = ids(c, "correctDrugIds");
             let decoys = ids(c, "decoyDrugIds");
-            for d in general_drugs() {
+            let specialty = has_specialty(c);
+            let catalog = prescribing_catalog(c["department"].as_str().unwrap());
+            let alternatives: Vec<_> = if specialty {
+                regimens::scored_plans(p).into_iter().flat_map(|plan| plan.drugs).collect()
+            } else { vec![] };
+            for d in catalog {
                 let id = d["id"].as_str().unwrap();
                 let needed = correct.iter().any(|s| s == id);
                 if id == "no_drug" && !needed {
                     continue;
                 }
-                if full_catalog || needed || decoys.iter().any(|s| s == id) {
+                if full_catalog || needed || decoys.iter().any(|s| s == id) || alternatives.iter().any(|s| s == id) {
                     drug.push(choice(d, show && needed && p.correct == Some(true)));
                 }
             }
             if !full_catalog {
-                for d in general_drugs() {
+                for d in catalog {
                     if drug.len() >= 6 {
                         break;
                     }
@@ -197,7 +202,10 @@ impl Game {
             .unwrap_or("")
             .bytes()
             .fold(0usize, |a, b| (a * 31 + b as usize) % 997);
-        surgery.rotate_left(hash % 3);
+        if !surgery.is_empty() {
+            let offset = hash % surgery.len();
+            surgery.rotate_left(offset);
+        }
         let authored = c["exams"].as_array().unwrap();
         let explicit = authored.iter().any(|e| e["recommended"] == true);
         let mut exam = checks_for(&self.department).clone();

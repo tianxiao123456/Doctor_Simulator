@@ -89,6 +89,7 @@ fn rules() -> &'static [Rule] {
     static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
         drug_rules()
             .iter()
+            .chain(specialty_rules())
             .cloned()
             .map(|row| serde_json::from_value(row).expect("invalid reviewed medication rule"))
             .collect()
@@ -98,7 +99,7 @@ fn rules() -> &'static [Rule] {
 
 fn known_drugs() -> &'static HashSet<&'static str> {
     static KNOWN: LazyLock<HashSet<&str>> =
-        LazyLock::new(|| drugs().iter().filter_map(|d| d["id"].as_str()).collect());
+        LazyLock::new(|| all_drugs().iter().filter_map(|d| d["id"].as_str()).collect());
     &KNOWN
 }
 

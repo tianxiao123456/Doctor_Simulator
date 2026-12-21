@@ -182,6 +182,14 @@ impl Game {
                 if p.outcome == "improved" {
                     return Err("已完成治疗，不能重复转介结算".into());
                 }
+                if has_specialty(c) {
+                    if p.correct != Some(true) {
+                        return Err("请先确认首诊诊断".into());
+                    }
+                    if !ids(c, "correctDeviceIds").is_empty() && p.treatment_tier != "monitoring" {
+                        return Err("请先落实当前病例的床旁监护与支持".into());
+                    }
+                }
                 p.referral = option["label"].as_str().unwrap_or_default().into();
                 if option["correct"] == true {
                     // 走非药物路线时只结算本次评估，不把之前的失败医嘱当作有效处方。
@@ -499,6 +507,9 @@ impl Game {
                     return Err("请先收治入院".into());
                 }
                 let id = single()?;
+                if has_specialty(c) && !surgery_choices(c).iter().any(|s| s["id"] == id) {
+                    return Err("本病例未开放该手术".into());
+                }
                 let s = all_surgeries()
                     .iter()
                     .find(|s| s["id"] == id)

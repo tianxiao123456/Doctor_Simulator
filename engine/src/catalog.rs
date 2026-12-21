@@ -58,9 +58,89 @@ catalog_list!(general_drugs, general, "drugs");
 catalog_list!(general_cases, general, "cases");
 catalog_list!(all_surgeries, general, "surgeries");
 
+include!(concat!(env!("OUT_DIR"), "/specialty_index.rs"));
+
+struct Specialty {
+    cases_source: &'static str,
+    drugs_source: &'static str,
+    exams_source: &'static str,
+    cases: std::sync::OnceLock<Vec<V>>,
+    drugs: std::sync::OnceLock<V>,
+    exams: std::sync::OnceLock<V>,
+    checks: std::sync::OnceLock<Vec<V>>,
+}
+
+impl Specialty {
+    fn cases(&self) -> &Vec<V> {
+        self.cases.get_or_init(|| serde_json::from_str(self.cases_source).expect("invalid specialty cases"))
+    }
+    fn drugs(&self) -> &V {
+        self.drugs.get_or_init(|| serde_json::from_str(self.drugs_source).expect("invalid specialty drugs"))
+    }
+    fn exams(&self) -> &V {
+        self.exams.get_or_init(|| serde_json::from_str(self.exams_source).expect("invalid specialty exams"))
+    }
+    fn checks(&self) -> &Vec<V> {
+        self.checks.get_or_init(|| {
+            let mut rows = Vec::new();
+            for (i, group) in self.exams()["groups"].as_array().unwrap().iter().enumerate() {
+                for mut option in group["options"].as_array().unwrap().iter().cloned() {
+                    let id = option["id"].as_str().unwrap();
+                    let frequency = self.cases().iter().filter(|c| is_recommended_exam(c, id)).count();
+                    option["frequency"] = frequency.into();
+                    option["category"] = (if i == 0 { "bedside" } else { "general" }).into();
+                    rows.push(option);
+                }
+            }
+            rows
+        })
+    }
+}
+
+fn specialties() -> &'static Vec<(&'static str, Specialty)> {
+    static DATA: LazyLock<Vec<(&str, Specialty)>> = LazyLock::new(|| {
+        SPECIALTIES.iter().map(|(dept, cases, drugs, exams)| (*dept, Specialty {
+            cases_source: cases, drugs_source: drugs, exams_source: exams,
+            cases: Default::default(), drugs: Default::default(),
+            exams: Default::default(), checks: Default::default(),
+        })).collect()
+    });
+    &DATA
+}
+
+fn specialty(dept: &str) -> Option<&'static Specialty> {
+    specialties().iter().find(|(id, _)| *id == dept).map(|(_, s)| s)
+}
+
+pub(crate) fn has_specialty(c: &V) -> bool {
+    c["department"].as_str().and_then(specialty).is_some()
+}
+
+pub(crate) fn prescribing_catalog(dept: &str) -> &'static Vec<V> {
+    specialty(dept).map_or_else(general_drugs, |s| s.drugs()["items"].as_array().unwrap())
+}
+
+pub(crate) fn specialty_rules() -> impl Iterator<Item = &'static V> {
+    specialties().iter().flat_map(|(_, s)| s.drugs()["rules"].as_array().unwrap().iter())
+}
+
 pub(crate) fn all_cases() -> &'static [V] {
-    static ALL: LazyLock<Vec<V>> =
-        LazyLock::new(|| cases().iter().chain(general_cases()).cloned().collect());
+    static ALL: LazyLock<Vec<V>> = LazyLock::new(|| {
+        // Preserve *all* original save indices, not only the psychiatry prefix:
+        // slot-for-slot upgrades in general, then genuinely new cardiology cases.
+        let upgrades: std::collections::HashMap<_, _> = specialties().iter().flat_map(|(_, s)| s.cases())
+            .map(|c| (c["id"].as_str().unwrap(), c)).collect();
+        let existing: std::collections::HashSet<_> = cases().iter().chain(general_cases())
+            .map(|c| c["id"].as_str().unwrap()).collect();
+        cases().iter()
+            .chain(general_cases().iter().map(|old| {
+                let id = old["id"].as_str().unwrap();
+                upgrades.get(id).copied().unwrap_or(old)
+            }))
+            .chain(specialties().iter().flat_map(|(_, s)| s.cases()).filter(|c| !existing.contains(c["id"].as_str().unwrap())))
+            .cloned()
+            .collect()
+    });
     &ALL
 }
 
@@ -75,6 +155,7 @@ pub(crate) fn all_drugs() -> &'static [V] {
         drugs()
             .iter()
             .chain(general_drugs())
+            .chain(specialties().iter().flat_map(|(_, s)| s.drugs()["items"].as_array().unwrap()))
             .filter(|d| seen.insert(d["id"].as_str().unwrap()))
             .cloned()
             .collect()
@@ -83,6 +164,12 @@ pub(crate) fn all_drugs() -> &'static [V] {
 }
 
 pub(crate) fn surgery_plan(c: &V) -> &'static V {
+    if let Some(s) = c["department"].as_str().and_then(specialty) {
+        // Only explicit plans for the upgraded case are playable.
+        if let Some(row) = s.cases().iter().find(|row| row["id"] == c["id"]) {
+            return &row["surgeryPlan"];
+        }
+    }
     &general()["plans"][c["id"].as_str().unwrap()]
 }
 
@@ -91,6 +178,9 @@ pub(crate) fn surgery_choices(c: &V) -> Vec<&'static V> {
         return surgeries().iter().collect();
     }
     let plan = surgery_plan(c);
+    if has_specialty(c) && plan.is_null() {
+        return Vec::new();
+    }
     let choices = match plan["correctId"].as_str() {
         Some(correct) => {
             let mut choices = ids(plan, "decoyIds");
@@ -114,6 +204,9 @@ pub(crate) fn checks_for(dept: &str) -> &'static Vec<V> {
     if dept == "psychiatry" {
         return checks();
     }
+    if let Some(s) = specialty(dept) {
+        return s.checks();
+    }
     static BY_DEPT: LazyLock<std::collections::HashMap<String, Vec<V>>> = LazyLock::new(|| {
         let mut catalogs = std::collections::HashMap::new();
         for case in general_cases() {
@@ -133,7 +226,8 @@ pub(crate) fn checks_for(dept: &str) -> &'static Vec<V> {
 }
 
 pub(crate) fn workup_results(c: &V) -> &V {
-    &exams_data()["resultsByCase"][c["id"].as_str().unwrap_or_default()]
+    let data = c["department"].as_str().and_then(specialty).map_or_else(exams_data, Specialty::exams);
+    &data["resultsByCase"][c["id"].as_str().unwrap_or_default()]
 }
 
 pub(crate) fn is_recommended_exam(c: &V, id: &str) -> bool {
@@ -150,7 +244,9 @@ pub(crate) fn is_standardized_scale(id: &str) -> bool {
 }
 
 pub(crate) fn counts_as_workup(c: &V, id: &str) -> bool {
-    !is_standardized_scale(id) && !is_recommended_exam(c, id) && workup_results(c)[id].is_string()
+    // Full synthetic coverage is not an indication to order every test.
+    !has_specialty(c)
+        && !is_standardized_scale(id) && !is_recommended_exam(c, id) && workup_results(c)[id].is_string()
 }
 
 pub(crate) fn checks() -> &'static Vec<V> {
@@ -225,6 +321,13 @@ fn lab_alias(id: &str) -> &'static [&'static str] {
 pub(crate) fn exam_result(c: &V, id: &str) -> String {
     let key = c["id"].as_str().unwrap_or_default();
     let table = simulated_lab_data();
+    if has_specialty(c) {
+        return c["exams"].as_array().unwrap().iter()
+            .find(|row| row["id"] == id)
+            .and_then(|row| row["result"].as_str())
+            .or_else(|| workup_results(c)[id].as_str())
+            .unwrap_or("暂无检查结果").to_owned();
+    }
     let authored = |requested: &str| {
         let result = c["exams"]
             .as_array()?

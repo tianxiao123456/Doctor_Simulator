@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn all_departments_start_resume_and_stay_in_their_own_pool() {
     assert_eq!(departments().len(), 16);
-    assert_eq!(all_cases().len(), 332);
+    assert_eq!(all_cases().len(), 1082);
     assert_eq!(&all_cases()[..cases().len()], cases());
     for d in departments() {
         for mode in ["campaign", "endless"] {
@@ -55,13 +55,41 @@ fn every_imported_case_has_playable_orders_and_surgery_choices() {
                     .any(|e| e["id"] == exam["id"]));
             }
             let surgeries = options["surgery"].as_array().unwrap();
-            assert_eq!(surgeries.len(), 3);
+            let expected = if has_specialty(c) && surgery_plan(c).is_null() {
+                0
+            } else {
+                3
+            };
+            assert_eq!(surgeries.len(), expected, "{}", c["id"]);
             assert!(surgeries.iter().all(|s| s["hint"] == false));
             g.apply(&json!({"kind":"diagnosis","i":0,"choices":[c["correctDiagnosisId"]]}))
                 .unwrap();
+            if regimens::requires_review(c) && regimens::has_medication_route(c) {
+                g.apply(&care_action("physical", json!([]))).unwrap();
+                if c["interview"].is_object() {
+                    g.apply(&care_action("interview", json!([]))).unwrap();
+                }
+            }
+            let treatment_options = g.options(&g.patients[0]);
             for (kind, key) in [("drug", "correctDrugIds"), ("device", "correctDeviceIds")] {
                 if !ids(c, key).is_empty() {
+                    for id in ids(c, key) {
+                        assert!(treatment_options[kind]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .any(|option| option["id"] == id), "{}:{kind}:{id}", c["id"]);
+                    }
                     g.apply(&json!({"kind":kind,"i":0,"choices":c[key]}))
+                        .unwrap_or_else(|err| panic!("{}:{kind}: {err}", c["id"]));
+                }
+            }
+            if g.patients[0].outcome != "improved" && !regimens::has_medication_route(c) {
+                if let Some(correct) = c["carePlan"]
+                    .as_array()
+                    .and_then(|rows| rows.iter().find(|row| row["correct"] == true))
+                {
+                    g.apply(&care_action("care", json!([correct["id"]])))
                         .unwrap();
                 }
             }
@@ -91,6 +119,99 @@ fn every_imported_case_has_playable_orders_and_surgery_choices() {
             }
         }
     }
+}
+
+#[test]
+fn specialties_preserve_saved_case_indices_and_cover_entire_exam_catalog() {
+    let db: V = serde_json::from_str(include_str!("../../database/general.json")).unwrap();
+    let raw_general = db["cases"].as_array().unwrap();
+    assert_eq!(raw_general.len(), 112);
+    let added = &all_cases()[cases().len() + raw_general.len()..];
+    assert_eq!(added.len(), 750);
+    for (raw, live) in raw_general.iter().zip(all_cases().iter().skip(cases().len())) {
+        assert_eq!(raw["id"], live["id"]);
+        assert_eq!(raw["baseCaseId"], live["baseCaseId"]);
+        assert!(live["referenceUrls"].is_array(), "{}", raw["id"]);
+        assert!(live["interview"].is_object(), "{}", raw["id"]);
+    }
+    assert!(added[..50].iter().all(|c| c["department"] == "cardiology"));
+    let mut all_ids = std::collections::HashSet::new();
+    for c in all_cases() {
+        assert!(all_ids.insert(c["id"].as_str().unwrap()), "duplicate case ID: {}", c["id"]);
+    }
+    for department in departments().iter().filter(|row| row["id"] != "psychiatry") {
+        let dept = department["id"].as_str().unwrap();
+        assert_eq!(added.iter().filter(|c| c["department"] == dept).count(), 50, "{dept}");
+        let exams = checks_for(dept);
+        let relevant: Vec<_> = all_cases().iter().filter(|c| c["department"] == dept).collect();
+        assert!(exams.len() >= db["checks"].as_array().unwrap().len(), "{dept}");
+        let mut ids = std::collections::HashSet::new();
+        for exam in exams {
+            let id = exam["id"].as_str().unwrap();
+            assert!(ids.insert(id));
+            assert!(exam["result"].is_null());
+            if let Some(existing) = db["checks"].as_array().unwrap().iter().find(|r| r["id"] == id) {
+                assert_eq!(exam["displayName"], existing["displayName"]);
+                assert_eq!(exam["timeCost"], existing["timeCost"]);
+            }
+            for c in &relevant {
+                let is_recommended = is_recommended_exam(c, id);
+                let result = exam_result(c, id);
+                assert!(!matches!(result.trim(), "" | "暂无检查结果"), "{}:{id}", c["id"]);
+                if !is_recommended {
+                    assert_eq!(workup_results(c)[id], result, "{}:{id}", c["id"]);
+                    assert!(!counts_as_workup(c, id), "{}:{id}", c["id"]);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn cardiology_specialized_report_is_released_only_after_due_and_unperformed_is_not_workup() {
+    let ix = all_cases().iter().position(|c| c["id"] == "card_sinus_node_pause_01").unwrap();
+    let c = &all_cases()[ix];
+    let mut g = care_game(ix);
+    g.department = "cardiology".into();
+    let options = g.options(&g.patients[0]);
+    let options = options["exam"].as_array().unwrap();
+    let exam_id = "holter";
+    assert!(options.iter().any(|e| e["id"] == exam_id));
+    let deferred = "colonoscopy";
+    let not_performed = exam_result(c, deferred);
+    assert!(not_performed.starts_with("【游戏模拟检查·未实施或未出值】"));
+    assert!(!counts_as_workup(c, deferred));
+    assert!(options.iter().any(|e| e["id"] == deferred && e["countsAsWorkup"] == false));
+    let report = exam_result(c, exam_id);
+    assert!(report.contains("窦性停搏"));
+    assert!(g.patients[0].exams.is_empty());
+    // The static encyclopedia includes full case definitions; actionable patient
+    // updates and order menus must not contain the unavailable patient report.
+    assert!(!g.render_state(false).to_string().contains(&report));
+    g.apply(&care_action("exam", json!([exam_id]))).unwrap();
+    let due = g.patients[0].pending_exams[0].due_at;
+    assert!(due > g.now);
+    assert!(g.patients[0].exams.is_empty());
+    assert!(!g.render_state(false).to_string().contains(&report));
+    let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+    while g.now + g.minutes(1) < due {
+        g.advance(1, true);
+    }
+    assert!(g.patients[0].exams.is_empty());
+    g.advance(1, false);
+    assert_eq!(g.patients[0].exams.iter().find(|e| e["id"] == exam_id).unwrap()["result"], report);
+}
+
+#[test]
+fn cardiology_does_not_offer_or_book_an_unplanned_operation() {
+    let ix = all_cases().iter().position(|c| c["id"] == "card_preexcited_af_01").unwrap();
+    let mut g = care_game(ix);
+    g.department = "cardiology".into();
+    g.patients[0].critical = true;
+    assert!(g.options(&g.patients[0])["surgery"].as_array().unwrap().is_empty());
+    assert!(g.apply(&care_action("surgery", json!(["cardiac_pacemaker"]))).is_err());
+    assert_eq!(g.patients[0].surgery_until, 0);
+    assert!(g.patients[0].surgery_id.is_empty());
 }
 
 #[test]
@@ -165,26 +286,23 @@ fn simulated_labs_cover_general_catalog_without_rewriting_orders_or_results() {
     let labs: V = serde_json::from_str(include_str!("../../database/simulated-labs.json")).unwrap();
     assert_eq!(labs["fillsByCase"].as_object().unwrap().len(), 112);
     assert_eq!(labs["fillsByCase"].as_object().unwrap().values().map(|by_type| by_type.as_object().unwrap().len()).sum::<usize>(), 3801);
-    for c in general_cases() {
-        let key = c["id"].as_str().unwrap();
+    for raw in general_cases().iter().filter(|c| c["department"] != "cardiology") {
+        let key = raw["id"].as_str().unwrap();
+        let live = all_cases().iter().find(|c| c["id"] == key).unwrap();
         for id in ids.split_whitespace() {
-            let result = exam_result(c, id);
+            let result = exam_result(live, id);
             assert!(!matches!(result.as_str(), "" | "暂无检查结果"), "{key}:{id}");
-            if let Some(original) = c["exams"].as_array().unwrap().iter().find(|row| row["id"] == id) {
+            if let Some(original) = raw["exams"].as_array().unwrap().iter().find(|row| row["id"] == id) {
                 let patch = &labs["refinementsByCase"][key][id];
-                if patch.is_null() {
-                    assert_eq!(result, original["result"].as_str().unwrap(), "{key}:{id}");
-                } else {
-                    assert_eq!(original["result"], patch["prior"]);
-                    assert!(result.starts_with("【游戏模拟化验】"));
-                }
+                let expected = if patch["prior"] == original["result"] { &patch["result"] } else { &original["result"] };
+                assert!(result.ends_with(expected.as_str().unwrap()), "{key}:{id}");
             }
         }
     }
     let ix = all_cases().iter().position(|c| c["id"] == "derm_zoster_01").unwrap();
     let c = &all_cases()[ix];
     assert_eq!(exam_result(c, "cmp"), exam_result(c, "electrolytes"));
-    assert_eq!(exam_result(c, "head_ct"), "暂无检查结果");
+    assert!(exam_result(c, "head_ct").starts_with("【游戏模拟检查·未实施或未出值】"));
     assert!(!is_recommended_exam(c, "crp"));
     assert!(!counts_as_workup(c, "crp"));
     let mut g = Game {
