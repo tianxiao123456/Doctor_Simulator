@@ -1,0 +1,354 @@
+{
+  "items": [
+    {
+      "id": "aminocaproic",
+      "displayName": "氨基己酸注射液",
+      "category": "血液止血",
+      "indication": "纤溶亢进出血【审】",
+      "pinyin": "anjijisuan",
+      "pinyinInitials": "ajjs",
+      "tags": [
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "aspirin",
+      "displayName": "阿司匹林肠溶片（拜阿司匹灵）",
+      "category": "心血管",
+      "indication": "抗血小板【审】",
+      "pinyin": "asipilin",
+      "pinyinInitials": "aspl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cyclosporine",
+      "displayName": "环孢素软胶囊（新山地明）",
+      "category": "激素免疫抑制",
+      "indication": "免疫抑制【审】",
+      "pinyin": "huanbaosu",
+      "pinyinInitials": "hbs",
+      "tags": [
+        "免疫",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dexamethasone",
+      "displayName": "地塞米松注射液",
+      "category": "激素免疫抑制",
+      "indication": "抗炎抗过敏【审】",
+      "pinyin": "disaimisong",
+      "pinyinInitials": "dsmss",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "enoxaparin",
+      "displayName": "依诺肝素钠注射液（克赛）",
+      "category": "心血管",
+      "indication": "抗凝【审】",
+      "pinyin": "yinuogansu",
+      "pinyinInitials": "yngs",
+      "tags": [
+        "抗凝",
+        "心内",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "epoetin",
+      "displayName": "重组人促红素注射液（益比奥）",
+      "category": "血液止血",
+      "indication": "肾性贫血等【审】",
+      "pinyin": "cuhongsu",
+      "pinyinInitials": "chs",
+      "tags": [
+        "肾内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "epoetin_alpha",
+      "displayName": "重组人促红素注射液（益比奥）",
+      "category": "血液止血",
+      "indication": "肾性贫血等【审】",
+      "pinyin": "cuhongsu",
+      "pinyinInitials": "chs",
+      "tags": [
+        "肾内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "etamsylate",
+      "displayName": "酚磺乙胺注射液（止血敏）",
+      "category": "血液止血",
+      "indication": "止血辅助【审】",
+      "pinyin": "fenhuang",
+      "pinyinInitials": "fsya",
+      "tags": [
+        "血液",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ferrous_sulfate",
+      "displayName": "硫酸亚铁片",
+      "category": "血液止血",
+      "indication": "缺铁性贫血口服补铁【审】",
+      "pinyin": "liusuanyatie",
+      "pinyinInitials": "lsyt",
+      "tags": [
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "folic_acid",
+      "displayName": "叶酸片",
+      "category": "血液止血",
+      "indication": "巨幼贫、孕期补充等【审】",
+      "pinyin": "yesuan",
+      "pinyinInitials": "ys",
+      "tags": [
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "g_csf",
+      "displayName": "注射用重组人粒细胞刺激因子（惠尔血）",
+      "category": "血液止血",
+      "indication": "粒缺升白【审】",
+      "pinyin": "lixibao",
+      "pinyinInitials": "lxb",
+      "tags": [
+        "血液",
+        "肿瘤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ganciclovir",
+      "displayName": "更昔洛韦注射液",
+      "category": "抗感染",
+      "indication": "巨细胞病毒等【审】",
+      "pinyin": "gengxiluowei",
+      "pinyinInitials": "gxlw",
+      "tags": [
+        "抗病毒",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "heparin",
+      "displayName": "肝素钠注射液",
+      "category": "心血管",
+      "indication": "抗凝【审】",
+      "pinyin": "gansu",
+      "pinyinInitials": "gs",
+      "tags": [
+        "抗凝",
+        "心内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "iron_sucrose",
+      "displayName": "蔗糖铁注射液",
+      "category": "血液止血",
+      "indication": "静脉补铁【审】",
+      "pinyin": "zhetangtie",
+      "pinyinInitials": "zst",
+      "tags": [
+        "血液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ivig",
+      "displayName": "静注人免疫球蛋白（pH4）",
+      "category": "激素免疫抑制",
+      "indication": "免疫替代/部分自身免疫【审】",
+      "pinyin": "jingzhu",
+      "pinyinInitials": "jzrmyqdb",
+      "tags": [
+        "免疫",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "methylpred_iv",
+      "displayName": "注射用甲泼尼龙琥珀酸钠（甲强龙）",
+      "category": "激素免疫抑制",
+      "indication": "炎症/免疫相关冲击【审】",
+      "pinyin": "jiaponilong",
+      "pinyinInitials": "jpnl",
+      "tags": [
+        "激素",
+        "肾内",
+        "免疫"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "category": "补液电解质",
+      "indication": "体液补充；静脉用药溶媒【审】",
+      "pinyin": "luhuana",
+      "pinyinInitials": "lhnzsy",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "piperacillin_tazo",
+      "displayName": "注射用哌拉西林钠他唑巴坦钠（特治星）",
+      "category": "抗感染",
+      "indication": "广谱抗感染【审】",
+      "pinyin": "pailaxilin",
+      "pinyinInitials": "plxltzbt",
+      "tags": [
+        "抗感染",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pred_tab",
+      "displayName": "醋酸泼尼松片",
+      "category": "激素免疫抑制",
+      "indication": "口服糖皮质激素【审】",
+      "pinyin": "posong",
+      "pinyinInitials": "pns",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "protamine",
+      "displayName": "鱼精蛋白注射液",
+      "category": "血液止血",
+      "indication": "肝素中和【审】",
+      "pinyin": "yujingdanbai",
+      "pinyinInitials": "yjdb",
+      "tags": [
+        "血液",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rh_tpo",
+      "displayName": "注射用重组人血小板生成素",
+      "category": "血液止血",
+      "indication": "血小板减少【审】",
+      "pinyin": "zhongzu",
+      "pinyinInitials": "zxzxxbs",
+      "tags": [
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rivaroxaban",
+      "displayName": "利伐沙班片（拜瑞妥）",
+      "category": "心血管",
+      "indication": "口服抗凝【审】",
+      "pinyin": "lifashaban",
+      "pinyinInitials": "lfsb",
+      "tags": [
+        "抗凝",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tpo_agonist",
+      "displayName": "艾曲泊帕乙醇胺片（苏可欣）",
+      "category": "血液止血",
+      "indication": "血小板减少【审】",
+      "pinyin": "aiqush",
+      "pinyinInitials": "aqbp",
+      "tags": [
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tranexamic_acid",
+      "displayName": "氨甲环酸注射液",
+      "category": "血液止血",
+      "indication": "纤溶亢进或某些出血【审】",
+      "pinyin": "anjiahuan",
+      "pinyinInitials": "amhs",
+      "tags": [
+        "血液",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "vit_b12",
+      "displayName": "维生素B12注射液",
+      "category": "血液止血",
+      "indication": "巨幼贫等【审】",
+      "pinyin": "weishengsub",
+      "pinyinInitials": "wssb",
+      "tags": [
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "vitamin_k1",
+      "displayName": "维生素K1注射液",
+      "category": "消化肝病",
+      "indication": "纠正维生素K缺乏相关出血【审】",
+      "pinyin": "weishengsuk",
+      "pinyinInitials": "wssk",
+      "tags": [
+        "肝胆",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "warfarin",
+      "displayName": "华法林钠片",
+      "category": "心血管",
+      "indication": "口服抗凝【审】",
+      "pinyin": "huafalin",
+      "pinyinInitials": "hfl",
+      "tags": [
+        "抗凝",
+        "心内"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
