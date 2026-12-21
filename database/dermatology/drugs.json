@@ -1,0 +1,360 @@
+{
+  "items": [
+    {
+      "id": "acyclovir",
+      "displayName": "阿昔洛韦片",
+      "category": "抗感染",
+      "indication": "带状疱疹等疱疹病毒感染【审】",
+      "pinyin": "axiluowei",
+      "pinyinInitials": "axlw",
+      "tags": [
+        "抗病毒",
+        "皮肤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "adrenaline_im",
+      "displayName": "肾上腺素注射液",
+      "category": "过敏急救",
+      "indication": "过敏性休克/严重喉水肿等急救【审】",
+      "pinyin": "shangxian",
+      "pinyinInitials": "sss",
+      "tags": [
+        "急救",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "allopurinol",
+      "displayName": "别嘌醇片",
+      "category": "肾内专科",
+      "indication": "降尿酸；TLS相关【审】",
+      "pinyin": "biepiaochun",
+      "pinyinInitials": "bpl",
+      "tags": [
+        "肾内",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amoxicillin_clav",
+      "displayName": "阿莫西林克拉维酸钾片（奥先）",
+      "category": "抗感染",
+      "indication": "社区感染等【审】",
+      "pinyin": "amoxilin",
+      "pinyinInitials": "amxl",
+      "tags": [
+        "抗感染",
+        "耳鼻喉"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "aspirin",
+      "displayName": "阿司匹林肠溶片（拜阿司匹灵）",
+      "category": "心血管",
+      "indication": "抗血小板【审】",
+      "pinyin": "asipilin",
+      "pinyinInitials": "aspl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "benzoyl_peroxide",
+      "displayName": "过氧苯甲酰凝胶",
+      "category": "专科用药",
+      "indication": "痤疮局部治疗【审】",
+      "pinyin": "guoyangbenjiaxian",
+      "pinyinInitials": "gybjx",
+      "tags": [
+        "过氧苯甲酰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "carbamazepine",
+      "displayName": "卡马西平片（得理多）",
+      "category": "神经抗癫痫",
+      "indication": "抗癫痫、三叉神经痛等【审】",
+      "pinyin": "kamaxiping",
+      "pinyinInitials": "kmxp",
+      "tags": [
+        "神经"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cefazolin_iv",
+      "displayName": "注射用头孢唑林钠",
+      "category": "心血管",
+      "indication": "敏感菌感染；部分甲氧西林敏感葡萄球菌心内膜炎【审】",
+      "pinyin": "toubaozuolin",
+      "pinyinInitials": "tbzl",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ceftriaxone",
+      "displayName": "注射用头孢曲松钠（罗氏芬）",
+      "category": "抗感染",
+      "indication": "抗感染【审】",
+      "pinyin": "toubaoqusong",
+      "pinyinInitials": "tbqs",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cetirizine",
+      "displayName": "盐酸西替利嗪片（仙特明）",
+      "category": "过敏急救",
+      "indication": "抗组胺【审】",
+      "pinyin": "xitiliqin",
+      "pinyinInitials": "xtlq",
+      "tags": [
+        "抗过敏",
+        "皮肤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "clotrimazole_topical",
+      "displayName": "克霉唑乳膏",
+      "category": "专科用药",
+      "indication": "皮肤浅表真菌或念珠菌相关皮损【审】",
+      "pinyin": "kemeizuo",
+      "pinyinInitials": "kmz",
+      "tags": [
+        "克霉唑"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "diphenhydramine",
+      "displayName": "盐酸苯海拉明注射液",
+      "category": "过敏急救",
+      "indication": "抗过敏【审】",
+      "pinyin": "benhai",
+      "pinyinInitials": "bhlm",
+      "tags": [
+        "抗过敏",
+        "皮肤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "doxycycline",
+      "displayName": "盐酸多西环素片",
+      "category": "抗感染",
+      "indication": "非典型病原体等感染【审】",
+      "pinyin": "duoxihuansu",
+      "pinyinInitials": "dxhs",
+      "tags": [
+        "抗感染",
+        "皮肤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydrocortisone_iv",
+      "displayName": "氢化可的松注射液",
+      "category": "激素免疫抑制",
+      "indication": "过敏、肾上腺危象等应激【审】",
+      "pinyin": "qinghuakeds",
+      "pinyinInitials": "qhkds",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ketoconazole_topical",
+      "displayName": "酮康唑外用制剂",
+      "category": "专科用药",
+      "indication": "皮肤表浅真菌相关皮损【审】",
+      "pinyin": "tongkangzuo",
+      "pinyinInitials": "tkz",
+      "tags": [
+        "酮康唑"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "loratadine",
+      "displayName": "氯雷他定片（开瑞坦）",
+      "category": "过敏急救",
+      "indication": "抗组胺【审】",
+      "pinyin": "lvleitading",
+      "pinyinInitials": "lltd",
+      "tags": [
+        "抗过敏",
+        "皮肤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "methylpred_iv",
+      "displayName": "注射用甲泼尼龙琥珀酸钠（甲强龙）",
+      "category": "激素免疫抑制",
+      "indication": "炎症/免疫相关冲击【审】",
+      "pinyin": "jiaponilong",
+      "pinyinInitials": "jpnl",
+      "tags": [
+        "激素",
+        "肾内",
+        "免疫"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metronidazole_topical",
+      "displayName": "甲硝唑凝胶",
+      "category": "专科用药",
+      "indication": "丘疹脓疱型玫瑰痤疮局部治疗【审】",
+      "pinyin": "jiaxiaozuo",
+      "pinyinInitials": "jxz",
+      "tags": [
+        "甲硝唑"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mupirocin",
+      "displayName": "莫匹罗星软膏（百多邦）",
+      "category": "过敏急救",
+      "indication": "局部抗感染【审】",
+      "pinyin": "mopiluoxing",
+      "pinyinInitials": "mplx",
+      "tags": [
+        "皮肤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "category": "补液电解质",
+      "indication": "体液补充；静脉用药溶媒【审】",
+      "pinyin": "luhuana",
+      "pinyinInitials": "lhnzsy",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "penicillin_g",
+      "displayName": "注射用青霉素钠",
+      "category": "抗感染",
+      "indication": "敏感革兰阳性菌感染【审】",
+      "pinyin": "qingmeisu",
+      "pinyinInitials": "qmsn",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "permethrin_topical",
+      "displayName": "氯菊酯乳膏",
+      "category": "专科用药",
+      "indication": "疥疮外用治疗评估【审】",
+      "pinyin": "lvjuzhi",
+      "pinyinInitials": "ljz",
+      "tags": [
+        "氯菊酯"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "phenytoin",
+      "displayName": "苯妥英钠片",
+      "category": "神经抗癫痫",
+      "indication": "抗癫痫【审】",
+      "pinyin": "bentuoying",
+      "pinyinInitials": "btyn",
+      "tags": [
+        "神经"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pred_tab",
+      "displayName": "醋酸泼尼松片",
+      "category": "激素免疫抑制",
+      "indication": "口服糖皮质激素【审】",
+      "pinyin": "posong",
+      "pinyinInitials": "pns",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pred_topical",
+      "displayName": "卤米松乳膏（澳能）",
+      "category": "过敏急救",
+      "indication": "外用糖皮质激素【审】",
+      "pinyin": "lumisong",
+      "pinyinInitials": "lms",
+      "tags": [
+        "皮肤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "promethazine",
+      "displayName": "盐酸异丙嗪片（非那根）",
+      "category": "过敏急救",
+      "indication": "过敏、镇吐【审】",
+      "pinyin": "yibingqin",
+      "pinyinInitials": "ybq",
+      "tags": [
+        "抗过敏",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tacrolimus_topical",
+      "displayName": "他克莫司软膏",
+      "category": "专科用药",
+      "indication": "皮肤炎症部位的局部免疫调节【审】",
+      "pinyin": "takemosi",
+      "pinyinInitials": "tkms",
+      "tags": [
+        "他克莫司"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "terbinafine_topical",
+      "displayName": "特比萘芬乳膏",
+      "category": "专科用药",
+      "indication": "局限浅表皮肤癣菌感染【审】",
+      "pinyin": "tebinaifen",
+      "pinyinInitials": "tbnf",
+      "tags": [
+        "特比萘芬"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
