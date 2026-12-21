@@ -22,7 +22,7 @@ async function createClinicEngine() {
         new Uint8Array(engine.memory.buffer, ptr, bytes.length).set(bytes);
     }
 
-    const { instance } = await WebAssembly.instantiate(clinicWasmBytes(), {
+    const { instance } = await WebAssembly.instantiate(await clinicWasmBytes(), {
         browser: {
             random_bytes(ptr, length) {
                 const bytes = new Uint8Array(engine.memory.buffer, ptr, length);
