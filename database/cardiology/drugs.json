@@ -1,0 +1,2456 @@
+{
+  "items": [
+    {
+      "id": "aspirin",
+      "displayName": "阿司匹林肠溶片（拜阿司匹灵）",
+      "indication": "冠状动脉粥样硬化性疾病的抗血小板治疗；有出血风险【审】",
+      "category": "心血管",
+      "pinyin": "asipilin",
+      "pinyinInitials": "aspl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "clopidogrel",
+      "displayName": "硫酸氢氯吡格雷片（波立维）",
+      "indication": "P2Y12受体抑制剂；冠脉介入及符合条件的动脉粥样硬化性心血管病【审】",
+      "category": "心血管",
+      "pinyin": "lvbigelei",
+      "pinyinInitials": "lbgl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ticagrelor",
+      "displayName": "替格瑞洛片（倍林达）",
+      "indication": "P2Y12受体抑制剂；符合条件的急性冠脉综合征及冠脉介入【审】",
+      "category": "心血管",
+      "pinyin": "tigeruiluo",
+      "pinyinInitials": "tgrl",
+      "tags": [
+        "抗血小板",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "atorvastatin",
+      "displayName": "阿托伐他汀钙片（立普妥）",
+      "indication": "降低LDL-C；动脉粥样硬化性心血管病预防【审】",
+      "category": "心血管",
+      "pinyin": "atuofatating",
+      "pinyinInitials": "atftt",
+      "tags": [
+        "调脂",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rosuvastatin",
+      "displayName": "瑞舒伐他汀钙片（可定）",
+      "indication": "降低LDL-C；动脉粥样硬化性心血管病预防【审】",
+      "category": "心血管",
+      "pinyin": "ruishufatating",
+      "pinyinInitials": "rsftt",
+      "tags": [
+        "调脂",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nitroglycerin",
+      "displayName": "硝酸甘油片",
+      "indication": "舌下硝酸酯用于缓解心绞痛；低血压或近期使用PDE5抑制剂时不宜【审】",
+      "category": "心血管",
+      "pinyin": "xiaosuanganyou",
+      "pinyinInitials": "xsgy",
+      "tags": [
+        "心绞痛",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nitroglycerin_iv",
+      "displayName": "硝酸甘油注射液",
+      "indication": "血压允许时用于部分急性肺水肿或持续心肌缺血；不用于低血压【审】",
+      "category": "心血管",
+      "pinyin": "xiaosuanganyou",
+      "pinyinInitials": "xsgy",
+      "tags": [
+        "心血管",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "isosorbide",
+      "displayName": "单硝酸异山梨酯片（依姆多）",
+      "indication": "单硝酸酯用于预防心绞痛发作，不作急性救治【审】",
+      "category": "心血管",
+      "pinyin": "danxiaosuanyishanlizhi",
+      "pinyinInitials": "dxsyslz",
+      "tags": [
+        "心血管",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "heparin",
+      "displayName": "肝素钠注射液",
+      "indication": "普通肝素抗凝；符合条件的急性冠脉综合征及静脉血栓栓塞【审】",
+      "category": "心血管",
+      "pinyin": "gansu",
+      "pinyinInitials": "gs",
+      "tags": [
+        "抗凝",
+        "心内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "enoxaparin",
+      "displayName": "依诺肝素钠注射液（克赛）",
+      "indication": "低分子肝素抗凝；根据适应证及肾功能评估【审】",
+      "category": "心血管",
+      "pinyin": "yinuogansu",
+      "pinyinInitials": "yngs",
+      "tags": [
+        "抗凝",
+        "心内",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "warfarin",
+      "displayName": "华法林钠片",
+      "indication": "维生素K拮抗剂；机械瓣及符合条件的其他抗凝场景需监测INR【审】",
+      "category": "心血管",
+      "pinyin": "huafalin",
+      "pinyinInitials": "hfl",
+      "tags": [
+        "抗凝",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rivaroxaban",
+      "displayName": "利伐沙班片（拜瑞妥）",
+      "indication": "直接Xa因子抑制剂；符合条件房颤和静脉血栓栓塞，不用于机械瓣抗凝【审】",
+      "category": "心血管",
+      "pinyin": "lifashaban",
+      "pinyinInitials": "lfsb",
+      "tags": [
+        "抗凝",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dabigatran",
+      "displayName": "达比加群酯胶囊（泰毕全）",
+      "indication": "直接凝血酶抑制剂；符合条件房颤及静脉血栓栓塞，不用于机械瓣抗凝【审】",
+      "category": "心血管",
+      "pinyin": "dabijiaqunzhi",
+      "pinyinInitials": "dbjqz",
+      "tags": [
+        "抗凝",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "digoxin",
+      "displayName": "地高辛片",
+      "indication": "部分房颤的心室率控制或慢性心衰；需评估肾功能及中毒风险【审】",
+      "category": "心血管",
+      "pinyin": "digaoxin",
+      "pinyinInitials": "dgx",
+      "tags": [
+        "心血管",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amiodarone",
+      "displayName": "盐酸胺碘酮片（可达龙）",
+      "indication": "部分心律失常的口服节律管理；需监测器官不良反应和相互作用【审】",
+      "category": "心血管",
+      "pinyin": "andiantong",
+      "pinyinInitials": "adt",
+      "tags": [
+        "抗心律失常",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amiodarone_iv",
+      "displayName": "盐酸胺碘酮注射液（可达龙）",
+      "indication": "监护下用于特定急性心律失常；不能替代不稳定患者所需电治疗【审】",
+      "category": "心血管",
+      "pinyin": "andiantong",
+      "pinyinInitials": "adt",
+      "tags": [
+        "抗心律失常",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metoprolol",
+      "displayName": "酒石酸美托洛尔片（倍他乐克）",
+      "indication": "酒石酸美托洛尔；部分患者的心率或血压控制【审】",
+      "category": "降压",
+      "pinyin": "meituoluoer",
+      "pinyinInitials": "mtle",
+      "tags": [
+        "降压",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "bisoprolol",
+      "displayName": "富马酸比索洛尔片（康忻）",
+      "indication": "部分高血压与稳定期射血分数降低性心衰【审】",
+      "category": "降压",
+      "pinyin": "bisuoluoer",
+      "pinyinInitials": "bsle",
+      "tags": [
+        "降压",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "carvedilol",
+      "displayName": "卡维地洛片（达利全）",
+      "indication": "稳定期射血分数降低性心衰、部分高血压【审】",
+      "category": "降压",
+      "pinyin": "kaweidiluo",
+      "pinyinInitials": "kwdl",
+      "tags": [
+        "降压",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amlodipine",
+      "displayName": "苯磺酸氨氯地平片（络活喜）",
+      "indication": "高血压及部分心绞痛；不作为急症静脉降压药【审】",
+      "category": "降压",
+      "pinyin": "anlvdiping",
+      "pinyinInitials": "aldp",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nifedipine",
+      "displayName": "硝苯地平片（心痛定）",
+      "indication": "硝苯地平普通片；不能用于游戏中的舌下快速降压【审】",
+      "category": "降压",
+      "pinyin": "xiaobendiping",
+      "pinyinInitials": "xbdp",
+      "tags": [
+        "降压",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "valsartan",
+      "displayName": "缬沙坦胶囊（代文）",
+      "indication": "高血压及部分稳定期心衰；需评估肾功能和血钾【审】",
+      "category": "降压",
+      "pinyin": "xieshatan",
+      "pinyinInitials": "xst",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "losartan",
+      "displayName": "氯沙坦钾片（科素亚）",
+      "indication": "高血压及部分伴蛋白尿情况；需评估肾功能和血钾【审】",
+      "category": "降压",
+      "pinyin": "lvshatan",
+      "pinyinInitials": "lst",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "enalapril",
+      "displayName": "马来酸依那普利片（悦宁定）",
+      "indication": "高血压及部分稳定期心衰；不与ARNI同时用【审】",
+      "category": "降压",
+      "pinyin": "yinapuli",
+      "pinyinInitials": "ynpl",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "irbesartan",
+      "displayName": "厄贝沙坦片（安博维）",
+      "indication": "高血压及部分糖尿病肾病伴蛋白尿【审】",
+      "category": "降压",
+      "pinyin": "ebeishatan",
+      "pinyinInitials": "ebst",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sacubitril_valsartan",
+      "displayName": "沙库巴曲缬沙坦钠片（诺欣妥）",
+      "indication": "慢性心力衰竭的ARNI；禁与ACEI同时用，转换须遵循专业间隔要求【审】",
+      "category": "心血管",
+      "pinyin": "shakubaquxieshatan",
+      "pinyinInitials": "skbqxst",
+      "tags": [
+        "心血管",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "furosemide_tab",
+      "displayName": "呋塞米片（速尿）",
+      "indication": "口服袢利尿剂；心衰充血等水肿管理【审】",
+      "category": "利尿",
+      "pinyin": "fusaimi",
+      "pinyinInitials": "fsm",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "furosemide_iv",
+      "displayName": "呋塞米注射液（速尿）",
+      "indication": "静脉袢利尿剂；有充血的急性心衰等需静脉利尿场景【审】",
+      "category": "利尿",
+      "pinyin": "fusaimi",
+      "pinyinInitials": "fsm",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "spironolactone",
+      "displayName": "螺内酯片（安体舒通）",
+      "indication": "盐皮质激素受体拮抗剂；适合的慢性心衰、原发性醛固酮增多症等【审】",
+      "category": "利尿",
+      "pinyin": "luoneizhi",
+      "pinyinInitials": "lnz",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "torasemide",
+      "displayName": "托拉塞米片",
+      "indication": "口服袢利尿剂；心衰等相关充血水肿【审】",
+      "category": "利尿",
+      "pinyin": "tuolasaimi",
+      "pinyinInitials": "tlsm",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydrochlorothiazide",
+      "displayName": "氢氯噻嗪片",
+      "indication": "噻嗪类利尿剂；部分高血压及水肿【审】",
+      "category": "利尿",
+      "pinyin": "qinglvsaiqin",
+      "pinyinInitials": "qlsq",
+      "tags": [
+        "利尿",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "indapamide",
+      "displayName": "吲达帕胺片（寿比山）",
+      "indication": "噻嗪样降压药；需关注电解质【审】",
+      "category": "降压",
+      "pinyin": "yindapaan",
+      "pinyinInitials": "ydpa",
+      "tags": [
+        "降压",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dapagliflozin",
+      "displayName": "达格列净片（安达唐）",
+      "indication": "SGLT2抑制剂；符合条件的慢性心衰、慢性肾病或2型糖尿病【审】",
+      "category": "降糖",
+      "pinyin": "dageliejing",
+      "pinyinInitials": "dglj",
+      "tags": [
+        "降糖",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "empagliflozin",
+      "displayName": "恩格列净片（欧唐静）",
+      "indication": "SGLT2抑制剂；符合条件的慢性心衰、慢性肾病或2型糖尿病【审】",
+      "category": "降糖",
+      "pinyin": "engeliejing",
+      "pinyinInitials": "eglj",
+      "tags": [
+        "降糖",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dopamine_iv",
+      "displayName": "盐酸多巴胺注射液",
+      "indication": "选定情况下短期循环支持；需监护并评估致心律失常风险【审】",
+      "category": "心血管",
+      "pinyin": "duobaan",
+      "pinyinInitials": "dba",
+      "tags": [
+        "升压",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "norepi_iv",
+      "displayName": "去甲肾上腺素注射液",
+      "indication": "监护下对部分严重低血压或休克实施血管活性支持【审】",
+      "category": "心血管",
+      "pinyin": "qujiashenshangxiansu",
+      "pinyinInitials": "qjssxs",
+      "tags": [
+        "升压",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dobutamine_iv",
+      "displayName": "多巴酚丁胺注射液",
+      "indication": "监护下低心排及低灌注状态的短期正性肌力支持【审】",
+      "category": "心血管",
+      "pinyin": "duobafending",
+      "pinyinInitials": "dbfd",
+      "tags": [
+        "心血管",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "atropine_iv",
+      "displayName": "硫酸阿托品注射液",
+      "indication": "特定症状性心动过缓的初期处理；高度传导阻滞不应延误起搏【审】",
+      "category": "心血管",
+      "pinyin": "atuopin",
+      "pinyinInitials": "atp",
+      "tags": [
+        "急救",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "diltiazem",
+      "displayName": "盐酸地尔硫䓬片（合心爽）",
+      "indication": "部分心绞痛、高血压及房性心律失常；预激房颤和部分心衰不适用【审】",
+      "category": "心血管",
+      "pinyin": "dierliuzhuo",
+      "pinyinInitials": "delz",
+      "tags": [
+        "心血管",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "verapamil",
+      "displayName": "盐酸维拉帕米片（异搏定）",
+      "indication": "部分室上性心律失常或心绞痛；预激房颤和不明宽QRS心动过速不适用【审】",
+      "category": "心血管",
+      "pinyin": "weilapami",
+      "pinyinInitials": "wlpm",
+      "tags": [
+        "心血管",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "propafenone",
+      "displayName": "盐酸普罗帕酮片（心律平）",
+      "indication": "部分无显著结构性心脏病的患者节律控制；不适用于既往心梗或显著结构病【审】",
+      "category": "心血管",
+      "pinyin": "puluopatong",
+      "pinyinInitials": "plpt",
+      "tags": [
+        "心血管",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sotalol",
+      "displayName": "盐酸索他洛尔片",
+      "indication": "部分心律失常的节律控制；注意QT延长和肾功能【审】",
+      "category": "心血管",
+      "pinyin": "suotaluoer",
+      "pinyinInitials": "stle",
+      "tags": [
+        "心血管"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "protamine",
+      "displayName": "鱼精蛋白注射液",
+      "indication": "在适合的场景逆转普通肝素抗凝；对低分子肝素仅部分逆转【审】",
+      "category": "血液止血",
+      "pinyin": "yujingdanbai",
+      "pinyinInitials": "yjdb",
+      "tags": [
+        "血液",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tranexamic_acid",
+      "displayName": "氨甲环酸注射液",
+      "indication": "特定出血的抗纤溶治疗；不是急性冠脉血栓的治疗药【审】",
+      "category": "血液止血",
+      "pinyin": "anjiahuansuan",
+      "pinyinInitials": "ajhs",
+      "tags": [
+        "血液",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "indication": "等渗晶体液；根据容量状态与监护目标使用【审】",
+      "category": "补液电解质",
+      "pinyin": "lvhuana",
+      "pinyinInitials": "lhn",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gs_iv",
+      "displayName": "5%葡萄糖注射液",
+      "indication": "葡萄糖补充或药物溶媒；按适应证及血糖监测【审】",
+      "category": "补液电解质",
+      "pinyin": "putaotang",
+      "pinyinInitials": "ptt",
+      "tags": [
+        "补液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gs10_iv",
+      "displayName": "10%葡萄糖注射液",
+      "indication": "静脉葡萄糖补充；部分急症配合监测使用【审】",
+      "category": "补液电解质",
+      "pinyin": "putaotang",
+      "pinyinInitials": "ptt",
+      "tags": [
+        "补液",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "kcl_iv",
+      "displayName": "氯化钾注射液",
+      "indication": "监护下纠正适合静脉补钾的低钾血症【审】",
+      "category": "补液电解质",
+      "pinyin": "lvhuajia",
+      "pinyinInitials": "lhj",
+      "tags": [
+        "补钾",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "caglu_iv",
+      "displayName": "葡萄糖酸钙注射液",
+      "indication": "部分低钙及有心电改变的高钾血症的心肌膜稳定【审】",
+      "category": "补液电解质",
+      "pinyin": "putaotangsuangai",
+      "pinyinInitials": "pttsg",
+      "tags": [
+        "补钙",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "na_bicarb",
+      "displayName": "碳酸氢钠注射液",
+      "indication": "部分严重代谢性酸中毒等特定适应证；非心脏骤停常规药【审】",
+      "category": "补液电解质",
+      "pinyin": "tansuanqingna",
+      "pinyinInitials": "tsqn",
+      "tags": [
+        "纠酸",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ringer_iv",
+      "displayName": "复方氯化钠注射液（林格液）",
+      "indication": "等渗晶体液；结合容量负荷评估【审】",
+      "category": "补液电解质",
+      "pinyin": "fufanglvhuana",
+      "pinyinInitials": "fflhn",
+      "tags": [
+        "补液",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "albumin_iv",
+      "displayName": "人血白蛋白注射液",
+      "indication": "特定低容量或低白蛋白相关场景的评估用药；不是心衰充血的常规用药【审】",
+      "category": "补液电解质",
+      "pinyin": "renxuebaidanbai",
+      "pinyinInitials": "rxbdb",
+      "tags": [
+        "补液",
+        "肝胆",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mag_sulfate",
+      "displayName": "硫酸镁注射液",
+      "indication": "部分低镁及尖端扭转型室速；非所有室性心律失常的常规药【审】",
+      "category": "补液电解质",
+      "pinyin": "liusuanmei",
+      "pinyinInitials": "lsm",
+      "tags": [
+        "电解质",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mannitol_iv",
+      "displayName": "甘露醇注射液",
+      "indication": "部分颅内压升高的渗透性治疗；不能作为常规心衰利尿药【审】",
+      "category": "利尿",
+      "pinyin": "ganluchun",
+      "pinyinInitials": "glc",
+      "tags": [
+        "脱水",
+        "神内",
+        "神外"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "acetazolamide",
+      "displayName": "乙酰唑胺片",
+      "indication": "部分充血性急性心衰辅助去充血；注意酸碱和电解质【审】",
+      "category": "利尿",
+      "pinyin": "yixianzuoan",
+      "pinyinInitials": "yxza",
+      "tags": [
+        "利尿",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "urapidil_iv",
+      "displayName": "乌拉地尔注射液（压宁定）",
+      "indication": "选定高血压急症静脉降压；需连续血压监护【审】",
+      "category": "降压",
+      "pinyin": "wuladier",
+      "pinyinInitials": "wlde",
+      "tags": [
+        "降压",
+        "急诊"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nitroprusside_iv",
+      "displayName": "硝普钠注射液",
+      "indication": "选定重症的静脉血管扩张；严格监测血压及毒性【审】",
+      "category": "降压",
+      "pinyin": "xiaopuna",
+      "pinyinInitials": "xpn",
+      "tags": [
+        "降压",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "labetalol_iv",
+      "displayName": "盐酸拉贝洛尔注射液",
+      "indication": "部分高血压急症及主动脉急症的监护下用药；注意禁忌【审】",
+      "category": "降压",
+      "pinyin": "labeiluoer",
+      "pinyinInitials": "lble",
+      "tags": [
+        "降压",
+        "急诊"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "morphine_inj",
+      "displayName": "盐酸吗啡注射液",
+      "indication": "选定重度疼痛的监护下镇痛；非急性心衰常规治疗【审】",
+      "category": "镇痛",
+      "pinyin": "mafei",
+      "pinyinInitials": "mf",
+      "tags": [
+        "镇痛",
+        "精麻"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "insulin_r",
+      "displayName": "人胰岛素注射液（优泌林 R）",
+      "indication": "短效胰岛素；部分急症按方案辅助使血钾向细胞内转移并监测血糖【审】",
+      "category": "降糖",
+      "pinyin": "renyidaosu",
+      "pinyinInitials": "ryds",
+      "tags": [
+        "降糖",
+        "内分泌",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metformin",
+      "displayName": "盐酸二甲双胍片（格华止）",
+      "indication": "2型糖尿病的降糖治疗；急性灌注不良状态需重新评估【审】",
+      "category": "降糖",
+      "pinyin": "erjiashuanggua",
+      "pinyinInitials": "ejsg",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ceftriaxone",
+      "displayName": "注射用头孢曲松钠（罗氏芬）",
+      "indication": "敏感菌感染；部分病原明确的心内膜炎方案成分【审】",
+      "category": "抗感染",
+      "pinyin": "toubaoqusong",
+      "pinyinInitials": "tbqs",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "vancomycin",
+      "displayName": "注射用盐酸万古霉素",
+      "indication": "敏感革兰阳性菌重症感染；部分心内膜炎需结合药敏和监测【审】",
+      "category": "抗感染",
+      "pinyin": "wangumeisu",
+      "pinyinInitials": "wgms",
+      "tags": [
+        "抗感染",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "penicillin_g",
+      "displayName": "注射用青霉素钠",
+      "indication": "敏感细菌感染；部分病原明确的心内膜炎方案成分【审】",
+      "category": "抗感染",
+      "pinyin": "qingmeisu",
+      "pinyinInitials": "qms",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rifampicin",
+      "displayName": "利福平胶囊",
+      "indication": "特定病原与人工材料相关感染的专科联合治疗，不单药用于心内膜炎【审】",
+      "category": "抗感染",
+      "pinyin": "lifuping",
+      "pinyinInitials": "lfp",
+      "tags": [
+        "抗结核",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "omeprazole",
+      "displayName": "奥美拉唑肠溶胶囊（洛赛克）",
+      "indication": "酸相关疾病；抗栓期间胃保护选择需核对相互作用【审】",
+      "category": "消化肝病",
+      "pinyin": "aomeilazuo",
+      "pinyinInitials": "amlz",
+      "tags": [
+        "抑酸",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pantoprazole_iv",
+      "displayName": "注射用泮托拉唑钠",
+      "indication": "适用的静脉抑酸场景；不是心肌缺血治疗【审】",
+      "category": "消化肝病",
+      "pinyin": "pantuolazuo",
+      "pinyinInitials": "ptlz",
+      "tags": [
+        "抑酸",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "vitamin_k1",
+      "displayName": "维生素K1注射液",
+      "indication": "维生素K缺乏及部分维生素K拮抗剂逆转场景【审】",
+      "category": "消化肝病",
+      "pinyin": "weishengsu",
+      "pinyinInitials": "wss",
+      "tags": [
+        "肝胆",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "clonazepam",
+      "displayName": "氯硝西泮片（氯硝安定）",
+      "indication": "部分癫痫等适应证；不治疗心肌缺血或心律失常【审】",
+      "category": "神经抗癫痫",
+      "pinyin": "lvxiaoxipan",
+      "pinyinInitials": "lxxp",
+      "tags": [
+        "神经",
+        "精神"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rtpa_note",
+      "displayName": "注射用阿替普酶",
+      "indication": "特定卒中、急性心肌梗死或高危肺栓塞的溶栓评估；先排除禁忌【审】",
+      "category": "心血管",
+      "pinyin": "atipumei",
+      "pinyinInitials": "atpm",
+      "tags": [
+        "心血管",
+        "溶栓",
+        "心内",
+        "急诊"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ibuprofen",
+      "displayName": "布洛芬缓释胶囊（芬必得）",
+      "indication": "镇痛抗炎；部分急性心包炎评估非甾体抗炎药，需核对制剂、禁忌和合并症【审】",
+      "category": "镇痛",
+      "pinyin": "buluofen",
+      "pinyinInitials": "blf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "acetaminophen",
+      "displayName": "对乙酰氨基酚片（必理通）",
+      "indication": "部分发热或轻中度疼痛的对症处理；不能替代心律失常的病因评估【审】",
+      "category": "镇痛",
+      "pinyin": "duiyixiananjifen",
+      "pinyinInitials": "dyxajf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "methimazole",
+      "displayName": "甲巯咪唑片（赛治）",
+      "indication": "特定甲状腺功能亢进的病因治疗【审】",
+      "category": "内分泌甲状腺",
+      "pinyin": "jiaqiumizuo",
+      "pinyinInitials": "jqmz",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "propylthiouracil",
+      "displayName": "丙硫氧嘧啶片",
+      "indication": "特定甲状腺功能亢进或甲状腺危象；需监测严重不良反应【审】",
+      "category": "内分泌甲状腺",
+      "pinyin": "bingliuyangmiding",
+      "pinyinInitials": "blymd",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "fludrocortisone",
+      "displayName": "氟氢可的松片",
+      "indication": "选定的体位性低血压等特定场景；需评估液体潴留和高血压【审】",
+      "category": "内分泌甲状腺",
+      "pinyin": "fuqingkedesong",
+      "pinyinInitials": "fqkds",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tolvaptan",
+      "displayName": "托伐普坦片（苏麦卡）",
+      "indication": "部分高容量性低钠血症等特定场景；需评估肝功能和钠纠正速度【审】",
+      "category": "肾内专科",
+      "pinyin": "tuofaputan",
+      "pinyinInitials": "tfpt",
+      "tags": [
+        "肾内",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sodium_zirconium",
+      "displayName": "环硅酸锆钠散（利倍卓）",
+      "indication": "高钾血症的钾结合剂；不能替代伴心电异常时的紧急心肌保护【审】",
+      "category": "肾内专科",
+      "pinyin": "huanguisuangaona",
+      "pinyinInitials": "hgsgn",
+      "tags": [
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "magnesium_asp",
+      "displayName": "门冬氨酸钾镁注射液（潘南金）",
+      "indication": "特定电解质补充；不能替代尖端扭转型室速所需规范急救【审】",
+      "category": "肾内专科",
+      "pinyin": "mendongansuanjiamei",
+      "pinyinInitials": "mdasjm",
+      "tags": [
+        "补钾镁",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "colchicine",
+      "displayName": "秋水仙碱片",
+      "indication": "选定急性或复发性心包炎的辅助治疗，需核对肝肾功能及相互作用【审】",
+      "category": "镇痛",
+      "pinyin": "qiushuixianjian",
+      "pinyinInitials": "qsxj",
+      "tags": [
+        "免疫",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "kcl_sr",
+      "displayName": "氯化钾缓释片（补达秀）",
+      "indication": "部分低钾血症的口服纠正或预防；不作危急低钾的唯一处理【审】",
+      "category": "补液电解质",
+      "pinyin": "lvhuajia",
+      "pinyinInitials": "lhj",
+      "tags": [
+        "补钾"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "adrenaline_iv",
+      "displayName": "肾上腺素注射液（静脉）",
+      "indication": "按复苏流程用于部分心脏骤停；不可与肌注路径混用【审】",
+      "category": "过敏急救",
+      "pinyin": "shenshangxiansu",
+      "pinyinInitials": "ssxs",
+      "tags": [
+        "急救"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "adrenaline_im",
+      "displayName": "肾上腺素注射液",
+      "indication": "严重过敏反应的肌注急救，与心脏骤停静脉方案区分【审】",
+      "category": "过敏急救",
+      "pinyin": "shenshangxiansu",
+      "pinyinInitials": "ssxs",
+      "tags": [
+        "急救",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "glucagon_iv",
+      "displayName": "胰高血糖素注射液",
+      "indication": "重度低血糖等特定急救场景【审】",
+      "category": "内分泌甲状腺",
+      "pinyin": "yigaoxuetangsu",
+      "pinyinInitials": "ygxts",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "iron_sucrose",
+      "displayName": "蔗糖铁注射液",
+      "indication": "补铁制剂；具体心衰证据和适应证随制剂不同【审】",
+      "category": "血液止血",
+      "pinyin": "zhetangtie",
+      "pinyinInitials": "ztt",
+      "tags": [
+        "血液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "levothyroxine",
+      "displayName": "左甲状腺素钠片（优甲乐）",
+      "indication": "甲状腺功能减退的替代；合并心脏病需个体化【审】",
+      "category": "内分泌甲状腺",
+      "pinyin": "zuojiazhuangxiansuna",
+      "pinyinInitials": "zjzxsn",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "haloperidol",
+      "displayName": "氟哌啶醇注射液",
+      "indication": "特定精神症状；注意QT延长及心律失常风险【审】",
+      "category": "精神",
+      "pinyin": "fupaidingchun",
+      "pinyinInitials": "fpdc",
+      "tags": [
+        "精神",
+        "急诊"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "moxifloxacin",
+      "displayName": "盐酸莫西沙星片（拜复乐）",
+      "indication": "敏感菌感染；注意QT延长风险与相互作用【审】",
+      "category": "抗感染",
+      "pinyin": "moxishaxing",
+      "pinyinInitials": "mxsx",
+      "tags": [
+        "抗感染",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "levofloxacin",
+      "displayName": "盐酸左氧氟沙星片（可乐必妥）",
+      "indication": "敏感菌感染；适用时核对QT及肾功能【审】",
+      "category": "抗感染",
+      "pinyin": "zuoyangfushaxing",
+      "pinyinInitials": "zyfsx",
+      "tags": [
+        "抗感染",
+        "泌尿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "albuterol",
+      "displayName": "硫酸沙丁胺醇吸入气雾剂（万托林）",
+      "indication": "支气管痉挛；针对高钾的辅助措施需用适合的制剂及监护方案【审】",
+      "category": "呼吸",
+      "pinyin": "shadinganchun",
+      "pinyinInitials": "sdac",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "terbutaline_neb",
+      "displayName": "硫酸特布他林雾化溶液（博利康尼）",
+      "indication": "部分支气管痉挛的雾化治疗；注意心率和血钾【审】",
+      "category": "呼吸",
+      "pinyin": "tebutalin",
+      "pinyinInitials": "tbtl",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "allopurinol",
+      "displayName": "别嘌醇片",
+      "indication": "特定高尿酸血症的降尿酸治疗；不作心绞痛常规治疗【审】",
+      "category": "肾内专科",
+      "pinyin": "biepiaochun",
+      "pinyinInitials": "bpc",
+      "tags": [
+        "肾内",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tamsulosin",
+      "displayName": "盐酸坦索罗辛缓释胶囊（哈乐）",
+      "indication": "前列腺增生相关排尿症状；注意体位性低血压【审】",
+      "category": "肾内专科",
+      "pinyin": "tansuoluoxin",
+      "pinyinInitials": "tslx",
+      "tags": [
+        "泌尿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "propranolol",
+      "displayName": "盐酸普萘洛尔片（心得安）",
+      "indication": "部分适用的心率控制、甲亢症状及特定遗传性心律失常；需评估哮喘禁忌【审】",
+      "category": "心血管",
+      "pinyin": "punailuoer",
+      "pinyinInitials": "pnle",
+      "tags": [
+        "精神",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "clonidine",
+      "displayName": "盐酸可乐定透皮贴片",
+      "indication": "可乐定透皮系统的特定适应证；不能替代急症静脉降压，注意停药反跳【审】",
+      "category": "精神",
+      "pinyin": "keleding",
+      "pinyinInitials": "kld",
+      "tags": [
+        "精神",
+        "ADHD",
+        "儿科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ceftazidime",
+      "displayName": "注射用头孢他啶",
+      "indication": "敏感革兰阴性菌感染；按感染来源、病原和药敏选择【审】",
+      "category": "抗感染",
+      "pinyin": "toubaotading",
+      "pinyinInitials": "tbtd",
+      "tags": [
+        "抗感染",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "meropenem",
+      "displayName": "注射用美罗培南",
+      "indication": "选定严重敏感菌感染；非心内膜炎通用方案【审】",
+      "category": "抗感染",
+      "pinyin": "meiluopeinan",
+      "pinyinInitials": "mlpn",
+      "tags": [
+        "抗感染",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "indobufen",
+      "displayName": "吲哚布芬片",
+      "indication": "部分适用的抗血小板场景；不与双抗默认等效【审】",
+      "category": "心血管",
+      "pinyin": "yinduobufen",
+      "pinyinInitials": "ydbf",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cilostazol",
+      "displayName": "西洛他唑片",
+      "indication": "部分间歇性跛行；心衰禁用【审】",
+      "category": "心血管",
+      "pinyin": "xiluotazuo",
+      "pinyinInitials": "xltz",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tirofiban",
+      "displayName": "盐酸替罗非班注射液",
+      "indication": "选定冠脉介入并发明显血栓时的短期抗血小板治疗；需评估出血【审】",
+      "category": "心血管",
+      "pinyin": "tiluofeiban",
+      "pinyinInitials": "tlfb",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "prasugrel",
+      "displayName": "普拉格雷片",
+      "indication": "选定急性冠脉综合征介入抗血小板；既往卒中或TIA禁用【审】",
+      "category": "心血管",
+      "pinyin": "pulagelei",
+      "pinyinInitials": "plgl",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cangrelor_iv",
+      "displayName": "坎格雷洛注射剂",
+      "indication": "部分冠脉介入期间的静脉抗血小板治疗【审】",
+      "category": "心血管",
+      "pinyin": "kangeleiluo",
+      "pinyinInitials": "kgll",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "apixaban",
+      "displayName": "阿哌沙班片",
+      "indication": "符合条件房颤的卒中预防及静脉血栓栓塞；不用作机械瓣抗凝【审】",
+      "category": "心血管",
+      "pinyin": "apaishaban",
+      "pinyinInitials": "apsb",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "edoxaban",
+      "displayName": "艾多沙班片",
+      "indication": "符合条件房颤及静脉血栓栓塞抗凝；需评估肾功能【审】",
+      "category": "心血管",
+      "pinyin": "aiduoshaban",
+      "pinyinInitials": "adsb",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "fondaparinux",
+      "displayName": "磺达肝癸钠注射液",
+      "indication": "特定静脉血栓或非ST段抬高ACS抗凝；PCI时不得作为唯一抗凝药【审】",
+      "category": "心血管",
+      "pinyin": "huangdaganguina",
+      "pinyinInitials": "hdggn",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "bivalirudin",
+      "displayName": "注射用比伐卢定",
+      "indication": "部分冠脉介入的直接凝血酶抑制抗凝【审】",
+      "category": "心血管",
+      "pinyin": "bifaluding",
+      "pinyinInitials": "bfld",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "reteplase",
+      "displayName": "注射用瑞替普酶",
+      "indication": "特定ST段抬高心梗的溶栓选择；必须排除禁忌【审】",
+      "category": "心血管",
+      "pinyin": "ruitipumei",
+      "pinyinInitials": "rtpm",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tenecteplase",
+      "displayName": "注射用替奈普酶",
+      "indication": "特定ST段抬高心梗的溶栓选择；必须排除禁忌【审】",
+      "category": "心血管",
+      "pinyin": "tinaipumei",
+      "pinyinInitials": "tnpm",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "urokinase",
+      "displayName": "注射用尿激酶",
+      "indication": "部分溶栓场景，适应证依获准制剂和地区规范而异【审】",
+      "category": "心血管",
+      "pinyin": "niaojimei",
+      "pinyinInitials": "njm",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nadroparin",
+      "displayName": "那屈肝素钙注射液",
+      "indication": "低分子肝素抗凝；不能与其他肝素制剂默认等效换算【审】",
+      "category": "心血管",
+      "pinyin": "naqugansugai",
+      "pinyinInitials": "nqgsg",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "idarucizumab",
+      "displayName": "依达赛珠单抗注射液",
+      "indication": "严重出血或紧急处置时的达比加群特异性逆转【审】",
+      "category": "心血管",
+      "pinyin": "yidasaizhudankang",
+      "pinyinInitials": "ydszdk",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pcc_iv",
+      "displayName": "人凝血酶原复合物",
+      "indication": "维生素K拮抗剂相关危重出血等经专科评估的逆转场景【审】",
+      "category": "心血管",
+      "pinyin": "renningxuemeiyuanfuhewu",
+      "pinyinInitials": "rnxmyfhw",
+      "tags": [
+        "心血管",
+        "抗栓"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pitavastatin",
+      "displayName": "匹伐他汀钙片",
+      "indication": "降低LDL-C【审】",
+      "category": "心血管",
+      "pinyin": "pifatating",
+      "pinyinInitials": "pftt",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pravastatin",
+      "displayName": "普伐他汀钠片",
+      "indication": "降低LDL-C【审】",
+      "category": "心血管",
+      "pinyin": "pufatating",
+      "pinyinInitials": "pftt",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "simvastatin",
+      "displayName": "辛伐他汀片",
+      "indication": "降低LDL-C；需核对相互作用【审】",
+      "category": "心血管",
+      "pinyin": "xinfatating",
+      "pinyinInitials": "xftt",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ezetimibe",
+      "displayName": "依折麦布片",
+      "indication": "降低LDL-C；适合人群可与他汀联合【审】",
+      "category": "心血管",
+      "pinyin": "yizhemaibu",
+      "pinyinInitials": "yzmb",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "evolocumab",
+      "displayName": "依洛尤单抗注射液",
+      "indication": "符合条件患者降低LDL-C及心血管风险【审】",
+      "category": "心血管",
+      "pinyin": "yiluoyoudankang",
+      "pinyinInitials": "ylydk",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "alirocumab",
+      "displayName": "阿利西尤单抗注射液",
+      "indication": "符合条件患者降低LDL-C及心血管风险【审】",
+      "category": "心血管",
+      "pinyin": "alixiyoudankang",
+      "pinyinInitials": "alxydk",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "inclisiran",
+      "displayName": "英克司兰钠注射液",
+      "indication": "特定患者进一步降低LDL-C【审】",
+      "category": "心血管",
+      "pinyin": "yingkesilan",
+      "pinyinInitials": "yksl",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "bempedoic_acid",
+      "displayName": "贝派地酸片",
+      "indication": "特定他汀不耐受或LDL-C未达标患者的调脂选择【审】",
+      "category": "心血管",
+      "pinyin": "beipaidisuan",
+      "pinyinInitials": "bpds",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "fenofibrate",
+      "displayName": "非诺贝特胶囊",
+      "indication": "特定高甘油三酯血症；非他汀通用等效替代【审】",
+      "category": "心血管",
+      "pinyin": "feinuobeite",
+      "pinyinInitials": "fnbt",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "icosapent_ethyl",
+      "displayName": "二十碳五烯酸乙酯胶囊",
+      "indication": "特定高风险伴甘油三酯升高患者，结合背景调脂评估【审】",
+      "category": "心血管",
+      "pinyin": "ershitanwuxisuanyizhi",
+      "pinyinInitials": "estwxsyz",
+      "tags": [
+        "心血管",
+        "调脂"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "isosorbide_dinitrate",
+      "displayName": "硝酸异山梨酯片",
+      "indication": "长效抗心绞痛场景；与单硝酸异山梨酯为不同条目【审】",
+      "category": "心血管",
+      "pinyin": "xiaosuanyishanlizhi",
+      "pinyinInitials": "xsyslz",
+      "tags": [
+        "心血管",
+        "抗心绞痛"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nicorandil",
+      "displayName": "尼可地尔片",
+      "indication": "部分慢性心绞痛的症状控制；非心梗紧急再灌注替代【审】",
+      "category": "心血管",
+      "pinyin": "nikedier",
+      "pinyinInitials": "nkde",
+      "tags": [
+        "心血管",
+        "抗心绞痛"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "trimetazidine",
+      "displayName": "盐酸曲美他嗪片",
+      "indication": "部分稳定型心绞痛的辅助症状控制；非急性发作救治【审】",
+      "category": "心血管",
+      "pinyin": "qumeitaqin",
+      "pinyinInitials": "qmtq",
+      "tags": [
+        "心血管",
+        "抗心绞痛"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ranolazine",
+      "displayName": "雷诺嗪缓释片",
+      "indication": "部分慢性心绞痛的症状控制；注意QT及相互作用【审】",
+      "category": "心血管",
+      "pinyin": "leinuoqin",
+      "pinyinInitials": "lnq",
+      "tags": [
+        "心血管",
+        "抗心绞痛"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ivabradine",
+      "displayName": "盐酸伊伐布雷定片",
+      "indication": "特定窦性心律的稳定期射血分数降低性心衰；部分地区亦用于稳定型心绞痛【审】",
+      "category": "心血管",
+      "pinyin": "yifabuleiding",
+      "pinyinInitials": "yfbld",
+      "tags": [
+        "心血管",
+        "抗心绞痛"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "perindopril",
+      "displayName": "培哚普利片",
+      "indication": "高血压等；关注肾功能、血钾和妊娠禁忌【审】",
+      "category": "心血管",
+      "pinyin": "peiduopuli",
+      "pinyinInitials": "pdpl",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ramipril",
+      "displayName": "雷米普利片",
+      "indication": "高血压及符合条件的心血管风险管理；注意ACEI禁忌【审】",
+      "category": "心血管",
+      "pinyin": "leimipuli",
+      "pinyinInitials": "lmpl",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "fosinopril",
+      "displayName": "福辛普利钠片",
+      "indication": "高血压及部分心衰；注意ACEI禁忌【审】",
+      "category": "心血管",
+      "pinyin": "fuxinpuli",
+      "pinyinInitials": "fxpl",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "telmisartan",
+      "displayName": "替米沙坦片",
+      "indication": "部分高血压【审】",
+      "category": "心血管",
+      "pinyin": "timishatan",
+      "pinyinInitials": "tmst",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "candesartan",
+      "displayName": "坎地沙坦酯片",
+      "indication": "部分高血压及稳定期心衰【审】",
+      "category": "心血管",
+      "pinyin": "kandishatanzhi",
+      "pinyinInitials": "kdstz",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "olmesartan",
+      "displayName": "奥美沙坦酯片",
+      "indication": "部分高血压【审】",
+      "category": "心血管",
+      "pinyin": "aomeishatanzhi",
+      "pinyinInitials": "amstz",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "allisartan",
+      "displayName": "阿利沙坦酯片",
+      "indication": "部分高血压【审】",
+      "category": "心血管",
+      "pinyin": "alishatanzhi",
+      "pinyinInitials": "alstz",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "levamlodipine",
+      "displayName": "左氨氯地平片",
+      "indication": "部分高血压【审】",
+      "category": "心血管",
+      "pinyin": "zuoanlvdiping",
+      "pinyinInitials": "zaldp",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "felodipine",
+      "displayName": "非洛地平缓释片",
+      "indication": "部分高血压【审】",
+      "category": "心血管",
+      "pinyin": "feiluodiping",
+      "pinyinInitials": "fldp",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "benidipine",
+      "displayName": "盐酸贝尼地平片",
+      "indication": "部分高血压【审】",
+      "category": "心血管",
+      "pinyin": "beinidiping",
+      "pinyinInitials": "bndp",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nifedipine_er",
+      "displayName": "硝苯地平控释片",
+      "indication": "高血压等慢病管理；与普通片的释放特性区分【审】",
+      "category": "心血管",
+      "pinyin": "xiaobendiping",
+      "pinyinInitials": "xbdp",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nicardipine_iv",
+      "displayName": "盐酸尼卡地平注射液",
+      "indication": "特定高血压急症的监护下静脉降压【审】",
+      "category": "心血管",
+      "pinyin": "nikadiping",
+      "pinyinInitials": "nkdp",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "esmolol_iv",
+      "displayName": "盐酸艾司洛尔注射液",
+      "indication": "部分急性主动脉综合征或监护下短期控率【审】",
+      "category": "心血管",
+      "pinyin": "aisiluoer",
+      "pinyinInitials": "asle",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "phentolamine_iv",
+      "displayName": "甲磺酸酚妥拉明注射液",
+      "indication": "特定儿茶酚胺相关高血压急症；需监护【审】",
+      "category": "心血管",
+      "pinyin": "fentuolaming",
+      "pinyinInitials": "ftlm",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "terazosin",
+      "displayName": "盐酸特拉唑嗪片",
+      "indication": "部分高血压或前列腺增生；评估体位性低血压【审】",
+      "category": "心血管",
+      "pinyin": "telazuoqin",
+      "pinyinInitials": "tlzq",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "doxazosin",
+      "displayName": "甲磺酸多沙唑嗪片",
+      "indication": "部分高血压；专科场景可作嗜铬细胞瘤术前α阻滞【审】",
+      "category": "心血管",
+      "pinyin": "duoshazuoqin",
+      "pinyinInitials": "dszq",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "phenoxybenzamine",
+      "displayName": "盐酸酚苄明片",
+      "indication": "特定嗜铬细胞瘤术前α阻滞【审】",
+      "category": "心血管",
+      "pinyin": "fenbianming",
+      "pinyinInitials": "fbm",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydralazine",
+      "displayName": "盐酸肼屈嗪片",
+      "indication": "选择性用于部分高血压或特定心衰联合治疗【审】",
+      "category": "心血管",
+      "pinyin": "jingquqin",
+      "pinyinInitials": "jqq",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "clonidine_tab",
+      "displayName": "盐酸可乐定片",
+      "indication": "特定高血压；区分透皮制剂，注意停药反跳【审】",
+      "category": "心血管",
+      "pinyin": "keleding",
+      "pinyinInitials": "kld",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "bumetanide",
+      "displayName": "布美他尼片",
+      "indication": "袢利尿剂；部分心衰充血水肿【审】",
+      "category": "心血管",
+      "pinyin": "bumeitani",
+      "pinyinInitials": "bmtn",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "eplerenone",
+      "displayName": "依普利酮片",
+      "indication": "符合条件的射血分数降低性心衰及心梗后心衰；监测血钾、肾功能【审】",
+      "category": "心血管",
+      "pinyin": "yipulitong",
+      "pinyinInitials": "yplt",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "finerenone",
+      "displayName": "非奈利酮片",
+      "indication": "符合条件的2型糖尿病合并慢性肾病；心衰适应证按地区获准说明书核对【审】",
+      "category": "心血管",
+      "pinyin": "feinailitong",
+      "pinyinInitials": "fnlt",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "vericiguat",
+      "displayName": "维立西呱片",
+      "indication": "部分近期恶化的慢性射血分数降低性心衰【审】",
+      "category": "心血管",
+      "pinyin": "weilixigua",
+      "pinyinInitials": "wlxg",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "levosimendan_iv",
+      "displayName": "左西孟旦注射液",
+      "indication": "少数低心排失代偿心衰的专科短期支持；非通用常规用药【审】",
+      "category": "心血管",
+      "pinyin": "zuoximengdan",
+      "pinyinInitials": "zxmd",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "milrinone_iv",
+      "displayName": "米力农注射液",
+      "indication": "部分低心排或术后情况的短期正性肌力支持；需监护低血压及心律【审】",
+      "category": "心血管",
+      "pinyin": "milinong",
+      "pinyinInitials": "mln",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nesiritide_iv",
+      "displayName": "注射用重组人脑利钠肽（新活素）",
+      "indication": "部分急性失代偿心衰的专科用药；评估低血压风险【审】",
+      "category": "心血管",
+      "pinyin": "chongzurennaolinatai",
+      "pinyinInitials": "czrnlnt",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "deslanoside_iv",
+      "displayName": "去乙酰毛花苷注射液（西地兰）",
+      "indication": "特定监护下房颤控率场景；与其他洋地黄制剂不可默认等效【审】",
+      "category": "心血管",
+      "pinyin": "quyixianmaohuagan",
+      "pinyinInitials": "qyxmhg",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metoprolol_succinate",
+      "displayName": "琥珀酸美托洛尔缓释片",
+      "indication": "稳定期射血分数降低性心衰；与酒石酸普通片的制剂证据区分【审】",
+      "category": "心血管",
+      "pinyin": "huposuanmeituoluoer",
+      "pinyinInitials": "hpsmtle",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ferric_carboxymaltose_iv",
+      "displayName": "羧基麦芽糖铁注射液",
+      "indication": "特定心衰伴缺铁的静脉补铁选择【审】",
+      "category": "心血管",
+      "pinyin": "suojimaiyatangtie",
+      "pinyinInitials": "sjmytt",
+      "tags": [
+        "心血管",
+        "心衰"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "adenosine_iv",
+      "displayName": "腺苷注射液",
+      "indication": "监护下部分规则窄QRS室上速；预激合并房颤不适用【审】",
+      "category": "心血管",
+      "pinyin": "xiangan",
+      "pinyinInitials": "xg",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "lidocaine_iv",
+      "displayName": "盐酸利多卡因注射液",
+      "indication": "特定室性心律失常的静脉用药；不替代有指征的电治疗【审】",
+      "category": "心血管",
+      "pinyin": "liduokayin",
+      "pinyinInitials": "ldky",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mexiletine",
+      "displayName": "盐酸美西律片",
+      "indication": "部分室性心律失常的专科口服治疗【审】",
+      "category": "心血管",
+      "pinyin": "meixilv",
+      "pinyinInitials": "mxl",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "flecainide",
+      "displayName": "醋酸氟卡尼片",
+      "indication": "部分无显著结构性心脏病患者的节律控制【审】",
+      "category": "心血管",
+      "pinyin": "fukani",
+      "pinyinInitials": "fkn",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dronedarone",
+      "displayName": "盐酸决奈达隆片",
+      "indication": "符合条件的房颤节律管理；近期失代偿心衰或永久性房颤不适用【审】",
+      "category": "心血管",
+      "pinyin": "juenaidalong",
+      "pinyinInitials": "jndl",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ibutilide_iv",
+      "displayName": "富马酸伊布利特注射液",
+      "indication": "特定房颤或房扑转复；严格评估QT和尖端扭转风险【审】",
+      "category": "心血管",
+      "pinyin": "yibulite",
+      "pinyinInitials": "yblt",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metoprolol_iv",
+      "displayName": "酒石酸美托洛尔注射液",
+      "indication": "特定监护下心室率控制；不得用于预激房颤或血流动力学不稳而延误复律【审】",
+      "category": "心血管",
+      "pinyin": "meituoluoer",
+      "pinyinInitials": "mtle",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "diltiazem_iv",
+      "displayName": "盐酸地尔硫䓬注射液",
+      "indication": "特定监护下室上性心律失常；不适用于预激房颤及特定射血分数降低者【审】",
+      "category": "心血管",
+      "pinyin": "dierliuzhuo",
+      "pinyinInitials": "delz",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "verapamil_iv",
+      "displayName": "盐酸维拉帕米注射液",
+      "indication": "特定监护下室上性心律失常；不用于不明宽QRS心动过速或预激房颤【审】",
+      "category": "心血管",
+      "pinyin": "weilapami",
+      "pinyinInitials": "wlpm",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "isoproterenol_iv",
+      "displayName": "盐酸异丙肾上腺素注射液",
+      "indication": "部分专科短期心率支持或特定电风暴场景；须监护【审】",
+      "category": "心血管",
+      "pinyin": "yibingshenshangxiansu",
+      "pinyinInitials": "ybssxs",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "procainamide_iv",
+      "displayName": "盐酸普鲁卡因胺注射液",
+      "indication": "部分稳定宽QRS心动过速或稳定预激房颤；须监护并核对禁忌【审】",
+      "category": "心血管",
+      "pinyin": "pulukayinan",
+      "pinyinInitials": "plkya",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "quinidine",
+      "displayName": "硫酸奎尼丁片",
+      "indication": "特定遗传性心律失常的心电专科治疗；注意QT风险【审】",
+      "category": "心血管",
+      "pinyin": "kuiniding",
+      "pinyinInitials": "knd",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "digoxin_immune_fab",
+      "displayName": "地高辛免疫抗体片段注射剂",
+      "indication": "严重地高辛中毒的特异治疗；专科及监护场景【审】",
+      "category": "心血管",
+      "pinyin": "digaoxinmianyikangtipianduan",
+      "pinyinInitials": "dgxmyktpd",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nadolol",
+      "displayName": "纳多洛尔片",
+      "indication": "部分遗传性心律失常的专科预防及其他获准适应证【审】",
+      "category": "心血管",
+      "pinyin": "naduoluoer",
+      "pinyinInitials": "ndle",
+      "tags": [
+        "心血管",
+        "抗心律失常"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sildenafil",
+      "displayName": "枸橼酸西地那非片",
+      "indication": "特定肺动脉高压的专科治疗；严禁与硝酸酯合用【审】",
+      "category": "心血管",
+      "pinyin": "xidinafei",
+      "pinyinInitials": "xdnf",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tadalafil",
+      "displayName": "他达拉非片",
+      "indication": "特定肺动脉高压的专科治疗；严禁与硝酸酯合用【审】",
+      "category": "心血管",
+      "pinyin": "tadalafei",
+      "pinyinInitials": "tdlf",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "bosentan",
+      "displayName": "波生坦片",
+      "indication": "特定肺动脉高压；关注肝功能和妊娠禁忌【审】",
+      "category": "心血管",
+      "pinyin": "boshengtan",
+      "pinyinInitials": "bst",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ambrisentan",
+      "displayName": "安立生坦片",
+      "indication": "特定肺动脉高压；关注妊娠禁忌【审】",
+      "category": "心血管",
+      "pinyin": "anlishengtan",
+      "pinyinInitials": "alst",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "macitentan",
+      "displayName": "马昔腾坦片",
+      "indication": "特定肺动脉高压；关注肝功能、贫血和妊娠禁忌【审】",
+      "category": "心血管",
+      "pinyin": "maxitengtan",
+      "pinyinInitials": "mxtt",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "treprostinil_iv",
+      "displayName": "曲前列尼尔注射液（瑞莫杜林）",
+      "indication": "特定肺动脉高压的专科持续输注；须受训团队管理【审】",
+      "category": "心血管",
+      "pinyin": "quqianlienier",
+      "pinyinInitials": "qqlne",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "epoprostenol_iv",
+      "displayName": "注射用依前列醇钠",
+      "indication": "高危肺动脉高压的特定专科支持【审】",
+      "category": "心血管",
+      "pinyin": "yiqianliechunna",
+      "pinyinInitials": "yqlcn",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "selexipag",
+      "displayName": "司来帕格片",
+      "indication": "特定肺动脉高压的专科联合或序贯治疗【审】",
+      "category": "心血管",
+      "pinyin": "silaipage",
+      "pinyinInitials": "slpg",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "riociguat",
+      "displayName": "利奥西呱片",
+      "indication": "特定肺动脉高压或慢性血栓栓塞性肺高压；不与PDE5抑制剂或硝酸酯合用【审】",
+      "category": "心血管",
+      "pinyin": "liaoxigua",
+      "pinyinInitials": "laxg",
+      "tags": [
+        "心血管",
+        "肺动脉高压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metaraminol_iv",
+      "displayName": "重酒石酸间羟胺注射液",
+      "indication": "特定急性低血压的血管活性支持；需监护【审】",
+      "category": "心血管",
+      "pinyin": "jianqiangan",
+      "pinyinInitials": "jqa",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "vasopressin_iv",
+      "displayName": "血管加压素注射液",
+      "indication": "部分血管扩张性休克的辅助支持；不作为所有休克的标准首选【审】",
+      "category": "心血管",
+      "pinyin": "xueguanjiayasu",
+      "pinyinInitials": "xgjys",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "midodrine",
+      "displayName": "盐酸米多君片",
+      "indication": "符合条件的症状性体位性低血压；注意卧位高血压【审】",
+      "category": "心血管",
+      "pinyin": "miduojun",
+      "pinyinInitials": "mdj",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gentamicin_iv",
+      "displayName": "硫酸庆大霉素注射液",
+      "indication": "特定病原心内膜炎的专科联合治疗；注意肾毒性及药物监测【审】",
+      "category": "心血管",
+      "pinyin": "qingdameisu",
+      "pinyinInitials": "qdms",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ampicillin_iv",
+      "displayName": "注射用氨苄西林钠",
+      "indication": "敏感菌感染；如特定肠球菌心内膜炎联合方案【审】",
+      "category": "心血管",
+      "pinyin": "anbianxilin",
+      "pinyinInitials": "abxl",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "oxacillin_iv",
+      "displayName": "注射用苯唑西林钠",
+      "indication": "特定甲氧西林敏感金黄色葡萄球菌感染，包括部分心内膜炎【审】",
+      "category": "心血管",
+      "pinyin": "benzuoxilin",
+      "pinyinInitials": "bzxl",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cefazolin_iv",
+      "displayName": "注射用头孢唑林钠",
+      "indication": "敏感菌感染；部分甲氧西林敏感葡萄球菌心内膜炎【审】",
+      "category": "心血管",
+      "pinyin": "toubaozuolin",
+      "pinyinInitials": "tbzl",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "daptomycin_iv",
+      "displayName": "注射用达托霉素",
+      "indication": "特定革兰阳性菌菌血症和心内膜炎；并非肺炎治疗药物【审】",
+      "category": "心血管",
+      "pinyin": "datuomeisu",
+      "pinyinInitials": "dtms",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "indomethacin",
+      "displayName": "吲哚美辛胶囊",
+      "indication": "特定抗炎镇痛场景；合并心肾疾病对安全性逐例评估【审】",
+      "category": "心血管",
+      "pinyin": "yinduomeixin",
+      "pinyinInitials": "ydmx",
+      "tags": [
+        "心血管",
+        "急救与辅助"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amoxicillin_clav",
+      "displayName": "阿莫西林克拉维酸钾片（奥先）",
+      "indication": "社区感染等【审】",
+      "category": "抗感染",
+      "pinyin": "amoxilin",
+      "pinyinInitials": "amxl",
+      "tags": [
+        "抗感染",
+        "耳鼻喉"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
