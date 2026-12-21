@@ -1,0 +1,740 @@
+{
+  "items": [
+    {
+      "id": "acetaminophen",
+      "displayName": "对乙酰氨基酚片（必理通）",
+      "category": "镇痛",
+      "indication": "解热镇痛【审】",
+      "pinyin": "duiyixian",
+      "pinyinInitials": "dyxajf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "albumin_iv",
+      "displayName": "人血白蛋白注射液",
+      "category": "补液电解质",
+      "indication": "低蛋白血症、部分休克辅助扩容【审】",
+      "pinyin": "renxuebaidan",
+      "pinyinInitials": "rxbdb",
+      "tags": [
+        "补液",
+        "肝胆",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "allopurinol",
+      "displayName": "别嘌醇片",
+      "category": "肾内专科",
+      "indication": "降尿酸；TLS相关【审】",
+      "pinyin": "biepiaochun",
+      "pinyinInitials": "bpl",
+      "tags": [
+        "肾内",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amlodipine",
+      "displayName": "苯磺酸氨氯地平片（络活喜）",
+      "category": "降压",
+      "indication": "高血压【审】",
+      "pinyin": "anlvdiping",
+      "pinyinInitials": "aldp",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "aspirin",
+      "displayName": "阿司匹林肠溶片（拜阿司匹灵）",
+      "category": "心血管",
+      "indication": "抗血小板【审】",
+      "pinyin": "asipilin",
+      "pinyinInitials": "aspl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "atorvastatin",
+      "displayName": "阿托伐他汀钙片（立普妥）",
+      "category": "心血管",
+      "indication": "调脂、冠心病二级预防【审】",
+      "pinyin": "atuofatating",
+      "pinyinInitials": "atftt",
+      "tags": [
+        "调脂",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "caglu_iv",
+      "displayName": "葡萄糖酸钙注射液",
+      "category": "补液电解质",
+      "indication": "拮抗高钾心脏毒性；补钙【审】",
+      "pinyin": "putaotangsuan",
+      "pinyinInitials": "pttsg",
+      "tags": [
+        "补钙",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "calcitriol",
+      "displayName": "骨化三醇软胶囊（罗盖全）",
+      "category": "肾内专科",
+      "indication": "活性维生素D，肾性骨病等【审】",
+      "pinyin": "guhuasanchun",
+      "pinyinInitials": "ghsc",
+      "tags": [
+        "肾内",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "calcium_carbonate",
+      "displayName": "碳酸钙片（钙尔奇D）",
+      "category": "补液电解质",
+      "indication": "补钙、磷结合辅助【审】",
+      "pinyin": "tansuangai",
+      "pinyinInitials": "tsg",
+      "tags": [
+        "补钙",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ceftriaxone",
+      "displayName": "注射用头孢曲松钠（罗氏芬）",
+      "category": "抗感染",
+      "indication": "抗感染【审】",
+      "pinyin": "toubaoqusong",
+      "pinyinInitials": "tbqs",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cinacalcet",
+      "displayName": "盐酸西那卡塞片（盖平）",
+      "category": "肾内专科",
+      "indication": "继发性甲状旁腺功能亢进【审】",
+      "pinyin": "xinakasai",
+      "pinyinInitials": "xnks",
+      "tags": [
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cyclosporine",
+      "displayName": "环孢素软胶囊（新山地明）",
+      "category": "激素免疫抑制",
+      "indication": "免疫抑制【审】",
+      "pinyin": "huanbaosu",
+      "pinyinInitials": "hbs",
+      "tags": [
+        "免疫",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dapagliflozin",
+      "displayName": "达格列净片（安达唐）",
+      "category": "降糖",
+      "indication": "SGLT2抑制剂【审】",
+      "pinyin": "dageliejing",
+      "pinyinInitials": "dglj",
+      "tags": [
+        "降糖",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "enalapril",
+      "displayName": "马来酸依那普利片（悦宁定）",
+      "category": "降压",
+      "indication": "高血压；心衰；蛋白尿相关【审】",
+      "pinyin": "yinafuli",
+      "pinyinInitials": "ynpl",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "epoetin",
+      "displayName": "重组人促红素注射液（益比奥）",
+      "category": "血液止血",
+      "indication": "肾性贫血等【审】",
+      "pinyin": "cuhongsu",
+      "pinyinInitials": "chs",
+      "tags": [
+        "肾内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "epoetin_alpha",
+      "displayName": "重组人促红素注射液（益比奥）",
+      "category": "血液止血",
+      "indication": "肾性贫血等【审】",
+      "pinyin": "cuhongsu",
+      "pinyinInitials": "chs",
+      "tags": [
+        "肾内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "febuxostat",
+      "displayName": "非布司他片（优立通）",
+      "category": "肾内专科",
+      "indication": "降尿酸【审】",
+      "pinyin": "feibusita",
+      "pinyinInitials": "fbst",
+      "tags": [
+        "肾内",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "fosfomycin",
+      "displayName": "磷霉素氨丁三醇散（美乐力）",
+      "category": "抗感染",
+      "indication": "单纯性下尿路感染【审】",
+      "pinyin": "linmeisu",
+      "pinyinInitials": "lmsa",
+      "tags": [
+        "抗感染",
+        "泌尿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "furosemide_iv",
+      "displayName": "呋塞米注射液（速尿）",
+      "category": "利尿",
+      "indication": "急性肺水肿、少尿需静脉利尿【审】",
+      "pinyin": "fusaimi",
+      "pinyinInitials": "fsmyzs",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "furosemide_tab",
+      "displayName": "呋塞米片（速尿）",
+      "category": "利尿",
+      "indication": "水肿、心衰、部分高血压的利尿【审】",
+      "pinyin": "fusaimi",
+      "pinyinInitials": "fsm",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "heparin",
+      "displayName": "肝素钠注射液",
+      "category": "心血管",
+      "indication": "抗凝【审】",
+      "pinyin": "gansu",
+      "pinyinInitials": "gs",
+      "tags": [
+        "抗凝",
+        "心内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydrochlorothiazide",
+      "displayName": "氢氯噻嗪片",
+      "category": "利尿",
+      "indication": "轻中度高血压与水肿利尿【审】",
+      "pinyin": "qinglvsaiqin",
+      "pinyinInitials": "qlsq",
+      "tags": [
+        "利尿",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ibuprofen",
+      "displayName": "布洛芬缓释胶囊（芬必得）",
+      "category": "镇痛",
+      "indication": "解热镇痛抗炎【审】",
+      "pinyin": "buluofen",
+      "pinyinInitials": "blf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "insulin_r",
+      "displayName": "人胰岛素注射液（优泌林 R）",
+      "category": "降糖",
+      "indication": "降糖；高钾时与糖联用转移钾【审】",
+      "pinyin": "rende",
+      "pinyinInitials": "ryds",
+      "tags": [
+        "降糖",
+        "内分泌",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "irbesartan",
+      "displayName": "厄贝沙坦片（安博维）",
+      "category": "降压",
+      "indication": "高血压；糖尿病肾病相关【审】",
+      "pinyin": "ebeishatan",
+      "pinyinInitials": "ebst",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "iron_sucrose",
+      "displayName": "蔗糖铁注射液",
+      "category": "血液止血",
+      "indication": "静脉补铁【审】",
+      "pinyin": "zhetangtie",
+      "pinyinInitials": "zst",
+      "tags": [
+        "血液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "kcl_iv",
+      "displayName": "氯化钾注射液",
+      "category": "补液电解质",
+      "indication": "补钾（高钾时禁用）【审】",
+      "pinyin": "luhuajia",
+      "pinyinInitials": "lhj",
+      "tags": [
+        "补钾",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "kcl_sr",
+      "displayName": "氯化钾缓释片（补达秀）",
+      "category": "补液电解质",
+      "indication": "口服补钾【审】",
+      "pinyin": "luhuajia",
+      "pinyinInitials": "lhjhs",
+      "tags": [
+        "补钾"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "labetalol_iv",
+      "displayName": "盐酸拉贝洛尔注射液",
+      "category": "降压",
+      "indication": "高血压急症静脉降压【审】",
+      "pinyin": "labeiluoer",
+      "pinyinInitials": "lble",
+      "tags": [
+        "降压",
+        "急诊"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "lactulose",
+      "displayName": "乳果糖口服溶液（杜密克）",
+      "category": "消化肝病",
+      "indication": "肝性脑病辅助、便秘【审】",
+      "pinyin": "ruguotang",
+      "pinyinInitials": "rgt",
+      "tags": [
+        "肝胆",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "levofloxacin",
+      "displayName": "盐酸左氧氟沙星片（可乐必妥）",
+      "category": "抗感染",
+      "indication": "抗感染【审】",
+      "pinyin": "zuoyangfushaxing",
+      "pinyinInitials": "zyfsx",
+      "tags": [
+        "抗感染",
+        "泌尿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "losartan",
+      "displayName": "氯沙坦钾片（科素亚）",
+      "category": "降压",
+      "indication": "高血压；蛋白尿相关【审】",
+      "pinyin": "lvshatan",
+      "pinyinInitials": "lst",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mag_sulfate",
+      "displayName": "硫酸镁注射液",
+      "category": "补液电解质",
+      "indication": "低镁、子痫等（游戏简化）【审】",
+      "pinyin": "liusuanmei",
+      "pinyinInitials": "lsm",
+      "tags": [
+        "电解质",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "magnesium_asp",
+      "displayName": "门冬氨酸钾镁注射液（潘南金）",
+      "category": "肾内专科",
+      "indication": "补钾镁（高钾场景为干扰项/有害）【审】",
+      "pinyin": "mendong",
+      "pinyinInitials": "mdasjm",
+      "tags": [
+        "补钾镁",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "methylpred_iv",
+      "displayName": "注射用甲泼尼龙琥珀酸钠（甲强龙）",
+      "category": "激素免疫抑制",
+      "indication": "炎症/免疫相关冲击【审】",
+      "pinyin": "jiaponilong",
+      "pinyinInitials": "jpnl",
+      "tags": [
+        "激素",
+        "肾内",
+        "免疫"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metoprolol",
+      "displayName": "酒石酸美托洛尔片（倍他乐克）",
+      "category": "降压",
+      "indication": "心率血压控制【审】",
+      "pinyin": "meituoluoer",
+      "pinyinInitials": "mteer",
+      "tags": [
+        "降压",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mycophenolate",
+      "displayName": "吗替麦考酚酯胶囊（骁悉）",
+      "category": "激素免疫抑制",
+      "indication": "移植与自身免疫免疫抑制【审】",
+      "pinyin": "matimai",
+      "pinyinInitials": "mtmkfz",
+      "tags": [
+        "免疫",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "na_bicarb",
+      "displayName": "碳酸氢钠注射液",
+      "category": "补液电解质",
+      "indication": "代谢性酸中毒纠正【审】",
+      "pinyin": "tansuanqingna",
+      "pinyinInitials": "tsqn",
+      "tags": [
+        "纠酸",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nitrofurantoin",
+      "displayName": "呋喃妥因肠溶片",
+      "category": "抗感染",
+      "indication": "下尿路感染【审】",
+      "pinyin": "funantuoyin",
+      "pinyinInitials": "fnty",
+      "tags": [
+        "抗感染",
+        "泌尿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "norepi_iv",
+      "displayName": "去甲肾上腺素注射液",
+      "category": "心血管",
+      "indication": "感染性休克等升压【审】",
+      "pinyin": "qujiashangxian",
+      "pinyinInitials": "qyssxs",
+      "tags": [
+        "升压",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "category": "补液电解质",
+      "indication": "体液补充；静脉用药溶媒【审】",
+      "pinyin": "luhuana",
+      "pinyinInitials": "lhnzsy",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "penicillin_g",
+      "displayName": "注射用青霉素钠",
+      "category": "抗感染",
+      "indication": "敏感革兰阳性菌感染【审】",
+      "pinyin": "qingmeisu",
+      "pinyinInitials": "qmsn",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "polystyrene_ca",
+      "displayName": "聚苯乙烯磺酸钙散（可立舒）",
+      "category": "肾内专科",
+      "indication": "肠道除钾【审】",
+      "pinyin": "juben",
+      "pinyinInitials": "jbx",
+      "tags": [
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "polystyrene_na",
+      "displayName": "聚苯乙烯磺酸钠",
+      "category": "肾内专科",
+      "indication": "肠道除钾【审】",
+      "pinyin": "jubenna",
+      "pinyinInitials": "jbxhsn",
+      "tags": [
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pred_tab",
+      "displayName": "醋酸泼尼松片",
+      "category": "激素免疫抑制",
+      "indication": "口服糖皮质激素【审】",
+      "pinyin": "posong",
+      "pinyinInitials": "pns",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rasburicase",
+      "displayName": "拉布立酶",
+      "category": "肾内专科",
+      "indication": "肿瘤溶解综合征等高尿酸危象的降尿酸【审】",
+      "pinyin": "labulimei",
+      "pinyinInitials": "lblm",
+      "tags": [
+        "肿瘤",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ringer_iv",
+      "displayName": "复方氯化钠注射液（林格液）",
+      "category": "补液电解质",
+      "indication": "等渗扩容与电解质补充【审】",
+      "pinyin": "lingey",
+      "pinyinInitials": "lgy",
+      "tags": [
+        "补液",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sevelamer",
+      "displayName": "盐酸司维拉姆片（诺维乐）",
+      "category": "肾内专科",
+      "indication": "慢性肾病高磷【审】",
+      "pinyin": "siweilamu",
+      "pinyinInitials": "swlm",
+      "tags": [
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sodium_bicarb_tab",
+      "displayName": "碳酸氢钠片",
+      "category": "肾内专科",
+      "indication": "代谢性酸中毒口服纠正【审】",
+      "pinyin": "tansuanqingna",
+      "pinyinInitials": "tsqnp",
+      "tags": [
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sodium_zirconium",
+      "displayName": "环硅酸锆钠散（利倍卓）",
+      "category": "肾内专科",
+      "indication": "高钾血症肠道除钾【审】",
+      "pinyin": "huangui",
+      "pinyinInitials": "hgsgn",
+      "tags": [
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "spironolactone",
+      "displayName": "螺内酯片（安体舒通）",
+      "category": "利尿",
+      "indication": "保钾利尿；醛固酮增多等【审】",
+      "pinyin": "luoneizhi",
+      "pinyinInitials": "lnz",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tacrolimus",
+      "displayName": "他克莫司胶囊（普乐可复）",
+      "category": "激素免疫抑制",
+      "indication": "移植与自身免疫免疫抑制【审】",
+      "pinyin": "takemosi",
+      "pinyinInitials": "tkms",
+      "tags": [
+        "免疫",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tamsulosin",
+      "displayName": "盐酸坦索罗辛缓释胶囊（哈乐）",
+      "category": "肾内专科",
+      "indication": "前列腺增生相关排尿症状【审】",
+      "pinyin": "tansuol",
+      "pinyinInitials": "tslx",
+      "tags": [
+        "泌尿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tolvaptan",
+      "displayName": "托伐普坦片（苏麦卡）",
+      "category": "肾内专科",
+      "indication": "高容量性或SIADH等相关低钠血症等【审】",
+      "pinyin": "tuofaputan",
+      "pinyinInitials": "tfpt",
+      "tags": [
+        "肾内",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "torasemide",
+      "displayName": "托拉塞米片",
+      "category": "利尿",
+      "indication": "袢利尿，心衰水肿等【审】",
+      "pinyin": "tuolasaimi",
+      "pinyinInitials": "tlsm",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "valsartan",
+      "displayName": "缬沙坦胶囊（代文）",
+      "category": "降压",
+      "indication": "高血压；蛋白尿相关【审】",
+      "pinyin": "xieshatan",
+      "pinyinInitials": "xst",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
