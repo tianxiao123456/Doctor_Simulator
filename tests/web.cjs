@@ -117,7 +117,7 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('#btnCampaign');
         assert.equal(await page.textContent('.title-main h1'), '值班医生模拟器');
         assert.equal((await page.textContent('.title-english')).trim(), 'doctor simulator');
-        assert.equal(await page.evaluate(() => snapshot.cases.length), 332);
+        assert.equal(await page.evaluate(() => snapshot.cases.length), 1082);
         await click('#btnCampaign');
         await click('[data-diff=easy]');
         await click('#btnDiffNext');
@@ -154,17 +154,19 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('[data-step="scoring_hints"]');
         await click('#btnTutorialNext');
         await settle();
-        if (limited) {
-            // Use the original psychiatry case with standard orders, not a random referral.
-            await page.evaluate(key => {
-                const save = JSON.parse(localStorage.getItem(key));
-                save.patients[0].case = 0;
-                localStorage.setItem(key, JSON.stringify(save));
-            }, key);
-            await page.reload();
-            await click('#btnContinue');
-            await page.waitForSelector('#btnDoctor');
-        }
+        // Use stable authored fixtures; the expanded pools also contain referral-only
+        // patients for whom medication or a generic surgery is intentionally unavailable.
+        await page.evaluate(({key, department}) => {
+            const save = JSON.parse(localStorage.getItem(key));
+            const expected = department === 'psychiatry' ? 'psy_anxiety_01' : 'gs_appendicitis_01';
+            const caseIndex = snapshot.cases.findIndex(c => c.id === expected);
+            if (caseIndex < 0 || !save.patients[0]) throw Error('Missing clinical test fixture');
+            save.patients[0].case = caseIndex;
+            localStorage.setItem(key, JSON.stringify(save));
+        }, {key,department});
+        await page.reload();
+        await click('#btnContinue');
+        await page.waitForSelector('#btnDoctor');
         await pick(0);
         await checkClearance('#btnFinishDiagnosis, #btnDischarge');
         if (touch && limited) await checkPatientSheet(page);
@@ -217,7 +219,7 @@ async function run(browser, width, height, errors) {
         if (limited) {
             await click('#surgeryCancel');
         } else {
-            const operation = require('../database/general.json').plans[c.id].correctId;
+            const operation = c.surgeryPlan.correctId;
             await click(`[data-surgery-id="${operation}"]`);
             await click('#surgeryConfirm');
             await settle();
@@ -278,6 +280,104 @@ async function run(browser, width, height, errors) {
     }
 }
 
+// Exercise the shipped browser/WASM entry point, not just the source JSON.
+async function checkCardiology(browser, errors) {
+    const context = await browser.newContext({viewport:{width:1366,height:768},offline:true,reducedMotion:'reduce'});
+    const page = await context.newPage();
+    page.setDefaultTimeout(6500);
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    const caseId = 'card_hfpef_02';
+    const cardiologyCases = require('../database/cardiology/cases.json');
+    const optionalResult = require('../database/cardiology/exams.json').resultsByCase[caseId].nt_probnp;
+    const coreResult = cardiologyCases.find(c => c.id === caseId).exams.find(e => e.id === 'echo').result;
+    const click = selector => page.locator(selector).first().click();
+    const settle = () => page.evaluate(async () => { await sequence; });
+    try {
+        await page.goto(url);
+        await click('#btnCampaign');
+        await click('[data-diff=easy]');
+        await click('#btnDiffNext');
+        await click('[data-dept=cardiology]');
+        await click('#btnDeptNext');
+        await click('#btnTutorialDecline');
+        await click('#btnStartShift');
+        await page.waitForSelector('#btnDoctor');
+        await settle();
+        assert.equal(await page.evaluate(() => snapshot.department), 'cardiology');
+        assert.equal(await page.evaluate(() => snapshot.cases.filter(c => c.department === 'cardiology').length), 58);
+
+        // Fix the fixture index without bypassing the real UI actions. This exercises loading
+        // a real persisted patient index on a new session, not a display-only injected view.
+        const slot = await page.evaluate(({key, caseId}) => {
+            const save = JSON.parse(localStorage.getItem(key));
+            const index = snapshot.cases.findIndex(c => c.id === caseId);
+            const p = save.patients.find(p => p.status === 'active');
+            if (index < 0 || !p) throw Error('No stable cardiology fixture available');
+            save.patients = [{...p, case: index, slot: 'op-01', critical: false, unstable: false,
+                needs_admission: false, admitted: false, countdown: 0, progression: 0, deterioration: 90,
+                age: 73, face: 'F2', complexity: -26, severity: 1, variant: 0}];
+            save.settings.hintsEnabled = true;
+            localStorage.setItem(key, JSON.stringify(save));
+            return 'op-01';
+        }, {key, caseId});
+        const pick = () => click(`[data-slot="${slot}"]`);
+        await page.reload();
+        await click('#btnContinue');
+        await page.waitForSelector('#btnDoctor');
+        await pick();
+        const state = await page.evaluate(() => {
+            const p = getSelectedPatient();
+            return {
+                id: p.caseData.id, title: p.caseData.title,
+                exams: p.examsDone.length,
+                surgeryHint: p.options.surgery.some(s => s.hint),
+                hintIds: p.options.exam.filter(e => e.hint).map(e => e.id),
+                allExamIds: p.options.exam.map(e => e.id)
+            };
+        });
+        assert.equal(state.id, caseId);
+        assert.equal(state.exams, 0);
+        assert.equal(state.surgeryHint, false, 'A new nonsurgical patient must not inherit an operation');
+        assert(state.hintIds.includes('echo'));
+        assert(state.allExamIds.includes('nt_probnp'));
+        assert(!state.hintIds.includes('nt_probnp'));
+        assert(!state.allExamIds.includes('phq9'));
+        assert((await page.locator('#leftNarrative').innerText()).includes('步行上坡气促'));
+        assert(!(await page.locator('#leftNarrative').innerText()).includes(optionalResult));
+        assert(!(await page.locator('#leftNarrative').innerText()).includes(coreResult));
+
+        await click('#btnExam');
+        await page.fill('#examSearch','超声心动图');
+        await click('[data-exam-id="echo"]');
+        await page.fill('#examSearch','nt_probnp');
+        await click('[data-exam-id="nt_probnp"]');
+        await click('#examConfirm');
+        await settle();
+        // The engine releases the bed while exams are pending, and may assign a new bed on return.
+        const pending = await page.evaluate(() => snapshot.patients[0]);
+        assert.equal(pending.status,'examining');
+        assert.equal(pending.exams.length,0);
+        for (let i=0; i<5 && await page.evaluate(() =>
+            ['examining','waiting'].includes(snapshot.patients[0]?.status)); i++) {
+            await click('#btnStandby30');
+            await settle();
+        }
+        const returned = await page.evaluate(() => snapshot.patients[0]);
+        assert.equal(returned.status, 'active');
+        await click(`[data-slot="${returned.slot}"]`);
+        const done = await page.evaluate(() => Object.fromEntries(getSelectedPatient().examsDone.map(e=>[e.id,e.result])));
+        assert.equal(done.echo,coreResult);
+        assert.equal(done.nt_probnp,optionalResult);
+        const resultText = await page.locator('#patientExamResults, #leftNarrative .chart-results:not(.chart-operations)').first().innerText();
+        assert(resultText.includes(coreResult));
+        assert(resultText.includes(optionalResult));
+        console.log('Cardiology: shift, saved case index, and scheduled core/optional reports OK');
+    } finally {
+        await context.close();
+    }
+}
+
 (async()=>{
     const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
     const errors = [];
@@ -286,6 +386,8 @@ async function run(browser, width, height, errors) {
         assert.deepEqual(errors,[]);
         for (const r of results) if (r.status==='rejected') console.error(r.reason);
         assert(results.every(r=>r.status==='fulfilled'));
+        await checkCardiology(browser, errors);
+        assert.deepEqual(errors,[]);
     } finally {
         await browser.close();
     }
