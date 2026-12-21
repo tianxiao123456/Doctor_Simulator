@@ -1,0 +1,359 @@
+{
+  "items": [
+    {
+      "id": "adrenaline_im",
+      "displayName": "肾上腺素注射液",
+      "category": "过敏急救",
+      "indication": "过敏性休克/严重喉水肿等急救【审】",
+      "pinyin": "shangxian",
+      "pinyinInitials": "sss",
+      "tags": [
+        "急救",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "allopurinol",
+      "displayName": "别嘌醇片",
+      "category": "肾内专科",
+      "indication": "降尿酸；TLS相关【审】",
+      "pinyin": "biepiaochun",
+      "pinyinInitials": "bpl",
+      "tags": [
+        "肾内",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amlodipine",
+      "displayName": "苯磺酸氨氯地平片（络活喜）",
+      "category": "降压",
+      "indication": "高血压【审】",
+      "pinyin": "anlvdiping",
+      "pinyinInitials": "aldp",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amoxicillin",
+      "displayName": "阿莫西林胶囊（阿莫仙）",
+      "category": "抗感染",
+      "indication": "敏感菌感染【审】",
+      "pinyin": "amoxilin",
+      "pinyinInitials": "amxljn",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "aspirin",
+      "displayName": "阿司匹林肠溶片（拜阿司匹灵）",
+      "category": "心血管",
+      "indication": "抗血小板【审】",
+      "pinyin": "asipilin",
+      "pinyinInitials": "aspl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "atropine_iv",
+      "displayName": "硫酸阿托品注射液",
+      "category": "心血管",
+      "indication": "心动过缓、有机磷中毒等急救【审】",
+      "pinyin": "atuopin",
+      "pinyinInitials": "lsatp",
+      "tags": [
+        "急救",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "azathioprine",
+      "displayName": "硫唑嘌呤片（依木兰）",
+      "category": "激素免疫抑制",
+      "indication": "免疫抑制【审】",
+      "pinyin": "liuzuopiaoling",
+      "pinyinInitials": "lzpl",
+      "tags": [
+        "免疫",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "benzbromarone",
+      "displayName": "苯溴马隆片（立加利仙）",
+      "category": "镇痛",
+      "indication": "促尿酸排泄【审】",
+      "pinyin": "benxiu",
+      "pinyinInitials": "bxml",
+      "tags": [
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "celecoxib",
+      "displayName": "塞来昔布胶囊（西乐葆）",
+      "category": "镇痛",
+      "indication": "镇痛抗炎【审】",
+      "pinyin": "sailaixibu",
+      "pinyinInitials": "slxb",
+      "tags": [
+        "镇痛",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "colchicine",
+      "displayName": "秋水仙碱片",
+      "category": "镇痛",
+      "indication": "急性痛风发作【审】",
+      "pinyin": "qiushuixianjian",
+      "pinyinInitials": "qsxj",
+      "tags": [
+        "免疫",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cyclophosphamide",
+      "displayName": "环磷酰胺片",
+      "category": "激素免疫抑制",
+      "indication": "免疫抑制/化疗【审】",
+      "pinyin": "huanlinxianan",
+      "pinyinInitials": "hlxa",
+      "tags": [
+        "免疫",
+        "肿瘤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cyclosporine",
+      "displayName": "环孢素软胶囊（新山地明）",
+      "category": "激素免疫抑制",
+      "indication": "免疫抑制【审】",
+      "pinyin": "huanbaosu",
+      "pinyinInitials": "hbs",
+      "tags": [
+        "免疫",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "diclofenac",
+      "displayName": "双氯芬酸钠缓释片（扶他林）",
+      "category": "镇痛",
+      "indication": "镇痛抗炎【审】",
+      "pinyin": "shuanglvfensuan",
+      "pinyinInitials": "slfns",
+      "tags": [
+        "镇痛",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "enalapril",
+      "displayName": "马来酸依那普利片（悦宁定）",
+      "category": "降压",
+      "indication": "高血压；心衰；蛋白尿相关【审】",
+      "pinyin": "yinafuli",
+      "pinyinInitials": "ynpl",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "febuxostat",
+      "displayName": "非布司他片（优立通）",
+      "category": "肾内专科",
+      "indication": "降尿酸【审】",
+      "pinyin": "feibusita",
+      "pinyinInitials": "fbst",
+      "tags": [
+        "肾内",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydroxychloroquine",
+      "displayName": "硫酸羟氯喹片（纷乐）",
+      "category": "激素免疫抑制",
+      "indication": "系统性红斑狼疮等【审】",
+      "pinyin": "qianglvkui",
+      "pinyinInitials": "qlk",
+      "tags": [
+        "免疫",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ibuprofen",
+      "displayName": "布洛芬缓释胶囊（芬必得）",
+      "category": "镇痛",
+      "indication": "解热镇痛抗炎【审】",
+      "pinyin": "buluofen",
+      "pinyinInitials": "blf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ivig",
+      "displayName": "静注人免疫球蛋白（pH4）",
+      "category": "激素免疫抑制",
+      "indication": "免疫替代/部分自身免疫【审】",
+      "pinyin": "jingzhu",
+      "pinyinInitials": "jzrmyqdb",
+      "tags": [
+        "免疫",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "meropenem",
+      "displayName": "注射用美罗培南",
+      "category": "抗感染",
+      "indication": "重症抗感染【审】",
+      "pinyin": "meiluopeinan",
+      "pinyinInitials": "mlpn",
+      "tags": [
+        "抗感染",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metformin",
+      "displayName": "盐酸二甲双胍片（格华止）",
+      "category": "降糖",
+      "indication": "2型糖尿病口服降糖【审】",
+      "pinyin": "erjiashuanggua",
+      "pinyinInitials": "ejsg",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "methotrexate",
+      "displayName": "甲氨蝶呤片",
+      "category": "激素免疫抑制",
+      "indication": "风湿免疫/肿瘤【审】",
+      "pinyin": "jiaan",
+      "pinyinInitials": "jadl",
+      "tags": [
+        "免疫",
+        "风湿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "methylpred_iv",
+      "displayName": "注射用甲泼尼龙琥珀酸钠（甲强龙）",
+      "category": "激素免疫抑制",
+      "indication": "炎症/免疫相关冲击【审】",
+      "pinyin": "jiaponilong",
+      "pinyinInitials": "jpnl",
+      "tags": [
+        "激素",
+        "肾内",
+        "免疫"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mycophenolate",
+      "displayName": "吗替麦考酚酯胶囊（骁悉）",
+      "category": "激素免疫抑制",
+      "indication": "移植与自身免疫免疫抑制【审】",
+      "pinyin": "matimai",
+      "pinyinInitials": "mtmkfz",
+      "tags": [
+        "免疫",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "category": "补液电解质",
+      "indication": "体液补充；静脉用药溶媒【审】",
+      "pinyin": "luhuana",
+      "pinyinInitials": "lhnzsy",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pred_tab",
+      "displayName": "醋酸泼尼松片",
+      "category": "激素免疫抑制",
+      "indication": "口服糖皮质激素【审】",
+      "pinyin": "posong",
+      "pinyinInitials": "pns",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tacrolimus",
+      "displayName": "他克莫司胶囊（普乐可复）",
+      "category": "激素免疫抑制",
+      "indication": "移植与自身免疫免疫抑制【审】",
+      "pinyin": "takemosi",
+      "pinyinInitials": "tkms",
+      "tags": [
+        "免疫",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "warfarin",
+      "displayName": "华法林钠片",
+      "category": "心血管",
+      "indication": "口服抗凝【审】",
+      "pinyin": "huafalin",
+      "pinyinInitials": "hfl",
+      "tags": [
+        "抗凝",
+        "心内"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
