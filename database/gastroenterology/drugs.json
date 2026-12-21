@@ -1,0 +1,472 @@
+{
+  "items": [
+    {
+      "id": "albuterol",
+      "displayName": "硫酸沙丁胺醇吸入气雾剂（万托林）",
+      "category": "呼吸",
+      "indication": "支气管痉挛缓解【审】",
+      "pinyin": "shadinganchun",
+      "pinyinInitials": "sdac",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "aspirin",
+      "displayName": "阿司匹林肠溶片（拜阿司匹灵）",
+      "category": "心血管",
+      "indication": "抗血小板【审】",
+      "pinyin": "asipilin",
+      "pinyinInitials": "aspl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "azathioprine",
+      "displayName": "硫唑嘌呤片（依木兰）",
+      "category": "激素免疫抑制",
+      "indication": "免疫抑制【审】",
+      "pinyin": "liuzuopiaoling",
+      "pinyinInitials": "lzpl",
+      "tags": [
+        "免疫",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "bismuth_potassium",
+      "displayName": "枸橼酸铋钾胶囊（丽珠得乐）",
+      "category": "消化肝病",
+      "indication": "胃黏膜保护【审】",
+      "pinyin": "juyuan",
+      "pinyinInitials": "jysbj",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dexamethasone",
+      "displayName": "地塞米松注射液",
+      "category": "激素免疫抑制",
+      "indication": "抗炎抗过敏【审】",
+      "pinyin": "disaimisong",
+      "pinyinInitials": "dsmss",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "domperidone",
+      "displayName": "多潘立酮片（吗丁啉）",
+      "category": "消化肝病",
+      "indication": "促胃肠动力【审】",
+      "pinyin": "duopanlitong",
+      "pinyinInitials": "dplt",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "esomeprazole",
+      "displayName": "埃索美拉唑镁肠溶片（耐信）",
+      "category": "消化肝病",
+      "indication": "抑酸【审】",
+      "pinyin": "aisuomeilazuo",
+      "pinyinInitials": "asmlz",
+      "tags": [
+        "抑酸",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "famotidine",
+      "displayName": "法莫替丁片（高舒达）",
+      "category": "消化肝病",
+      "indication": "抑酸、消化性溃疡与反流【审】",
+      "pinyin": "famotiding",
+      "pinyinInitials": "fmtd",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_budesonide_oral",
+      "displayName": "布地奈德口服肠溶制剂",
+      "category": "消化系统",
+      "indication": "显微镜下结肠炎症状缓解的专科治疗【审】",
+      "pinyin": "budinaide",
+      "pinyinInitials": "bdnd",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_cholestyramine",
+      "displayName": "考来烯胺散",
+      "category": "消化系统",
+      "indication": "明确胆汁酸性腹泻后评估应用【审】",
+      "pinyin": "kaolaixian",
+      "pinyinInitials": "klxa",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_fidaxomicin",
+      "displayName": "非达霉素片",
+      "category": "消化系统",
+      "indication": "确诊艰难梭菌感染的口服病原治疗【审】",
+      "pinyin": "feidameisu",
+      "pinyinInitials": "fdms",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_mesalamine_rectal",
+      "displayName": "美沙拉秦栓",
+      "category": "消化系统",
+      "indication": "远端轻中度溃疡性结肠炎局部治疗【审】",
+      "pinyin": "meishalaqin",
+      "pinyinInitials": "mslq",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_ors",
+      "displayName": "口服补液盐",
+      "category": "消化系统",
+      "indication": "可经口补液的轻度脱水治疗【审】",
+      "pinyin": "koufubuyeyan",
+      "pinyinInitials": "kfbyy",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_pancrelipase",
+      "displayName": "胰酶肠溶制剂",
+      "category": "消化系统",
+      "indication": "胰腺外分泌不足的酶替代治疗【审】",
+      "pinyin": "yimei",
+      "pinyinInitials": "ym",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_peg3350",
+      "displayName": "聚乙二醇口服散剂",
+      "category": "消化系统",
+      "indication": "确诊慢性便秘的渗透性治疗【审】",
+      "pinyin": "juyierchun",
+      "pinyinInitials": "jyec",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "heparin",
+      "displayName": "肝素钠注射液",
+      "category": "心血管",
+      "indication": "抗凝【审】",
+      "pinyin": "gansu",
+      "pinyinInitials": "gs",
+      "tags": [
+        "抗凝",
+        "心内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydrotalcite",
+      "displayName": "铝碳酸镁咀嚼片（达喜）",
+      "category": "消化肝病",
+      "indication": "胃黏膜保护、反酸【审】",
+      "pinyin": "lvtansuanmei",
+      "pinyinInitials": "ltsm",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ibuprofen",
+      "displayName": "布洛芬缓释胶囊（芬必得）",
+      "category": "镇痛",
+      "indication": "解热镇痛抗炎【审】",
+      "pinyin": "buluofen",
+      "pinyinInitials": "blf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "iron_sucrose",
+      "displayName": "蔗糖铁注射液",
+      "category": "血液止血",
+      "indication": "静脉补铁【审】",
+      "pinyin": "zhetangtie",
+      "pinyinInitials": "zst",
+      "tags": [
+        "血液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "lactulose",
+      "displayName": "乳果糖口服溶液（杜密克）",
+      "category": "消化肝病",
+      "indication": "肝性脑病辅助、便秘【审】",
+      "pinyin": "ruguotang",
+      "pinyinInitials": "rgt",
+      "tags": [
+        "肝胆",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "levofloxacin",
+      "displayName": "盐酸左氧氟沙星片（可乐必妥）",
+      "category": "抗感染",
+      "indication": "抗感染【审】",
+      "pinyin": "zuoyangfushaxing",
+      "pinyinInitials": "zyfsx",
+      "tags": [
+        "抗感染",
+        "泌尿"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "loperamide",
+      "displayName": "盐酸洛哌丁胺胶囊（易蒙停）",
+      "category": "消化肝病",
+      "indication": "止泻（感染慎用教学）【审】",
+      "pinyin": "luopaidingan",
+      "pinyinInitials": "lpda",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metformin",
+      "displayName": "盐酸二甲双胍片（格华止）",
+      "category": "降糖",
+      "indication": "2型糖尿病口服降糖【审】",
+      "pinyin": "erjiashuanggua",
+      "pinyinInitials": "ejsg",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metoclopramide",
+      "displayName": "甲氧氯普胺片（胃复安）",
+      "category": "消化肝病",
+      "indication": "恶心呕吐、胃动力【审】",
+      "pinyin": "jiayang",
+      "pinyinInitials": "jylpa",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "morphine_inj",
+      "displayName": "盐酸吗啡注射液",
+      "category": "镇痛",
+      "indication": "急性左心衰/剧痛【精麻，审】【审】",
+      "pinyin": "mafei",
+      "pinyinInitials": "mf",
+      "tags": [
+        "镇痛",
+        "精麻"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mosapride",
+      "displayName": "莫沙必利片",
+      "category": "消化肝病",
+      "indication": "促胃肠动力【审】",
+      "pinyin": "moshabili",
+      "pinyinInitials": "msbl",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nitroglycerin",
+      "displayName": "硝酸甘油片",
+      "category": "心血管",
+      "indication": "心绞痛急救【审】",
+      "pinyin": "xiaosuangan",
+      "pinyinInitials": "xsgy",
+      "tags": [
+        "心绞痛",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "category": "补液电解质",
+      "indication": "体液补充；静脉用药溶媒【审】",
+      "pinyin": "luhuana",
+      "pinyinInitials": "lhnzsy",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "octreotide",
+      "displayName": "醋酸奥曲肽注射液（善宁）",
+      "category": "消化肝病",
+      "indication": "食管静脉曲张出血等【审】",
+      "pinyin": "aoqutai",
+      "pinyinInitials": "aqt",
+      "tags": [
+        "消化",
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "omeprazole",
+      "displayName": "奥美拉唑肠溶胶囊（洛赛克）",
+      "category": "消化肝病",
+      "indication": "抑酸、溃疡、上消化道出血辅助【审】",
+      "pinyin": "aomeilazuo",
+      "pinyinInitials": "amlz",
+      "tags": [
+        "抑酸",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ondansetron",
+      "displayName": "盐酸昂丹司琼注射液",
+      "category": "消化肝病",
+      "indication": "恶心呕吐【审】",
+      "pinyin": "angdansi",
+      "pinyinInitials": "adsq",
+      "tags": [
+        "消化",
+        "肿瘤"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pantoprazole_iv",
+      "displayName": "注射用泮托拉唑钠",
+      "category": "消化肝病",
+      "indication": "静脉抑酸【审】",
+      "pinyin": "pantuolazuo",
+      "pinyinInitials": "ptlz",
+      "tags": [
+        "抑酸",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pred_tab",
+      "displayName": "醋酸泼尼松片",
+      "category": "激素免疫抑制",
+      "indication": "口服糖皮质激素【审】",
+      "pinyin": "posong",
+      "pinyinInitials": "pns",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ringer_iv",
+      "displayName": "复方氯化钠注射液（林格液）",
+      "category": "补液电解质",
+      "indication": "等渗扩容与电解质补充【审】",
+      "pinyin": "lingey",
+      "pinyinInitials": "lgy",
+      "tags": [
+        "补液",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "smectite",
+      "displayName": "蒙脱石散（思密达）",
+      "category": "消化肝病",
+      "indication": "腹泻对症【审】",
+      "pinyin": "mengtuoshi",
+      "pinyinInitials": "mts",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "somatostatin_iv",
+      "displayName": "注射用生长抑素",
+      "category": "消化肝病",
+      "indication": "静脉曲张出血等【审】",
+      "pinyin": "shengzhangyisu",
+      "pinyinInitials": "scys",
+      "tags": [
+        "消化",
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tinidazole",
+      "displayName": "替硝唑片",
+      "category": "抗感染",
+      "indication": "厌氧菌感染等【审】",
+      "pinyin": "tixiaozuo",
+      "pinyinInitials": "txz",
+      "tags": [
+        "抗感染",
+        "外科"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
