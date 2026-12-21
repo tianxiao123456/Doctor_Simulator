@@ -1,0 +1,441 @@
+{
+  "items": [
+    {
+      "id": "acarbose",
+      "displayName": "阿卡波糖片（拜唐苹）",
+      "category": "降糖",
+      "indication": "餐后血糖控制【审】",
+      "pinyin": "akabotang",
+      "pinyinInitials": "akbt",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "bromocriptine",
+      "displayName": "甲磺酸溴隐亭片",
+      "category": "精神",
+      "indication": "抗精神病药恶性综合征（NMS）、药源性高泌乳素血症【审】",
+      "pinyin": "xiuyinting",
+      "pinyinInitials": "xyt",
+      "tags": [
+        "精神",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "cabergoline",
+      "displayName": "卡麦角林片",
+      "category": "内分泌甲状腺",
+      "indication": "高泌乳素血症等【审】",
+      "pinyin": "kamaijiaolin",
+      "pinyinInitials": "kmjl",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "caglu_iv",
+      "displayName": "葡萄糖酸钙注射液",
+      "category": "补液电解质",
+      "indication": "拮抗高钾心脏毒性；补钙【审】",
+      "pinyin": "putaotangsuan",
+      "pinyinInitials": "pttsg",
+      "tags": [
+        "补钙",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "calcitriol",
+      "displayName": "骨化三醇软胶囊（罗盖全）",
+      "category": "肾内专科",
+      "indication": "活性维生素D，肾性骨病等【审】",
+      "pinyin": "guhuasanchun",
+      "pinyinInitials": "ghsc",
+      "tags": [
+        "肾内",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dapagliflozin",
+      "displayName": "达格列净片（安达唐）",
+      "category": "降糖",
+      "indication": "SGLT2抑制剂【审】",
+      "pinyin": "dageliejing",
+      "pinyinInitials": "dglj",
+      "tags": [
+        "降糖",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "desmopressin",
+      "displayName": "醋酸去氨加压素片（弥凝）",
+      "category": "内分泌甲状腺",
+      "indication": "中枢性尿崩等【审】",
+      "pinyin": "quanjia",
+      "pinyinInitials": "qajys",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "empagliflozin",
+      "displayName": "恩格列净片（欧唐静）",
+      "category": "降糖",
+      "indication": "SGLT2抑制剂【审】",
+      "pinyin": "engeliejing",
+      "pinyinInitials": "eglj",
+      "tags": [
+        "降糖",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "fludrocortisone",
+      "displayName": "氟氢可的松片",
+      "category": "内分泌甲状腺",
+      "indication": "盐皮质激素替代【审】",
+      "pinyin": "fuqinkeds",
+      "pinyinInitials": "fhkds",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "furosemide_tab",
+      "displayName": "呋塞米片（速尿）",
+      "category": "利尿",
+      "indication": "水肿、心衰、部分高血压的利尿【审】",
+      "pinyin": "fusaimi",
+      "pinyinInitials": "fsm",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "glimepiride",
+      "displayName": "格列美脲片（亚莫利）",
+      "category": "降糖",
+      "indication": "2型糖尿病促泌剂【审】",
+      "pinyin": "gelieimeiniao",
+      "pinyinInitials": "glmn",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "glucagon_iv",
+      "displayName": "胰高血糖素注射液",
+      "category": "内分泌甲状腺",
+      "indication": "低血糖急救【审】",
+      "pinyin": "yigao",
+      "pinyinInitials": "ygt",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gs10_iv",
+      "displayName": "10%葡萄糖注射液",
+      "category": "补液电解质",
+      "indication": "低血糖处理；与胰岛素联用转移钾【审】",
+      "pinyin": "putaotang",
+      "pinyinInitials": "pttyzs",
+      "tags": [
+        "补液",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gs_iv",
+      "displayName": "5%葡萄糖注射液",
+      "category": "补液电解质",
+      "indication": "能量补充与溶媒【审】",
+      "pinyin": "putaotang",
+      "pinyinInitials": "pttyzs",
+      "tags": [
+        "补液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydrochlorothiazide",
+      "displayName": "氢氯噻嗪片",
+      "category": "利尿",
+      "indication": "轻中度高血压与水肿利尿【审】",
+      "pinyin": "qinglvsaiqin",
+      "pinyinInitials": "qlsq",
+      "tags": [
+        "利尿",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydrocortisone_iv",
+      "displayName": "氢化可的松注射液",
+      "category": "激素免疫抑制",
+      "indication": "过敏、肾上腺危象等应激【审】",
+      "pinyin": "qinghuakeds",
+      "pinyinInitials": "qhkds",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydrocortisone_tab",
+      "displayName": "氢化可的松片",
+      "category": "内分泌甲状腺",
+      "indication": "肾上腺皮质功能减退替代【审】",
+      "pinyin": "qinghuakeds",
+      "pinyinInitials": "qhkds",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ibuprofen",
+      "displayName": "布洛芬缓释胶囊（芬必得）",
+      "category": "镇痛",
+      "indication": "解热镇痛抗炎【审】",
+      "pinyin": "buluofen",
+      "pinyinInitials": "blf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "insulin_glargine",
+      "displayName": "甘精胰岛素注射液（来得时）",
+      "category": "降糖",
+      "indication": "长效基础胰岛素【审】",
+      "pinyin": "ganjing",
+      "pinyinInitials": "gjyds",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "insulin_r",
+      "displayName": "人胰岛素注射液（优泌林 R）",
+      "category": "降糖",
+      "indication": "降糖；高钾时与糖联用转移钾【审】",
+      "pinyin": "rende",
+      "pinyinInitials": "ryds",
+      "tags": [
+        "降糖",
+        "内分泌",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "kcl_iv",
+      "displayName": "氯化钾注射液",
+      "category": "补液电解质",
+      "indication": "补钾（高钾时禁用）【审】",
+      "pinyin": "luhuajia",
+      "pinyinInitials": "lhj",
+      "tags": [
+        "补钾",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "levothyroxine",
+      "displayName": "左甲状腺素钠片（优甲乐）",
+      "category": "内分泌甲状腺",
+      "indication": "甲状腺功能减退替代【审】",
+      "pinyin": "zuojiazhuang",
+      "pinyinInitials": "zjzx",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mecobalamin",
+      "displayName": "甲钴胺片（弥可保）",
+      "category": "神经抗癫痫",
+      "indication": "周围神经病变辅助【审】",
+      "pinyin": "jiaguan",
+      "pinyinInitials": "jga",
+      "tags": [
+        "神经",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metformin",
+      "displayName": "盐酸二甲双胍片（格华止）",
+      "category": "降糖",
+      "indication": "2型糖尿病口服降糖【审】",
+      "pinyin": "erjiashuanggua",
+      "pinyinInitials": "ejsg",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "methimazole",
+      "displayName": "甲巯咪唑片（赛治）",
+      "category": "内分泌甲状腺",
+      "indication": "抗甲状腺【审】",
+      "pinyin": "jiaqiumizuo",
+      "pinyinInitials": "jqmz",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "morphine_inj",
+      "displayName": "盐酸吗啡注射液",
+      "category": "镇痛",
+      "indication": "急性左心衰/剧痛【精麻，审】【审】",
+      "pinyin": "mafei",
+      "pinyinInitials": "mf",
+      "tags": [
+        "镇痛",
+        "精麻"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "na_bicarb",
+      "displayName": "碳酸氢钠注射液",
+      "category": "补液电解质",
+      "indication": "代谢性酸中毒纠正【审】",
+      "pinyin": "tansuanqingna",
+      "pinyinInitials": "tsqn",
+      "tags": [
+        "纠酸",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "category": "补液电解质",
+      "indication": "体液补充；静脉用药溶媒【审】",
+      "pinyin": "luhuana",
+      "pinyinInitials": "lhnzsy",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pred_tab",
+      "displayName": "醋酸泼尼松片",
+      "category": "激素免疫抑制",
+      "indication": "口服糖皮质激素【审】",
+      "pinyin": "posong",
+      "pinyinInitials": "pns",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "propylthiouracil",
+      "displayName": "丙硫氧嘧啶片",
+      "category": "内分泌甲状腺",
+      "indication": "抗甲状腺【审】",
+      "pinyin": "bingliuyang",
+      "pinyinInitials": "blymd",
+      "tags": [
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sertraline",
+      "displayName": "盐酸舍曲林片（左洛复）",
+      "category": "精神",
+      "indication": "抑郁障碍等【审】",
+      "pinyin": "shequlin",
+      "pinyinInitials": "sql",
+      "tags": [
+        "精神"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "sitagliptin",
+      "displayName": "磷酸西格列汀片（捷诺维）",
+      "category": "降糖",
+      "indication": "DPP-4抑制剂降糖【审】",
+      "pinyin": "xigelieting",
+      "pinyinInitials": "xglt",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "spironolactone",
+      "displayName": "螺内酯片（安体舒通）",
+      "category": "利尿",
+      "indication": "保钾利尿；醛固酮增多等【审】",
+      "pinyin": "luoneizhi",
+      "pinyinInitials": "lnz",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tolvaptan",
+      "displayName": "托伐普坦片（苏麦卡）",
+      "category": "肾内专科",
+      "indication": "高容量性或SIADH等相关低钠血症等【审】",
+      "pinyin": "tuofaputan",
+      "pinyinInitials": "tfpt",
+      "tags": [
+        "肾内",
+        "内分泌"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
