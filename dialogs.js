@@ -463,6 +463,7 @@ function openDrugModal(patientId) {
     const choices = p.options.drug;
     const policy = p.options.treatment;
     if (!policy?.canOrderDrug) return;
+    notifyTutorialAction('drug_modal_open');
     const single = policy.selectionMode === 'single';
     const catalog = new Map(DRUGS.map(d => [d.id, d]));
     const selected = new Set(choices.filter(c => p.drugsUsed.includes(c.id)).map(c => c.id));
@@ -489,7 +490,7 @@ function openDrugModal(patientId) {
         </div>
         <input type="search" class="pharmacy-search" id="drugSearch" aria-label="搜索药品"
             placeholder="搜索药名、商品名、拼音或首字母" autocomplete="off">
-        <div class="modal-body" id="drugList">${intuitionNote(choices)}
+        <div class="modal-body" id="drugList">${isTutorialTempHintActive('drug') ? '<div class="modal-hint-banner">教学指引 · 选中标出的药物，确认后按提示补齐仪器。</div>' : ''}${intuitionNote(choices)}
         ${groups.map(([id,title,items]) => `<section class="drug-group" id="${id}">
             <h3>${title} <span>${items.length}</span></h3>
             ${items.length ? `<div class="drug-grid">${items.map(renderChoice).join('')}</div>`
@@ -568,6 +569,7 @@ function openDrugModal(patientId) {
 function openDeviceModal(patientId) {
     const p = gameState.patients.find(pp => pp.uid === patientId);
     if (!p || p.inSurgery) return;
+        notifyTutorialAction('device_modal_open');
         const showHint = isClinicalHintActive('device');
         let choices = p.options.device;
         if (showHint) {
@@ -579,7 +581,7 @@ function openDeviceModal(patientId) {
         let html = `<div class="modal-header"><h2>仪器 · ${escapeHtml(p.name)}</h2>
   <button class="modal-close" id="modalClose">×</button></div>
   ${choices.length > 6 ? '<input type="search" class="pharmacy-search" id="deviceSearch" aria-label="搜索仪器" placeholder="搜索仪器名称、缩写或拼音首字母">' : ''}
-  <div class="modal-body">${devHintBanner}<p style="font-size:12px;color:var(--muted);margin-bottom:6px;">可多选</p>`;
+  <div class="modal-body">${devHintBanner}${isTutorialTempHintActive('device') ? '<div class="modal-hint-banner">教学指引 · 选齐标出的仪器。</div>' : ''}<p style="font-size:12px;color:var(--muted);margin-bottom:6px;">可多选</p>`;
         choices.forEach(c => {
             const selected = p.devicesUsed.includes(c.id);
             const isRight = showHint && c.hint;
@@ -675,6 +677,7 @@ function showUrgentWardVacate(p) {
 function handleTransfer(patientId) {
     const p = gameState.patients.find(pp => pp.uid === patientId);
     if (!p || p.status !== 'active' || p.inSurgery) return;
+    notifyTutorialAction('admit_modal_open');
     const freeWard = gameState.patients.filter(p => p.status === 'active' && p.slotKey.startsWith('wd-')).length < 6;
     const alreadyInWard = p.slotKey?.startsWith('wd-');
     if (!alreadyInWard) {
@@ -737,6 +740,7 @@ function openDoctorModal() {
                 <div>全局经济<strong>${coinIcon()} ${coins}</strong></div>
                 <button id="btnSkills">${pixel('star')} 技能升级 ›</button>
             </div>
+            <p class="doctor-note">本班连击　诊断 ${snapshot.streaks.diagnosis} 次 · 治疗 ${snapshot.streaks.treatment} 次</p>
             <div class="doctor-stats">${stats.map(([key,label]) => `
                 <div class="doctor-stat ${key}"><span>${label}</span><b>${doctor[key]} <small>/ 100</small></b>
                     <div><i style="width:${doctor[key]}%"></i></div>
@@ -745,7 +749,7 @@ function openDoctorModal() {
             <div class="doctor-effects"><span>精力耗时 ×${(snapshot.effects.timeTenths/10).toFixed(1)}</span><span>经济 ×${(snapshot.effects.incomeTenths/10).toFixed(1)}</span><span>病历遮挡 ${snapshot.effects.mask}%</span></div>
             <p class="doctor-note">压力达到 100 时本班失败。待命可缓解压力，恢复精力、专注和士气。</p>
             <details class="doctor-rules"><summary>状态变化</summary>
-                <p>每次诊断消耗精力、专注和士气各 1–5 点，误诊增加 5–10 点压力。每待命 15 分钟，压力减少 3，精力和专注各恢复 3，士气恢复 3；夜班工作每 10 分钟额外增加 1 点压力并消耗 1 点精力。</p>
+                <p>正确诊断减压 2，专注与士气各恢复 2。误诊增加 3–5 点压力，精力、专注与士气各减少 1–3 点。每待命 15 分钟，压力减少 3，精力和专注各恢复 3，士气恢复 3；夜班工作每 10 分钟额外增加 1 点压力并消耗 1 点精力。</p>
                 <p>专注低于 60 时病历开始模糊。精力和熟练只影响新开的检查。每 7 班（第 1、8 班开始）重置四项状态，同周内跨班保留。</p>
             </details>
             <section class="doctor-ledger">
@@ -755,16 +759,18 @@ function openDoctorModal() {
             <details class="doctor-rules"><summary>经济结算规则</summary>
                 <p>结诊按 80 分为及格线（固定奖励不叠加士气倍率）：90–100 分（优秀）奖 15 经济并减压 4；80–89 分（良好）奖 8 经济；70–79 分（存在不足）扣分且压力 +6；50–69 分（存在遗漏）压力 +14 并按缺漏/错误条目每项扣 8 经济；50 分以下（严重遗漏）压力 +20 并每项扣 12 经济。</p>
                 <p>误诊结算：误诊且治疗无效压力 +18、扣 25 经济；误诊但治疗有效压力 +6、扣 8 经济（不与缺漏条目重复扣款）。</p>
-                <p>诊疗中奖励：首次好转按当时评分每满 5 分得 1 经济（1–20），有效用药另奖 5 经济，推荐检查每项奖 2 经济。错药恶化扣 8 经济，多余药物/仪器/无指征手术每项扣 3 经济。余额最低为 0，跨班保留，士气只影响正收益。</p>
+                <p>诊疗中奖励：查体 +10、每项推荐检查 +6、首次正确诊断 +15。正确诊断后首次好转 +20，有效用药或处置另奖 9。诊断和治疗各自每满 3 连击固定奖 20，压力 -8、士气 +5。错药恶化扣 8 经济，多余药物/仪器/无指征手术每项扣 3 经济。余额最低为 0，跨班保留，士气只影响正收益。</p>
             </details>
         </div>`, {panelClass:'doctor-panel'});
     document.getElementById('modalClose').addEventListener('click', closeModal);
+    notifyTutorialAction('doctor_modal_open');
     document.getElementById('btnSkills').addEventListener('click', () => openSkillsModal());
 }
 
 function openWardPlanModal(patient) {
     const plan = patient.options.wardPlan;
     if (!plan || plan.until || patient.inSurgery) return;
+    notifyTutorialAction('ward_plan_modal_open');
     const completed = plan.complete;
     const ready = !completed && Boolean(plan.choices?.length);
     const selected = new Set(plan.choices?.filter(choice => (patient.ward_plan_result?.choices || []).includes(choice.id)
@@ -775,7 +781,7 @@ function openWardPlanModal(patient) {
             <h3 id="wardGroup-${key}">${title} <span>${choices.length} 项</span></h3>
             <p class="drug-muted">${hint}</p>
             <div class="drug-grid">
-                ${choices.map(choice => `<button type="button" class="short-list-option treatment-choice-card${selected.has(choice.id) ? ' selected' : ''}"
+                ${choices.map(choice => `<button type="button" class="short-list-option treatment-choice-card${choice.hint && isTutorialTempHintActive('ward_plan') ? ' hint-highlight' : ''}${selected.has(choice.id) ? ' selected' : ''}"
                     data-ward-choice="${escapeHtml(choice.id)}" role="checkbox" aria-checked="${selected.has(choice.id)}">
                     ${renderSelectionCheckMarkup()}<span class="choice-label-text">${escapeHtml(stripCaseNotes(choice.label))}</span><small class="ward-choice-time">${choice.durationMin} 分钟</small>
                 </button>`).join('')}
@@ -848,10 +854,11 @@ function openCareReferralModal(patientId) {
         <div class="modal-header"><h2 id="careTitle">评估转介 · ${escapeHtml(patient.name)}</h2>
             <button class="modal-close" id="modalClose" aria-label="关闭">×</button></div>
         <div class="modal-body">
+            ${isTutorialTempHintActive('care') ? '<div class="modal-hint-banner">教学指引 · 选择推荐的转介方案。</div>' : ''}
             <form id="careForm" aria-label="选择一项转介方案">
-                ${choices.map(option => `<label class="care-choice">
+                ${choices.map(option => `<label class="care-choice${option.hint && isClinicalHintActive('care') ? ' hint-highlight' : ''}">
                     <input type="radio" required name="choice" value="${escapeHtml(option.id)}">
-                    <span>${escapeHtml(stripCaseNotes(option.label))}${option.hint ? '（推荐）' : ''}</span>
+                    <span>${escapeHtml(stripCaseNotes(option.label))}${option.hint && isClinicalHintActive('care') ? '（推荐）' : ''}</span>
                 </label>`).join('')}
             </form>
         </div>
@@ -859,6 +866,7 @@ function openCareReferralModal(patientId) {
             <button class="btn-secondary" id="careCancel">取消</button>
             <button class="btn-primary" id="careConfirm" type="submit" form="careForm" disabled>提交转介${patient.options.careFallback ? '' : `（${patient.options.careMinutes}分钟）`}</button>
         </div>`, {panelClass:'care-referral-panel'});
+    notifyTutorialAction('care_modal_open');
     document.querySelector('.care-referral-panel').setAttribute('aria-labelledby', 'careTitle');
     document.getElementById('modalClose').addEventListener('click', closeModal);
     document.getElementById('careCancel').addEventListener('click', closeModal);

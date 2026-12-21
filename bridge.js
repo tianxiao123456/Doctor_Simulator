@@ -87,7 +87,7 @@ function loadPreferences() {
         masterVolume: 100,
         windowMode: 'windowed',
         resolution: '1280x850',
-        language: 'zh-CN',
+        language: 'zh-CN', plainLabGuide: 'auto',
         ...snapshot.settings
     };
     applyMotionPreference();
@@ -333,6 +333,7 @@ function dispatch(action, openTutorial = false) {
         const incoming = starting ? log : log.filter(entry => entry.id > gameState.lastNoticeId);
         if (log.length) gameState.lastNoticeId = log[log.length - 1].id;
         syncView(view);
+        collectFeedback(previous, view, starting);
         if (action.kind === 'view' || action.kind === 'reset') {
             loadPreferences();
             gameState.screen = 'menu';
@@ -344,16 +345,21 @@ function dispatch(action, openTutorial = false) {
         renderScreen();
         if (gameState.screen === 'game') {
             publishNotices(incoming, action);
-            if (action.kind === 'upgrade') openSkillsModal(action.skill);
+            if (action.kind === 'upgrade' && !tutorialState.active) openSkillsModal(action.skill);
             if (action.kind === 'insight') document.querySelector('.patient-record')?.scrollIntoView({block:'nearest'});
             if (view.stats.wrong_diagnoses > previous.stats.wrong_diagnoses ||
                 view.stats.wrong_treatments > previous.stats.wrong_treatments) audioEngine.triggerErrorMusic();
             if (openTutorial) openTutorialOverlay();
-            const task = {physical:'physical_exam',exam:'exam_submitted',diagnosis:'diag_submitted'}[action.kind];
-            if (task) notifyTutorialAction(task);
+            tutorialActionComplete(action, previous);
         }
-        if (action.kind === 'view') hideLoadingOverlay(false, 280);
-        else if (enteringShift) hideLoadingOverlay(false, 420);
+        if (action.kind === 'view') {
+            hideLoadingOverlay(false, 280);
+            if (view.restoreWarning) {
+                showModal('存档提示', escapeHtml(view.restoreWarning), [
+                    {label:'知道了', action:closeModal}
+                ]);
+            }
+        } else if (enteringShift) hideLoadingOverlay(false, 420);
     }).catch(error => {
         hideLoadingOverlay(true);
         console.error(error);

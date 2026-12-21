@@ -164,7 +164,7 @@ function syncNormalizedAudioSettings(settings) {
     } else {
         settings.sfxVolume = normalizeVolumePercent(settings.sfxVolume, 80);
     }
-    settings.sfx = settings.sfxVolume > 0;
+    settings.sfx = settings.sfx !== false && settings.sfxVolume > 0;
 
     const legacyOrNumericMusic = normalizeVolumePercent(settings.musicVolume, 70);
     const fallbackLast = legacyOrNumericMusic > 0 ? legacyOrNumericMusic : 70;
@@ -332,6 +332,17 @@ const audioEngine = {
         } else {
             this.tone(420, 0.04, 0.024, 'triangle');
         }
+    },
+
+    playPositiveTick() {
+        this.tone(988, 0.075, 0.035, 'triangle');
+    },
+
+    playStreakFanfare() {
+        if (!this.getSfxScale() || !this.getMasterVolumePercent()) return;
+        [523, 659, 784, 1047, 1319].forEach((hz, i) => {
+            setTimeout(() => this.tone(hz, i === 4 ? 0.22 : 0.09, 0.022, 'square'), i * 78);
+        });
     },
 
     playSfxPreview() {

@@ -10,6 +10,10 @@ async function createClinicEngine() {
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
     let engine, response;
+    let originalSave = null;
+    let backupKey = `${key}.before-case-index-v1.bak`;
+    let restoreWarning;
+    let saveError;
 
     function read(ptr, length) {
         return decoder.decode(new Uint8Array(engine.memory.buffer, ptr, length));
@@ -32,7 +36,17 @@ async function createClinicEngine() {
             },
             persist(ptr, length) {
                 try {
+                    if (originalSave !== null) {
+                        if (localStorage.getItem(key) !== originalSave) {
+                            saveError = '存档已在其他页面更新，请刷新后继续。';
+                            return false;
+                        }
+                        if (localStorage.getItem(backupKey) !== originalSave) {
+                            localStorage.setItem(backupKey, originalSave);
+                        }
+                    }
                     localStorage.setItem(key, read(ptr, length));
+                    originalSave = null;
                     return true;
                 } catch {
                     return false;
@@ -47,10 +61,20 @@ async function createClinicEngine() {
     const saved = localStorage.getItem(key);
     if (saved !== null) {
         write(saved);
-        if (!engine.restore()) {
-            localStorage.setItem(`${key}.${Date.now()}.bak`, saved);
-            localStorage.removeItem(key);
+        const restored = engine.restore();
+        if (!restored) {
+            // Leave the original untouched on reload, including when storage is full.
+            originalSave = saved;
+            backupKey = `${key}.${Date.now()}.bak`;
+            restoreWarning = '无法恢复进度，原存档已保留。' + response.error +
+                '。如开始新游戏，会先备份原存档。';
+        } else if (response.skipped !== null) {
+            originalSave = saved;
+            if (response.skipped > 0) {
+                restoreWarning = `已跳过 ${response.skipped} 条无效的图鉴、变体或近期病例记录。下次保存时会备份原存档。`;
+            }
         }
+        response = null;
     }
     // Transfer the read-only case and medication libraries once per session,
     // not on each tap. Checks and patient options still change by department.
@@ -63,12 +87,17 @@ async function createClinicEngine() {
             throw new Error('该科室暂未开放值班。');
         }
         write(JSON.stringify(action));
+        saveError = null;
         engine.action();
         const result = response;
         response = null;
-        if (result.error) throw new Error(result.error);
+        if (result.error) throw new Error(saveError || result.error);
         if (result.department) currentDepartment = result.department;
         if (action.kind === 'view') {
+            if (restoreWarning) {
+                result.restoreWarning = restoreWarning;
+                restoreWarning = null;
+            }
             const {cases, departments, drugs, devices, surgeries, abbreviations} = result;
             catalogs = {cases, departments, drugs, devices, surgeries, abbreviations};
         } else if (action.kind !== 'settings') {

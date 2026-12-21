@@ -1,6 +1,6 @@
 use super::*;
 
-pub(super) const COSTS: [i32; 10] = [240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320];
+pub(super) const COSTS: [i32; 10] = [60, 140, 240, 600, 720, 840, 960, 1080, 1200, 1320];
 
 pub(super) const INTUITION_CHANCE: [u8; 5] = [60, 70, 80, 85, 90];
 pub(super) const INTUITION_MAX: u8 = INTUITION_CHANCE.len() as u8;

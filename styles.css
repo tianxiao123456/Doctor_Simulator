@@ -3781,7 +3781,7 @@
             border-radius: 999px;
             background: rgba(13, 155, 138, 0.12);
             color: var(--active-text);
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
         }
         .tutorial-head-right {
@@ -3813,9 +3813,27 @@
             margin: 0;
             line-height: 1.3;
         }
+        .tutorial-popover-headline {
+            display: block;
+            color: var(--ink);
+            font-size: 22px;
+            line-height: 1.2;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+        .tutorial-popover-subtitle {
+            display: block;
+            color: var(--active-text);
+            font-size: 15px;
+            line-height: 1.35;
+            font-weight: 700;
+        }
         .tutorial-popover-body {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
             font-size: 13px;
-            line-height: 1.55;
+            line-height: 1.6;
             color: var(--ink);
         }
         .tutorial-bullet-list {
@@ -3823,11 +3841,11 @@
             padding-left: 18px;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
         }
         .tutorial-bullet-list li {
-            font-size: 12.5px;
-            line-height: 1.55;
+            font-size: 13px;
+            line-height: 1.6;
             color: var(--ink);
         }
         .tutorial-bullet-list code {
@@ -4190,7 +4208,7 @@
             }
         }
 
-        /* 10 步手把手交互式新手引导：四面留空遮罩、目标弹簧弹起、动态指示箭头与任务徽章 */
+        /* 12 步手把手交互式新手引导：四面留空遮罩、目标弹簧弹起、动态指示箭头与任务徽章 */
         .tutorial-layer.is-modal-suspended {
             opacity: 0;
             visibility: hidden;
@@ -4218,7 +4236,9 @@
             }
         }
         .tutorial-target-bounce {
-            animation: pendingSpringLift 2.1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite !important;
+            /* Keep the hit target stationary inside the mask. The ring supplies the pulse. */
+            animation: none !important;
+            transform: none !important;
         }
         .tutorial-pointer-arrow {
             position: fixed;
@@ -4913,4 +4933,75 @@ button.abbrev-tip {
         flex-shrink: 0;
         margin: 10px 5px 0;
     }
+}
+
+/* Report findings share the same visual key in the drawer, chart and notifications. */
+.lab-abnormal-badge, .lab-abnormal-text {
+    color: #924807;
+    font-weight: 800;
+    background: #fff0cd;
+    border-radius: 3px;
+}
+.lab-abnormal-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    margin-right: 6px;
+    font-size: 12px;
+    border-radius: 99px;
+}
+.lab-abnormal-badge.is-normal { color: #176142; background: #daf5e5; }
+.lab-abnormal-badge.is-critical, .lab-abnormal-text.is-critical { color: #9d3229; background: #ffe1db; }
+.lab-plain-note {
+    display: block;
+    margin: 4px 0 9px;
+    padding: 5px 9px;
+    border-left: 3px solid #59a8a1;
+    background: #eef9f8;
+    color: #28545a;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+#btnDoctor { position: relative; overflow: visible; }
+.coin-gain, .streak-banner {
+    background: #fff2b7;
+    border: 2px solid #ce881d;
+    color: #693a09;
+    border-radius: 9px;
+    box-shadow: 0 3px 0 #a74e1936;
+    font-weight: 900;
+    pointer-events: none;
+}
+.coin-gain { position: absolute; right: 3px; top: -15px; padding: 1px 7px; z-index: 1; font-size: 14px; }
+.streak-stack {
+    position: fixed;
+    inset-inline: 6px;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    z-index: 98;
+    pointer-events: none;
+}
+.streak-banner { padding: 7px 16px; font-size: 15px; text-align: center; animation: feedback-fade 2.4s both; }
+#btnDoctor.is-streak-glow { box-shadow: 0 0 0 3px #ffd56c, 0 0 12px #ffd56c; }
+.slot-cell.is-positive { outline: 2px solid #15977f; outline-offset: -3px; }
+.patient-reaction {
+    width: fit-content;
+    padding: 6px 12px;
+    margin: 5px 0;
+    background: #dcf6ed;
+    color: #146052;
+    border-radius: 3px 12px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+    animation: feedback-fade 3.5s both;
+}
+@keyframes feedback-fade { 0%,100% { opacity: 0; } 9%,84% { opacity: 1; } }
+@keyframes reward-rise { from { transform: translateY(6px); opacity: 0; } 20%,80% { opacity: 1; } to { transform: translateY(-5px); opacity: 0; } }
+@keyframes reward-pulse { 50% { box-shadow: 0 0 0 4px #ffcd44, 0 0 20px #ffbe31; } }
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion) #btnDoctor.is-streak-glow { animation: reward-pulse .8s ease-in-out 2; }
+    html:not(.reduce-motion) .coin-gain { animation: reward-rise 1.5s both; }
 }

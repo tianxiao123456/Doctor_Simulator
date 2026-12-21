@@ -146,9 +146,9 @@ async function run(browser, width, height, errors) {
         await click('#btnTutorialJumpScore');
         await click('#btnTutorialPrev');
         const skillsStep = page.locator('[data-step="doctor_skills"]');
-        assert.equal(await skillsStep.locator('.tutorial-step-count').innerText(), '10 / 11');
+        assert.equal(await skillsStep.locator('.tutorial-step-count').innerText(), '11 / 12');
         const lesson = await skillsStep.innerText();
-        for (const text of ['医生状态','技能升级','洞察','直觉','熟练','240 经济']) assert(lesson.includes(text));
+        for (const text of ['医生状态','技能升级','洞察','直觉','熟练','60 / 140 / 240 金币']) assert(lesson.includes(text));
         await checkClearance('#btnTutorialNext');
         await click('#btnTutorialNext');
         await page.waitForSelector('[data-step="scoring_hints"]');

@@ -57,7 +57,7 @@ fn normal_critical_scale(candidates: &[usize], night: bool) -> f64 {
         cases().iter().filter(|c| c["expansionCategory"].is_null()),
         night,
     );
-    let (critical, other) = arrival_totals(candidates.iter().map(|&i| &cases()[i]), night);
+    let (critical, other) = arrival_totals(candidates.iter().map(|&i| &all_cases()[i]), night);
     if critical == 0. || base_other == 0. || other == 0. {
         return 1.;
     }
@@ -117,6 +117,9 @@ impl Game {
         self.early = false;
         self.notices.clear();
         self.notice_log.clear();
+        self.diag_streak = 0;
+        self.tx_streak = 0;
+        self.last_feedback_events.clear();
         self.next_notice_id = 0;
         self.patients.clear();
         // 每班只抽一次，读档或频繁操作不会提高危重概率；夜班危重概率高于白班。
@@ -526,6 +529,8 @@ impl Game {
         }
         let visit = Patient {
             prior_exams,
+            diag_rewarded: p.diag_rewarded,
+            first_wrong_tx_forgiven: p.first_wrong_tx_forgiven,
             prior_success: p.prior_success || p.outcome == "improved",
             case: p.case,
             name: format!("{}（复诊）", p.name),
@@ -882,7 +887,7 @@ impl Game {
     pub(crate) fn multiplier(&self) -> f64 {
         let difficulty = f64::from(self.difficulty_percent()) / 100.;
         if self.used_hints {
-            difficulty * 0.55
+            difficulty * 0.80
         } else {
             difficulty
         }
@@ -1080,7 +1085,7 @@ mod tests {
         g.used_hints = true;
         g.difficulty = "easy".into();
         g.finish(true);
-        assert_eq!((g.score, g.stars, g.unlocked), (319, 0, 1));
+        assert_eq!((g.score, g.stars, g.unlocked), (464, 1, 1));
     }
 
     #[test]

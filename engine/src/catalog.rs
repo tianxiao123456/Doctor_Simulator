@@ -23,8 +23,7 @@ fn exams_data() -> &'static V {
     &DATA
 }
 
-// The original 220 indices are part of the save format. Never interleave
-// imported cases with this block or reorder them by department.
+// Psychiatry data is also used separately to build its examination catalog.
 pub(crate) fn cases() -> &'static Vec<V> {
     static DATA: LazyLock<Vec<V>> = LazyLock::new(|| {
         serde_json::from_str(include_str!("../../database/psychiatry/cases.json")).unwrap()
@@ -124,24 +123,64 @@ pub(crate) fn specialty_rules() -> impl Iterator<Item = &'static V> {
     specialties().iter().flat_map(|(_, s)| s.drugs()["rules"].as_array().unwrap().iter())
 }
 
+struct CaseCatalog {
+    rows: Vec<V>,
+    legacy_slots: Vec<usize>,
+}
+
+// Each entry is [stable ID, pre-versioning slot]. Append new IDs with a null old slot.
+static CASE_CATALOG: LazyLock<CaseCatalog> = LazyLock::new(|| {
+    let slots: Vec<(&str, Option<usize>)> =
+        serde_json::from_str(include_str!("../../database/case-index.json")).unwrap();
+    let mut by_id = std::collections::HashMap::new();
+    for case in cases().iter().chain(specialties().iter().flat_map(|(_, s)| s.cases())) {
+        let id = case["id"].as_str().unwrap();
+        assert!(by_id.insert(id, case).is_none(), "duplicate case {id}");
+    }
+    let mut rows = Vec::with_capacity(slots.len());
+    let mut legacy_slots = vec![usize::MAX; 1082];
+    for (index, (id, old)) in slots.into_iter().enumerate() {
+        rows.push(by_id.remove(id).unwrap_or_else(|| panic!("missing or repeated case {id}")).clone());
+        if let Some(old) = old {
+            assert_eq!(legacy_slots[old], usize::MAX, "duplicate legacy slot {old}");
+            legacy_slots[old] = index;
+        }
+    }
+    assert!(!legacy_slots.contains(&usize::MAX), "incomplete legacy case index");
+    assert!(by_id.is_empty(), "append new cases to database/case-index.json");
+    CaseCatalog { rows, legacy_slots }
+});
+
 pub(crate) fn all_cases() -> &'static [V] {
-    static ALL: LazyLock<Vec<V>> = LazyLock::new(|| {
-        // Preserve *all* original save indices, not only the psychiatry prefix:
-        // slot-for-slot upgrades in general, then genuinely new cardiology cases.
-        let upgrades: std::collections::HashMap<_, _> = specialties().iter().flat_map(|(_, s)| s.cases())
-            .map(|c| (c["id"].as_str().unwrap(), c)).collect();
-        let existing: std::collections::HashSet<_> = cases().iter().chain(general_cases())
-            .map(|c| c["id"].as_str().unwrap()).collect();
-        cases().iter()
-            .chain(general_cases().iter().map(|old| {
-                let id = old["id"].as_str().unwrap();
-                upgrades.get(id).copied().unwrap_or(old)
-            }))
-            .chain(specialties().iter().flat_map(|(_, s)| s.cases()).filter(|c| !existing.contains(c["id"].as_str().unwrap())))
-            .cloned()
-            .collect()
-    });
-    &ALL
+    &CASE_CATALOG.rows
+}
+
+pub(crate) fn legacy_case_index(old: usize) -> Option<usize> {
+    CASE_CATALOG.legacy_slots.get(old).copied()
+}
+
+#[test]
+fn published_slots_match_both_catalog_orders() {
+    let original: Vec<_> = cases().iter().chain(general_cases()).collect();
+    let ids: std::collections::HashSet<_> =
+        original.iter().map(|c| c["id"].as_str().unwrap()).collect();
+    let mut legacy = original;
+    let mut next = cases().len();
+    for (dept, specialty) in specialties() {
+        for case in specialty.cases() {
+            assert_eq!(all_cases()[next]["id"], case["id"], "{dept} slot {next}");
+            next += 1;
+            if !ids.contains(case["id"].as_str().unwrap()) {
+                legacy.push(case);
+            }
+        }
+    }
+    assert_eq!(next, 1082);
+    assert_eq!(legacy.len(), 1082);
+    for (old, case) in legacy.iter().enumerate() {
+        assert_eq!(all_cases()[legacy_case_index(old).unwrap()]["id"], case["id"], "{old}");
+    }
+    assert_eq!(legacy_case_index(1082), None);
 }
 
 pub(crate) fn playable(dept: &str) -> bool {

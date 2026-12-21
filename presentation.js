@@ -427,7 +427,7 @@ function renderVisitSupplement(p) {
             // Keep simulated reports distinct from actual case findings.
             const example = exam.result === '检查结果已回报（示例）';
             return `<div><dt>${escapeHtml(exam.displayName)}</dt>
-                <dd>${example ? '<span class="chart-example">已回报（示例）</span>' : escapeHtml(exam.result)}</dd></div>`;
+                <dd>${example ? '<span class="chart-example">已回报（示例）</span>' : renderLabResult(exam)}</dd></div>`;
         }).join('');
         sections.push(`<section><h4>已回报检查 <span>${p.examsDone.length} 项</span></h4>
             <dl class="chart-results">${rows}</dl></section>`);
@@ -572,4 +572,97 @@ function openFullChart(patientId) {
     renderPatientChart(p, document.getElementById('fullChartBody'), undefined, true);
     document.getElementById('fullChartClose').addEventListener('click', closeModal);
     document.getElementById('modalClose').addEventListener('click', closeModal);
+}
+
+// Interpret only the returned report. Never use the case answer or unreleased results.
+function plainLabGuideEnabled() {
+    const mode = gameState.settings.plainLabGuide || 'auto';
+    return mode === 'on' || (mode === 'auto' && ['easy','normal'].includes(gameState.difficulty));
+}
+
+const LAB_MEANINGS = [
+    [/^(ecg|holter|exercise_ecg)$|心电图/i, '心电图记录心跳节律。ST 段变化可能与心肌供血有关。'],
+    [/^(ctn|trop|ck_mb)$|肌钙蛋白/i, '这类指标升高可提示心肌受损，连续测量的变化很重要。'],
+    [/^(bnp|nt_probnp)$|利钠肽/i, '数值升高提示心脏泵血时可能承受了更大的负荷。'],
+    [/^d_dimer$|二聚体/i, '血块分解会释放这种物质。升高时要留意血栓线索，单项不能确定原因。'],
+    [/^(echo|tee|gim_echo|onc_echo)$|超声心动/, '看看心脏的结构、泵血能力和瓣膜开合是否受影响。'],
+    [/^(abg|spo2)$|血气|血氧/, '关注血液中的氧是否充足。血气还可反映呼吸排出二氧化碳的能力。'],
+    [/^cbc$|血常规/, '白细胞与免疫反应有关，血红蛋白反映携氧能力，血小板参与止血。'],
+    [/^(renal|egfr|bun)$|肾功能|肌酐/, '这组指标反映肾脏过滤血液、清除废物的能力。'],
+    [/^(liver|hepatic|lf_panel)$|肝功/, '看肝细胞有没有受损，以及胆汁排出是否顺畅。'],
+    [/^(tsh|ft4)$|甲状腺功能/, '反映甲状腺激素的调节情况，可能影响心跳、体温和精力。'],
+    [/^cxr$|胸片|胸部CT|胸部 CT/, '留意肺部阴影、胸腔积液以及心影大小的变化。'],
+    [/^(ct_head|head_ct)$|头颅/, '留意颅内出血、组织受压或供血变化的迹象。'],
+    [/^psych_mood$|情绪|情感/, '关注情绪变化持续了多久，以及睡眠和日常活动是否受到影响。'],
+    [/^(cmp|electrolytes|magnesium)$|电解质/, '血液里的盐分失衡可能影响心跳、肌肉和神经活动。'],
+    [/^(crp|esr)$|反应蛋白/, '升高可能提示身体正在发生炎症，不能单靠它确定部位。'],
+    [/^(glu|hba1c|gtt)$|血糖/, '这项检查帮助判断身体调节血糖的情况。'],
+    [/^(coag|pt_inr)$|凝血/, '关注血液凝固的速度，结合出血或血栓线索判断。'],
+    [/^ua$|尿常规|尿蛋白/, '尿里的血细胞或蛋白可提供肾脏和尿路的线索。'],
+    [/肺功能|呼气|通气/, '反映空气进出肺部是否顺畅。'],
+    [/培养|病原体|核酸/, '看样本里是否检出特定病原体，还要对照取样部位和症状。'],
+    [/活检|病理|细胞学/, '显微镜下的细胞外形和组织排列有助于判断病变性质。'],
+    [/抗体|免疫/, '反映免疫系统的反应，需要结合受影响的部位判断。'],
+    [/^(phq9|gad7|ymrs|ybocs|panss|mmse_moca|psych_.*)$|量表|评估|访谈|精神检查/, '对照患者平时的状态，关注症状频率和对生活的影响。'],
+    [/听力|声导抗|听阈/, '结合两耳的差异，了解声音传入和感知是否受到影响。'],
+    [/脑电图|^eeg$/, '记录脑部电活动，帮助判断症状是否与异常放电有关。'],
+    [/骨髓|血涂片/, '观察血细胞的数量、形态和成熟程度，寻找造血方面的线索。'],
+    [/皮肤镜|皮损/, '从皮损的形状、分布和表面变化中寻找线索。'],
+    [/镜检|内镜|肠镜|胃镜|喉镜/, '观察局部表面有无损伤、异常组织或通道变窄。'],
+    [/超声|CT|磁共振|造影|影像|X 线/, '对照症状位置，看看局部结构或血流有没有变化。']
+];
+
+const LAB_SIGN = /[↑↓]+|动态上升|升高|增高|偏高|下降|降低|偏低|高于参考上限|低于参考下限|(?:超出|超过|低于|高于)正常范围|中重度|重度|明显受损|意识障碍|阳性|[（(][+＋]+[）)]|ST\s*段?(?:明显|持续性)?(?:抬高|压低)|减弱|增大|积液|梗死|出血|占位|狭窄|危急(?:值)?|异常|增多|减少|增厚|扩张|肿大|堵塞|闭塞|水肿|窦速|过速|过缓|受限|缺氧|不规则|不正常|血栓|结节|肿块|坏死|梗阻|贫血|(\d+(?:\.\d+)?)\s*→\s*(\d+(?:\.\d+)?)/gi;
+function renderLabResult(exam) {
+    const text = String(exam.result ?? '');
+    if (!plainLabGuideEnabled() || text === '检查结果已回报（示例）') return escapeHtml(text);
+    if (/未实施或未出值|未实施|不适用|未采标本|未做该检查/.test(text)) {
+        return escapeHtml(text) + '<span class="lab-plain-note">通俗解读：本项没有可用的检查结果，不能据此判断是否正常。</span>';
+    }
+    let cursor = 0, html = '', urgent = false;
+    for (const match of text.matchAll(LAB_SIGN)) {
+        const prefix = text.slice(0, match.index).split(/[，,。；;：:\n]|但|而/).pop();
+        if (/(未见|未发现|未提示|无|没有|否认|排除|不伴|不支持|未达|未出现|未|非)[^，。；]{0,14}$/.test(prefix) &&
+            !/不能排除|未排除|无法排除/.test(prefix)) continue;
+        if (match[1] && Number(match[2]) <= Number(match[1])) continue;
+        if (match[0] === '阳性' && /革兰(?:氏)?$/.test(prefix)) continue;
+        const critical = /危急|梗死|闭塞|ST\s*段?抬高|↑↑|↓↓/i.test(match[0]) ||
+            /大量|严重|显著|急性/.test(prefix.slice(-4));
+        urgent ||= critical;
+        html += escapeHtml(text.slice(cursor, match.index)) +
+            '<span class="lab-abnormal-text' + (critical ? ' is-critical' : '') + '">' + escapeHtml(match[0]) + '</span>';
+        cursor = match.index + match[0].length;
+    }
+    const normal = !cursor && /未见(?:明显)?异常|正常|阴性|参考范围内/.test(text) &&
+        !/不正常|非正常|(?:超出|超过|低于|高于)正常|阴性症状|革兰(?:氏)?阴性|未见正常|未恢复正常|不在正常|非阴性/.test(text);
+    const meaning = LAB_MEANINGS.find(([pattern]) => pattern.test(exam.id) || pattern.test(exam.displayName))?.[1];
+    const note = normal ? '这项检查未提示明确异常，仍需对照症状和其他检查。' :
+        meaning || (cursor ? '标出的变化是进一步判断的线索，请对照主诉、查体和前后结果。' : '请结合主诉和查体判断，单项结果不足以确定病因。');
+    const badge = normal ? '<span class="lab-abnormal-badge is-normal">正常</span>' :
+        cursor ? '<span class="lab-abnormal-badge' + (urgent ? ' is-critical' : '') + '">' + (urgent ? '重点关注' : '异常') + '</span>' : '';
+    return badge + html + escapeHtml(text.slice(cursor)) + '<span class="lab-plain-note">通俗解读：' + note + '</span>';
+}
+
+function renderLabRow(exam) {
+    const value = exam.observation;
+    const observation = value ? '（' + escapeHtml(String(value.value) + ' ' + (value.unit || '')) + '）' : '';
+    return '<p>· <strong>' + escapeHtml(exam.displayName) + '</strong>' + observation + '：' + renderLabResult(exam) + '</p>';
+}
+
+const PATIENT_LINES = {
+    physical: ['医生，检查完我心里踏实多了。', '大夫，我这情况严重吗？'],
+    improved: ['舒服多了，没刚才那么难受了！', '感觉稳下来了，谢谢大夫！'],
+    stabilized: ['感觉缓过来了……刚才吓死我了。', '喘过气来了……刚才吓死我了。'],
+    lab: ['检查单出来了，大夫快帮我看看。', '大夫，检查结果怎么样？']
+};
+
+function patientReaction(before, p) {
+    if (!before || before.case !== p.case || p.status !== 'active') return '';
+    if (before.critical && !before.stabilized && p.stabilized)
+        return PATIENT_LINES.stabilized[Number(/喘|呼吸|气短/.test(p.caseData.chiefComplaint))];
+    const variant = Number(p.uid) % 2;
+    if (before.outcome !== 'improved' && p.outcome === 'improved') return PATIENT_LINES.improved[variant];
+    if (!before.physical && p.physical) return PATIENT_LINES.physical[Number(p.critical || p.severity >= 3)];
+    if (p.exams.length > before.exams.length || before.status !== 'active' && p.exams.length) return PATIENT_LINES.lab[variant];
+    return '';
 }

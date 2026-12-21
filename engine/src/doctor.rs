@@ -73,7 +73,7 @@ impl Doctor {
         };
         json!({"mask":mask,"timeTenths":self.time_tenths(),"incomeTenths":self.income_tenths()})
     }
-    fn adjust(&mut self, stress: i32, energy: i32, focus: i32, morale: i32) {
+    pub(super) fn adjust(&mut self, stress: i32, energy: i32, focus: i32, morale: i32) {
         self.stress = self.stress.saturating_add(stress).clamp(0, 100);
         self.energy = self.energy.saturating_add(energy).clamp(0, 100);
         self.focus = self.focus.saturating_add(focus).clamp(0, 100);
@@ -90,10 +90,11 @@ impl Doctor {
                 self.adjust(-rest, rest, rest, (rest + 1) / 2);
             }
             // 诊断按次结算，不能再叠加这 5 分钟的普通工作消耗。
-            Activity::Diagnosis { correct } => {
+            Activity::Diagnosis { correct: true } => self.adjust(-2, 0, 2, 2),
+            Activity::Diagnosis { correct: false } => {
                 let mut rng = rand::thread_rng();
-                let stress = if correct { 0 } else { rng.gen_range(5..=10) };
-                let mut cost = || rng.gen_range(1..=5);
+                let stress = rng.gen_range(3..=5);
+                let mut cost = || rng.gen_range(1..=3);
                 self.adjust(stress, -cost(), -cost(), -cost());
             }
         }
@@ -106,7 +107,7 @@ impl Doctor {
         }
     }
 
-    fn record_flat(
+    pub(super) fn record_flat(
         &mut self,
         coins: &mut i32,
         at: i32,
@@ -147,7 +148,7 @@ impl Doctor {
     }
 
     pub(super) fn exam(&mut self, coins: &mut i32, at: i32, p: &Patient, name: &str) {
-        self.record(coins, at, &p.name, format!("推荐检查 · {name}"), 2);
+        self.record(coins, at, &p.name, format!("推荐检查 · {name}"), 6);
     }
 
     pub(super) fn success(
@@ -164,10 +165,12 @@ impl Doctor {
                 at,
                 &p.name,
                 format!("治疗好转 · {score} 分"),
-                (score / 5).clamp(1, 20),
+                if p.treated_wrong_dx { (score / 5).clamp(1, 20) } else { 20 },
             );
             if p.drugs.iter().any(|id| id != "no_drug") {
-                self.record(coins, at, &p.name, "有效用药".into(), 5);
+                self.record(coins, at, &p.name, "有效用药".into(), if p.treated_wrong_dx { 5 } else { 9 });
+            } else if !p.treated_wrong_dx {
+                self.record(coins, at, &p.name, "有效处置".into(), 9);
             }
         }
         self.excess(coins, at, p, extra);

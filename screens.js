@@ -18,7 +18,7 @@ const HOME_DUTY_TIPS = [
     '开具检查时，可输入拼音首字母快速检索，也可按名称或英文缩写查找。',
     '预约手术前先确认患者是否有手术指征。无指征手术会扣分。',
     '交班时刻仍有手术进行中的患者会在交班时自动提前结算，无需担心卡住班次。',
-    '开启设置中的「提示」可标出正确诊断、用药、仪器与术式，适合熟悉临床流程，本班总分 ×0.55。',
+    '开启设置中的「提示」可标出正确诊断、用药、仪器与术式，适合熟悉临床流程，本班总分 ×0.80。',
     '开具诊断后，图鉴会收录该病例及其标准诊疗方案，随时可以回顾复盘。'
 ];
 
@@ -44,194 +44,110 @@ function formatActiveRunSummary(run) {
     return clock ? `${dept} · ${shiftLabel} · ${clock}` : `${dept} · ${shiftLabel}`;
 }
 
+function tutorialBullets(...lines) {
+    return '<ul class="tutorial-bullet-list">' + lines.map(line => `<li>${line}</li>`).join('') + '</ul>';
+}
+
+function cheapestSkill() {
+    const prices = Object.entries(snapshot.skillCosts)
+        .map(([key, costs]) => costs[snapshot.skills[key]]).filter(Number.isFinite);
+    return Math.min(...prices);
+}
+
 const TUTORIAL_STEPS = [
     {
-        id: 'header_notif',
-        badge: '步骤 1 · 顶栏与班次',
-        title: '值班时钟、班次与帮助入口',
-        selector: '.game-header',
-        mobileDrawer: 'close',
-        centered: false,
-        interactive: false,
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>时钟与班次</strong>：白班 <code>08:00–17:00</code>、夜班 <code>17:00–次日 08:00</code>。到点仍有未稳定危重患者会自动进入加班。</li>
-                <li><strong>时间推进</strong>：查体、诊断、治疗、手术准备和待命都会推进游戏时间。开检查不会跳时间，结果到点回报。</li>
-                <li><strong>随时重看</strong>：点击顶栏右侧 <code>?</code> 图标，或在「设置」中随时可再次打开本教程。</li>
-            </ul>`
+        id:'header_notif', headline:'值班时钟', subtitle:'看懂白夜班时间与推进规则',
+        selector:'.game-header', mobileDrawer:'close',
+        bodyHtml:tutorialBullets(
+            '白班 <strong>08:00–17:00</strong>，夜班 <strong>17:00–次日 08:00</strong>。危重患者尚未稳定时可能加班。',
+            '查体、诊断、治疗和待命都会推进时间。开检查不跳时，报告到点返回。')
     },
     {
-        id: 'select_patient',
-        badge: '步骤 2 · 实操选患者',
-        title: '认识床位信号，亲手接诊第一位患者',
-        selector: '.slot-cell:not(.empty-slot)',
-        fallbackSelector: '.right-slots',
-        mobileDrawer: 'close',
-        centered: false,
-        interactive: true,
-        actionKey: 'select_patient',
-        pointerLabel: '点这里接诊',
-        taskPrompt: '点击高亮的患者床位卡片，打开其病历详情',
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>分区职责</strong>：上方为门诊（夜班为急诊留观），下方为住院病房。</li>
-                <li><strong>严重度与徽章</strong>：底色 <strong>浅绿 → 黄 → 橙 → 红</strong> 表示病情递增；红框闪烁是危重倒计时，蓝标为<code>手术中</code>，红边为<code>恶化返院</code>。</li>
-            </ul>`
+        id:'select_patient', headline:'接诊患者', subtitle:'点亮床位卡片，查看第一位病人',
+        selector:'.slot-cell:not(.empty-slot)', fallbackSelector:'.right-slots', mobileDrawer:'close',
+        interactive:true, actionKey:'select_patient', pointerLabel:'点这里接诊', taskPrompt:'点击高亮床位，打开病历',
+        bodyHtml:tutorialBullets(
+            '上方是门诊，夜班改为急诊留观。下方是住院病房。',
+            '床位底色从<strong>绿 → 黄 → 橙 → 红</strong>，病情逐渐加重。红框表示危重倒计时。')
     },
     {
-        id: 'physical_exam',
-        badge: '步骤 3 · 实操查体',
-        title: '阅读病历、点击缩写，并完成一次查体',
-        selector: '#btnPhysicalExam',
-        fallbackSelector: '#narrativeScroll',
-        mobileDrawer: 'open',
-        centered: false,
-        interactive: true,
-        actionKey: 'physical_exam',
-        pointerLabel: '点这里查体',
-        taskPrompt: '点击高亮的「查体（10分钟）」按钮获取体格检查线索',
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>病历与进度条</strong>：先看病历与自述；按钮上方的<strong>诊疗进度条</strong>会实时标出当前待完成环节。</li>
-                <li><strong>医学缩写释义</strong>：病历与检查报告中带虚线的缩写（如 <code>ECG</code>、<code>CT</code>、<code>BNP</code>）均可点击查看中文解释。</li>
-            </ul>`
+        id:'read_chart', headline:'阅读病历', subtitle:'先看主诉自述，看不懂缩写就点它',
+        selector:'#narrativeScroll', mobileDrawer:'open',
+        bodyHtml:tutorialBullets('先找患者哪里不舒服、持续多久，再对照病历里的既往情况。',
+            '点击带虚线的医学缩写，如 <code>ECG</code> 或 <code>CT</code>，可以查看释义。')
     },
     {
-        id: 'swipe_notif',
-        badge: '步骤 4 · 实操划走通知',
-        title: '顶栏通知跳转与左/右划手势',
-        selector: '.notification-card.notif-top-card',
-        fallbackSelector: '.notification-band',
-        mobileDrawer: 'close',
-        centered: false,
-        interactive: true,
-        actionKey: 'swipe_notification',
-        pointerLabel: '左 / 右划走',
-        taskPrompt: '按住顶栏通知卡片，向左或向右划动将其隐去',
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>通知类型</strong>：查体/检查回报、病情变化、手术结果、诊断结束与返院警示都会在顶栏弹出，点击可直达患者或查看明细。</li>
-                <li><strong>跟手划走</strong>：手机触控与桌面鼠标均可直接左划或右划隐去顶栏通知，未达阈值松手会像橡皮筋一样弹回。</li>
-            </ul>`
+        id:'physical_exam', headline:'体格检查', subtitle:'查体 10 分钟，获取体征与即时奖励',
+        selector:'#btnPhysicalExam', mobileDrawer:'open', interactive:true, actionKey:'physical_exam',
+        pointerLabel:'点这里查体', taskPrompt:'点击「查体」，留意患者的反馈',
+        bodyHtml:tutorialBullets('先看体征，判断病情急缓。查体基础奖励 <strong>+10 金币</strong>，压力减 1。',
+            '一般科室查体占完整性 10 分。精神科查体提供线索，单独不计分。')
     },
     {
-        id: 'order_exam',
-        badge: '步骤 5 · 实操开检查',
-        title: '开具辅助检查收集客观依据',
-        selector: '#btnExam',
-        fallbackSelector: '#patientActionButtons',
-        mobileDrawer: 'open',
-        centered: false,
-        interactive: true,
-        actionKey: 'exam_submitted',
-        tempHintKind: 'exam',
-        pointerLabel: '点这里开检查',
-        taskPrompt: '点击高亮的「开具检查」，勾选一项或多项检查后点击「确认开具」（教学提示不扣分）',
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>检查权重</strong>：辅助检查占单次诊断完整性 <strong>20 分</strong>，结果会补充在患者详情与完整病历中。</li>
-                <li><strong>教学辅助</strong>：本次实操打开检查窗后会临时标出推荐检查，且<strong>不会</strong>触发本班 ×0.55 提示局折算。</li>
-            </ul>`
+        id:'swipe_notif', headline:'处理通知', subtitle:'左右划走顶栏卡片，点击直达病床',
+        selector:'.notification-card.notif-top-card', fallbackSelector:'.notification-band', mobileDrawer:'close',
+        interactive:true, actionKey:'swipe_notification', pointerLabel:'左 / 右划走', taskPrompt:'用鼠标或手指横向划走通知',
+        bodyHtml:tutorialBullets('顶栏会提醒检查回报、病情变化和连击奖励。点击患者通知可跳到对应床位。')
     },
     {
-        id: 'make_diagnosis',
-        badge: '步骤 6 · 实操下诊断',
-        title: '综合线索给出临床诊断',
-        selector: '#btnDiag',
-        fallbackSelector: '#patientActionButtons',
-        mobileDrawer: 'open',
-        centered: false,
-        interactive: true,
-        actionKey: 'diag_submitted',
-        tempHintKind: 'diagnosis',
-        pointerLabel: '点这里下诊断',
-        taskPrompt: '点击高亮的「开具诊断」，选中诊断并点确认（教学提示不扣分）',
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>诊断影响</strong>：诊断正确 <strong>+50</strong>，误诊 <strong>-80</strong>；若确诊为跨科疾病，旁边的<code>会诊</code>键会自动点亮。</li>
-                <li><strong>图鉴收录</strong>：给出诊断后该病例会自动收入「图鉴」，方便随时复盘标准诊疗方案。</li>
-            </ul>`
+        id:'order_exam', headline:'开具检查', subtitle:'勾选推荐检查，看懂异常高亮与通俗解读',
+        selector:'#btnExam', mobileDrawer:'open', interactive:true, actionKey:'exam_submitted', tempHints:['exam'],
+        pointerLabel:'开检查', taskPrompt:'勾选一项推荐检查并确认，教学提示不扣分',
+        bodyHtml:tutorialBullets('检查占完整性 20 分。每项推荐检查回报时 <strong>+6 金币</strong>。',
+            '简单、普通难度默认高亮异常并附通俗解读。可在设置里独立开关，解读不扣分。')
     },
     {
-        id: 'core_treatment',
-        badge: '步骤 7 · 治疗与进阶键',
-        title: '用药、仪器、会诊与完整病历',
-        selector: '#patientActionButtons',
-        mobileDrawer: 'open',
-        centered: false,
-        interactive: false,
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>用药 & 仪器</strong>：可搜索药名或拼音，常用药按同诊断病例汇总。治疗按当前患者的病历评分，最高 <strong>45 分</strong>。</li>
-                <li><strong>会诊 & 完整病历</strong>：跨科病例确诊后点<code>会诊</code>选对口科室可稳妥加分；<code>查看完整病历</code>可随时查阅标准文书（手术中也可用）。</li>
-                <li><strong>收治入院/转床</strong>：危重或需住院患者请及时收入病房，避免门诊直接离院扣分或恶化返院。</li>
-            </ul>`
+        id:'make_diagnosis', headline:'临床诊断', subtitle:'综合线索下诊断，3 连触发「诊疗顺手」',
+        selector:'#btnDiag', mobileDrawer:'open', interactive:true, actionKey:'diag_submitted', tempHints:['diagnosis'],
+        pointerLabel:'下诊断', taskPrompt:'对照检查报告，选择标出的诊断并确认',
+        bodyHtml:tutorialBullets('首次诊断准确 <strong>+15 金币</strong>，恢复专注和士气，不扣精力。误诊时留意顶栏的核对建议。',
+            '诊断、治疗分别累计，每连对 3 次额外获得 20 金币，压力减 8，士气加 5。')
     },
     {
-        id: 'surgery_exit',
-        badge: '步骤 8 · 手术与离院',
-        title: '预约手术、通栏离院键与 5 分钟返院',
-        selector: '#patientActionButtons',
-        mobileDrawer: 'open',
-        centered: false,
-        interactive: false,
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>预约手术（3 选 1）</strong>：病房与急诊危重可直接预约，普通门诊需先收治入院。术中保留床位，暂停危重倒计时。无手术指征时预约手术会扣 <strong>60 分</strong>。</li>
-                <li><strong>通栏离院键</strong>：门诊点<code>结束诊断</code>（不耗时，实时打完整性分）；病房点<code>办理出院</code>。</li>
-                <li><strong>5 分钟返院监测</strong>：未稳妥处置离院的患者可能在 5 分钟内病情恶化返院并额外扣分。</li>
-            </ul>`
+        id:'core_treatment', headline:'对症治疗', subtitle:'开具药物或仪器，稳住病情并赚够升级启动金',
+        mobileDrawer:'open', interactive:true, actionKey:'treatment_submitted', tempHints:['drug','device','care','exam','diagnosis','ward_plan'],
+        pointerLabel:'继续处置', taskPrompt:'按高亮提示完成治疗，教学提示不扣分',
+        bodyHtml:tutorialBullets('按提示开齐药物和仪器，或完成评估转介。确诊后首次有效处置共奖 <strong>29 金币</strong>。',
+            '跨科疾病可请对应科室会诊，需要住院时点「收治入院/转床」。')
     },
     {
-        id: 'bottom_dock',
-        badge: '步骤 9 · 评分条与待命',
-        title: '当班评分条与时间推进控制',
-        selector: '#hudBottomDock',
-        mobileDrawer: 'close',
-        centered: false,
-        interactive: false,
-        bodyHtml: `
-            <ul class="tutorial-bullet-list">
-                <li><strong>当班评分条（+100 至 -100）</strong>：实时反映在院患者负荷、误诊误治、危重稳定与完整接诊表现，指针越靠左越稳健。</li>
-                <li><strong>待命与离岗</strong>：等待新患者、检查结果或术后回床时可用「待命 15 / 30 分钟」推进时间；等检查返诊而延时接诊时不再接收新患者。点击「离开」可以保存进度或提前离岗。</li>
-                <li><strong>窄屏操作</strong>：窗口较窄时，待命和离开按钮收在右下角 <code>⋯</code> 按钮中，展开患者详情时底栏自动隐去不遮挡离院键。</li>
-            </ul>`
+        id:'surgery_exit', headline:'手术与离院', subtitle:'认清手术指征，稳妥处置再结束诊断',
+        selector:'#patientActionButtons', mobileDrawer:'open',
+        bodyHtml:tutorialBullets('有手术指征时可预约手术，从 3 个术式中选 1 个。普通门诊需先收治入院。',
+            '病情稳定后，门诊点「结束诊断」，病房点「办理出院」。离院后 5 分钟内仍可能恶化返院。')
     },
     {
-        id: 'doctor_skills',
-        badge: '步骤 10 · 医生技能升级',
-        title: '如何学习和升级技能？',
-        selector: '#btnDoctor',
-        mobileDrawer: 'close',
-        centered: false,
-        interactive: false,
+        id:'bottom_dock', headline:'当班评分与待命', subtitle:'盯紧评分条，空档点待命回状态',
+        selector:'#hudBottomDock', mobileDrawer:'close',
+        bodyHtml:tutorialBullets('当班评分条反映接诊表现与在院负荷，指针越靠左越好。',
+            '待命 15、30 或 60 分钟，等检查回报并恢复状态。窄屏点右下角 <code>⋯</code> 展开，留意危重倒计时。')
+    },
+    {
+        id:'doctor_skills', headline:'技能升级', mobileDrawer:'close', selector:'#btnDoctor',
+        get subtitle() {
+            const price = cheapestSkill();
+            if (!Number.isFinite(price)) return '三项技能已满级，查看你的技能效果';
+            return price === snapshot.skillCosts.insight[0] && !Object.values(snapshot.skills).some(Boolean)
+                ? `花 ${price} 金币，亲手解锁你的第一个医生技能` : `查看技能效果，下一次升级最低需 ${price} 金币`;
+        },
+        interactive:true, actionKey:'skill_upgraded', pointerLabel:'医生状态', taskPrompt:'点击左下角医生状态 → 技能升级，学习或升级任意一项',
         get bodyHtml() {
-            return `
-                <p>教程结束后，点左下角的<code>医生状态</code> → <code>技能升级</code>，再选「学习」或「升级」。</p>
-                <ul class="tutorial-bullet-list">
-                    <li><strong>洞察（主动）</strong>：在病历旁点「使用洞察」，减少文字遮挡并查看线索。</li>
-                    <li><strong>直觉（被动）</strong>：检查和用药时有机会高亮候选项，注意辨别干扰项。</li>
-                    <li><strong>熟练（被动）</strong>：每升一级，新开检查的耗时减少 3%。</li>
-                </ul>
-                <p>完成推荐检查、有效治疗或高分结诊都能赚取经济。每项技能首次学习需 <strong>${snapshot.skillCosts.insight[0]} 经济</strong>，升级立即生效，跨班保留。</p>`;
+            return tutorialBullets(
+                `前三等级分别需 <strong>${snapshot.skillCosts.insight.slice(0,3).join(' / ')} 金币</strong>，技能跨班保留。`,
+                '<strong>洞察</strong>减少遮挡并提供线索，<strong>直觉</strong>高亮候选项，<strong>熟练</strong>缩短新检查耗时。');
         }
     },
     {
-        id: 'scoring_hints',
-        badge: '步骤 11 · 得分标准与全流程提示',
-        title: '得分规则、星级门槛与提示开关',
-        selector: null,
-        mobileDrawer: 'close',
-        centered: true,
-        interactive: false,
-        isScoringSummary: true,
-        bodyHtml: ''
+        id:'scoring_hints', headline:'评分与提示', subtitle:'了解星级规则，随时开关全流程提示',
+        mobileDrawer:'close', centered:true, isScoringSummary:true
     }
 ];
+
 
 const tutorialState = {
     active: false,
     stepIndex: 0,
+    patientId: null,
     keyHandler: null,
     resizeHandler: null,
     repositionTimer: null,
@@ -244,8 +160,7 @@ const tutorialState = {
 function isTutorialTempHintActive(kind) {
     if (!tutorialState.active) return false;
     const step = TUTORIAL_STEPS[tutorialState.stepIndex];
-    if (!step || !step.tempHintKind) return false;
-    return !kind || step.tempHintKind === kind;
+    return Boolean(step?.tempHints && (!kind || step.tempHints.includes(kind)));
 }
 
 function clearTutorialTargetHighlight() {
@@ -276,13 +191,23 @@ function notifyTutorialAction(actionKey) {
     const step = TUTORIAL_STEPS[tutorialState.stepIndex];
     if (!step) return;
 
-    if ((actionKey === 'exam_modal_open' && step.actionKey === 'exam_submitted') ||
-        (actionKey === 'diag_modal_open' && step.actionKey === 'diag_submitted')) {
-        setTutorialLayerSuspended(true);
+    if (actionKey.endsWith('_modal_open')) {
+        const modal = actionKey.slice(0, -'_modal_open'.length);
+        const skillPanel = step.id === 'doctor_skills' && ['doctor','skills'].includes(modal);
+        if (skillPanel || isTutorialTempHintActive(modal === 'diag' ? 'diagnosis' : modal) ||
+            (step.id === 'core_treatment' && modal === 'admit')) {
+            setTutorialLayerSuspended(true);
+            if (skillPanel) {
+                const button = document.querySelector('#btnSkills, [data-upgrade]:not(:disabled)');
+                button?.classList.add('tutorial-learning');
+                button?.scrollIntoView({block:'nearest'});
+            }
+        }
         return;
     }
 
     if (step.interactive && step.actionKey === actionKey) {
+        if (step.id === 'select_patient') tutorialState.patientId = gameState.selectedPatientId;
         tutorialState.completedSteps.add(step.id);
         setTutorialLayerSuspended(false);
         if (tutorialState.autoAdvanceTimer) {
@@ -295,6 +220,7 @@ function notifyTutorialAction(actionKey) {
             taskPill.classList.add('is-done');
             taskPill.textContent = '✓ 已完成，即将进入下一步…';
         }
+        document.getElementById('btnTutorialWait')?.remove();
         const delay = (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) ? 40 : 420;
         tutorialState.autoAdvanceTimer = setTimeout(() => {
             tutorialState.autoAdvanceTimer = null;
@@ -582,7 +508,7 @@ function applyScreenEnterAnimation(container) {
         if (target.classList) target.classList.remove(enterClass);
         if (tutorialState.active) {
             const layer = typeof document !== 'undefined' ? document.getElementById('tutorialLayer') : null;
-            const step = TUTORIAL_STEPS[tutorialState.stepIndex];
+            const step = tutorialStep();
             if (layer && step) positionTutorialElements(step, layer);
         }
     };
@@ -616,8 +542,8 @@ function buildTutorialScoringHtml() {
         </div>
         <div class="tutorial-hints-callout">
             <div class="tutorial-hints-copy">
-                <div class="tutorial-hints-title">新手强烈推荐：开启全流程「提示」辅助</div>
-                <div class="tutorial-hints-desc">在<strong>「设置 → 提示」</strong>中随时可开启或关闭；开启后详情页会展示<strong>临床提示摘要</strong>，并标出推荐检查、诊断、药物、仪器、会诊科室与手术指征（本班总分 ×0.55）。</div>
+                <div class="tutorial-hints-title">全流程提示可随时开关，已学技能跨班保留</div>
+                <div class="tutorial-hints-desc">在<strong>「设置 → 提示」</strong>中随时可开启或关闭；本班一旦开启便按提示倍率结算。开启后详情页会展示<strong>临床提示摘要</strong>，并标出推荐检查、诊断、药物、仪器、会诊科室与手术指征（本班总分 ×0.80）。</div>
             </div>
             <label class="tutorial-hints-action">
                 <span>立即开启新手提示</span>
@@ -674,6 +600,83 @@ function closeTutorialOverlay() {
     }
 }
 
+// A sent-out patient loses the slot until the last result arrives. Keep the visit id.
+function tutorialStep() {
+    const step = {...TUTORIAL_STEPS[tutorialState.stepIndex]};
+    const p = gameState.patients[tutorialState.patientId];
+    if (step.id === 'doctor_skills' && snapshot.coins < cheapestSkill()) {
+        step.browse = true;
+        step.taskPrompt = Number.isFinite(cheapestSkill())
+            ? '当前金币不足以升至下一级。可以打开医生状态看看，或直接点「下一步」。'
+            : '技能均已满级。可以打开医生状态看看，或直接点「下一步」。';
+    }
+    if (!['make_diagnosis','core_treatment'].includes(step.id)) return step;
+    if (p && (p.status === 'examining' || p.ward_plan_due_at > 0 || p.status === 'waiting')) {
+        const due = Math.max(p.ward_plan_due_at, ...p.pending_exams.map(item => item.due_at));
+        const minutes = [15,30,60].find(n => Math.ceil(n * getDifficultyMultiplier(gameState.difficulty) / 5) * 5 >= due - snapshot.now) || 60;
+        const waiting = p.status === 'waiting';
+        step.mobileDrawer = 'close';
+        step.waitMinutes = !waiting && !gameState.rescueOvertime ? minutes : 0;
+        step.selector = step.waitMinutes && !isCompactViewport() ? '#btnStandby' + minutes : '#hudBottomDock';
+        step.browse = true;
+        step.pointerLabel = step.waitMinutes && !isCompactViewport() ? '待命' : '';
+        step.interactive = Boolean(step.waitMinutes) && !isCompactViewport();
+        step.taskPrompt = waiting ? '报告已回，患者在等空床。可点「下一步」跳过，腾出床位后再接诊。'
+            : `${p.name}正在${p.ward_plan_due_at ? '接受留观处置' : '检查'}。可先待命等回报，或点「下一步」跳过本步实操。`;
+    } else if (!p || p.status !== 'active' || p.inSurgery) {
+        step.browse = true;
+        step.selector = null;
+        step.taskPrompt = '当前患者暂时无法接诊，可点「下一步」跳过本步实操。';
+    } else if (step.id === 'core_treatment') {
+        const ward = p.options.wardPlan;
+        let target = getPatientWorkflowGuidance(p).steps.find(s => s.key === 'treat')?.actionId;
+        if (!p.diagnosisCorrect) target = 'btnDiag';
+        else if (ward && !p.stabilized) target = 'btnDevice';
+        else if (ward?.missing.includes('收治入院')) target = 'btnTransfer';
+        else if (ward?.missing.length) target = 'btnExam';
+        else if (!ward && p.options.treatment.hasDeviceRoute && p.drugsConfirmed) target = 'btnDevice';
+        step.selector = target ? '#' + target : null;
+        const tasks = {
+            btnDiag:'先确认标出的诊断，再继续治疗',
+            btnDrug:'打开用药，按教学提示开立药物',
+            btnDevice:'请勾选全部标出的支持仪器并确认',
+            btnCareJump:'打开评估转介，提交推荐方案',
+            btnPhysicalExam:'用药前先补做查体',
+            btnInterview:'用药前先完成知情人访谈',
+            btnTransfer:'先收治入院，再开具留观处置',
+            btnExam:'留观前还需检查，请补齐肾功能和血气分析',
+            btnWardPlan:'按提示选择一种药物和所有推荐处置'
+        };
+        step.taskPrompt = tasks[target] || step.taskPrompt;
+        if (p.outcome === 'improved' || !target || (target === 'btnDrug' && !p.options.treatment.canOrderDrug)) {
+            step.browse = true;
+            step.selector = null;
+            step.taskPrompt = p.outcome === 'improved' ? '已完成有效治疗，可点「下一步」。'
+                : '暂无可用药械。可先待命等检查回报，或点「下一步」跳过本步实操。';
+        }
+    }
+    return step;
+}
+
+function tutorialActionComplete(action, before) {
+    if (!tutorialState.active) return;
+    const step = TUTORIAL_STEPS[tutorialState.stepIndex];
+    const p = gameState.patients[tutorialState.patientId];
+    if (step.id === 'core_treatment') {
+        if (p?.outcome === 'improved' && before.patients[p.uid]?.outcome !== 'improved') {
+            notifyTutorialAction('treatment_submitted');
+        } else renderTutorialStep();
+        return;
+    }
+    if (step.id === 'make_diagnosis' && (action.kind === 'standby' || action.kind === 'diagnosis' && !p?.correct)) {
+        renderTutorialStep();
+        return;
+    }
+    const task = {physical:'physical_exam',exam:'exam_submitted',diagnosis:'diag_submitted',upgrade:'skill_upgraded'}[action.kind];
+    if (task) notifyTutorialAction(task);
+}
+
+
 function prepareTutorialTargetForStep(step) {
     if (gameState.screen !== 'game') return;
     setMobileMoreMenuOpen(false);
@@ -688,14 +691,15 @@ function prepareTutorialTargetForStep(step) {
         return;
     }
     if (step.mobileDrawer === 'open') {
-        let p = getSelectedPatient();
+        let p = gameState.patients[tutorialState.patientId];
         if (!p) {
             p = gameState.patients.find(item => item.status === 'active' && item.slotKey) || null;
-            if (p) {
-                gameState.selectedPatientId = p.uid;
-            }
         }
-        if (p && isCompactViewport()) {
+        if (p?.status === 'active') {
+            tutorialState.patientId = p.uid;
+            gameState.selectedPatientId = p.uid;
+        }
+        if (p?.status === 'active' && isCompactViewport()) {
             openMobileDrawerState();
         }
         renderGameHUD();
@@ -727,17 +731,22 @@ function positionTutorialElements(step, layer) {
     const maskRight = layer.querySelector('.tutorial-mask-right');
     const clickGuard = layer.querySelector('.tutorial-click-guard');
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
-    const vh = layer.getBoundingClientRect().height || window.innerHeight;
+    // The open patient sheet uses the measured browser toolbar inset. The overview
+    // reserves a larger fallback inset, which may end above the bottom row of actions.
+    const sheet = document.querySelector('#leftNarrative.drawer-open');
+    const vh = sheet?.getBoundingClientRect().bottom || layer.getBoundingClientRect().height || window.innerHeight;
     if (!popover) return;
 
     clearTutorialTargetHighlight();
     const targetEl = resolveTutorialTargetElement(step);
     if (targetEl && typeof targetEl.scrollIntoView === 'function') {
-        const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll') : null;
-        if (scrollParent && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
+        const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
+        if (scrollParent && scrollParent !== targetEl && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
             const pRect = scrollParent.getBoundingClientRect();
             const tRect = targetEl.getBoundingClientRect();
-            if (tRect.top < pRect.top + 8 || tRect.bottom > pRect.bottom - 8) {
+            if (scrollParent.id === 'narrativeScroll' && vw < 681) {
+                scrollParent.scrollTop += tRect.top - pRect.top - 10;
+            } else if (tRect.top < pRect.top + 8 || tRect.bottom > pRect.bottom - 8) {
                 targetEl.scrollIntoView({ block: 'center', inline: 'nearest' });
             }
         }
@@ -750,7 +759,8 @@ function positionTutorialElements(step, layer) {
             const top = Math.max(4, raw.top - pad);
             const left = Math.max(4, raw.left - pad);
             const right = Math.min(vw - 4, raw.right + pad);
-            const bottom = Math.min(vh - 4, raw.bottom + pad);
+            const needsReadingSpace = step.id === 'read_chart' && vw < 681;
+            const bottom = Math.min(needsReadingSpace ? Math.max(top + 46, vh - 295) : vh - 4, raw.bottom + pad);
             rect = {
                 top,
                 left,
@@ -767,7 +777,7 @@ function positionTutorialElements(step, layer) {
         tutorialState.activeTargetEl = targetEl;
     }
 
-    const useHolePunch = Boolean(rect && step.interactive);
+    const useHolePunch = Boolean(rect && (step.interactive || step.id === 'read_chart'));
     if (clickGuard) {
         clickGuard.style.display = useHolePunch ? 'none' : 'block';
     }
@@ -784,7 +794,7 @@ function positionTutorialElements(step, layer) {
             maskBottom.style.top = Math.min(vh, rect.bottom) + 'px';
             maskBottom.style.left = '0px';
             maskBottom.style.width = vw + 'px';
-            maskBottom.style.height = Math.max(0, vh - rect.bottom) + 'px';
+            maskBottom.style.bottom = '0px';
             maskLeft.style.top = rect.top + 'px';
             maskLeft.style.left = '0px';
             maskLeft.style.width = Math.max(0, rect.left) + 'px';
@@ -854,10 +864,18 @@ function positionTutorialElements(step, layer) {
         return;
     }
 
-    const popRect = popover.getBoundingClientRect();
+    // Keep the entire target clickable on short screens. Scroll the lesson within its available side.
+    popover.style.maxHeight = '';
+    const gap = 22;
+    const room = Math.max(rect.top, vh - rect.bottom) - gap;
+    if (room > 0 && Math.max(rect.left, vw - rect.right) < popover.offsetWidth + gap) {
+        if (pointerArrow) pointerArrow.style.display = 'none';
+        arrowShown = false;
+        popover.style.maxHeight = room + 'px';
+    }
     const margin = 12;
-    const popW = Math.min(popRect.width || 378, vw - margin * 2);
-    const popH = Math.min(popRect.height || 260, vh - margin * 2);
+    const popW = Math.min(popover.offsetWidth || 378, vw - margin * 2);
+    const popH = Math.min(popover.offsetHeight || 260, vh - margin * 2);
     const arrowExtraBelow = arrowShown && arrowBelow ? 34 : 0;
     const arrowExtraAbove = arrowShown && !arrowBelow ? 34 : 0;
     const spaceBelow = vh - rect.bottom - margin - arrowExtraBelow;
@@ -874,10 +892,10 @@ function positionTutorialElements(step, layer) {
         top = rect.bottom + margin + arrowExtraBelow;
     } else if (spaceAbove >= popH + 8) {
         top = rect.top - popH - margin - arrowExtraAbove;
-    } else if (spaceRight >= popW + 10 && (vw >= 900 || step.id === 'doctor_skills')) {
+    } else if (spaceRight >= popW + 10) {
         left = rect.right + margin;
         top = Math.max(margin, Math.min(vh - popH - margin, rect.top));
-    } else if (spaceLeft >= popW + 10 && vw >= 900) {
+    } else if (spaceLeft >= popW + 10) {
         left = rect.left - popW - margin;
         top = Math.max(margin, Math.min(vh - popH - margin, rect.top));
     } else {
@@ -898,7 +916,7 @@ function renderTutorialStep() {
     const total = TUTORIAL_STEPS.length;
     const idx = Math.max(0, Math.min(total - 1, tutorialState.stepIndex));
     tutorialState.stepIndex = idx;
-    const step = TUTORIAL_STEPS[idx];
+    const step = tutorialStep();
 
     if (tutorialState.autoAdvanceTimer) {
         clearTimeout(tutorialState.autoAdvanceTimer);
@@ -917,8 +935,8 @@ function renderTutorialStep() {
     const currentP = getSelectedPatient();
     const alreadyDone = tutorialState.completedSteps.has(step.id) ||
         (step.id === 'physical_exam' && currentP && currentP.hasSeenPhysicalExam);
-    const taskBannerHtml = step.interactive
-        ? `<div class="tutorial-task-pill ${alreadyDone ? 'is-done' : 'is-pending'}" id="tutorialTaskPill">${alreadyDone ? '✓ 本步实操已完成，可点「下一步」继续' : '待完成：' + escapeHtml(step.taskPrompt)}</div>`
+    const taskBannerHtml = step.interactive || step.browse
+        ? `<div class="tutorial-task-pill ${alreadyDone ? 'is-done' : 'is-pending'}" id="tutorialTaskPill">${alreadyDone ? '✓ 本步实操已完成，可点「下一步」继续' : (step.browse ? '' : '待完成：') + escapeHtml(step.taskPrompt)}</div>`
         : '';
 
     layer.innerHTML = `
@@ -935,24 +953,25 @@ function renderTutorialStep() {
         <div class="tutorial-popover ${step.centered ? 'is-centered' : ''} ${step.isScoringSummary ? 'is-scoring-card' : ''}" data-step="${step.id}">
             <div class="tutorial-progress-bar"><span style="width:${progressPct}%"></span></div>
             <div class="tutorial-popover-head">
-                <span class="tutorial-step-badge">${escapeHtml(step.badge)}</span>
+                <span class="tutorial-step-badge">步骤 ${idx+1} · ${step.interactive && !step.browse ? '实操' : '说明'}</span>
                 <div class="tutorial-head-right">
                     ${!isLast ? '<button type="button" class="tutorial-jump-score" id="btnTutorialJumpScore">得分标准</button>' : ''}
                     <span class="tutorial-step-count">${idx + 1} / ${total}</span>
                 </div>
             </div>
-            <h3 class="tutorial-popover-title">${escapeHtml(step.title)}</h3>
-            ${taskBannerHtml}
-            <div class="tutorial-popover-body">${bodyContent}</div>
+            <h3 class="tutorial-popover-title"><span class="tutorial-popover-headline">${escapeHtml(step.headline)}</span>
+                <span class="tutorial-popover-subtitle">${escapeHtml(step.subtitle)}</span></h3>
+            <div class="tutorial-popover-body">${taskBannerHtml}${step.waitMinutes ? `<button type="button" class="btn-secondary" id="btnTutorialWait">待命 ${step.waitMinutes} 分钟</button>` : ''}${bodyContent}</div>
             <div class="tutorial-popover-actions">
                 <button type="button" class="btn-ghost tutorial-skip-btn" id="btnTutorialSkip">跳过教程</button>
                 <div class="tutorial-nav-group">
                     ${!isFirst ? '<button type="button" class="btn-secondary tutorial-nav-btn" id="btnTutorialPrev">上一步</button>' : ''}
-                    <button type="button" class="btn-primary tutorial-nav-btn" id="btnTutorialNext">${isLast ? '完成并开始值班' : (step.interactive && !alreadyDone ? '跳过此步' : '下一步')}</button>
+                    <button type="button" class="btn-primary tutorial-nav-btn" id="btnTutorialNext">${isLast ? '完成并开始值班' : (step.interactive && !step.browse && !alreadyDone ? '跳过此步' : '下一步')}</button>
                 </div>
             </div>
         </div>`;
 
+    document.getElementById('btnTutorialWait')?.addEventListener('click', () => dispatch({kind:'standby',minutes:step.waitMinutes}));
     document.getElementById('btnTutorialSkip')?.addEventListener('click', () => closeTutorialOverlay());
     document.getElementById('btnTutorialPrev')?.addEventListener('click', () => {
         tutorialState.stepIndex = Math.max(0, tutorialState.stepIndex - 1);
@@ -982,7 +1001,10 @@ function renderTutorialStep() {
         });
     }
 
-    const doPosition = () => positionTutorialElements(step, layer);
+    const doPosition = () => {
+        if (tutorialState.active && idx === tutorialState.stepIndex && !tutorialState.suspendedForModal)
+            positionTutorialElements(step, layer);
+    };
     doPosition();
     if (tutorialState.repositionTimer) clearTimeout(tutorialState.repositionTimer);
     if (typeof requestAnimationFrame === 'function') {
@@ -996,6 +1018,7 @@ function openTutorialOverlay(startIndex = 0) {
     closeModal();
     closeTutorialOverlay();
     tutorialState.active = true;
+    tutorialState.patientId = gameState.selectedPatientId;
     setTutorial(true);
     tutorialState.completedSteps = new Set();
     tutorialState.suspendedForModal = false;
@@ -1023,7 +1046,7 @@ function openTutorialOverlay(startIndex = 0) {
     tutorialState.resizeHandler = () => {
         if (!tutorialState.active) return;
         const layer = document.getElementById('tutorialLayer');
-        const step = TUTORIAL_STEPS[tutorialState.stepIndex];
+        const step = tutorialStep();
         if (layer && step) positionTutorialElements(step, layer);
     };
     if (typeof document !== 'undefined') {
@@ -1046,7 +1069,7 @@ function promptFirstTimeTutorial() {
         </div>
         <div class="modal-body">
             <p style="font-size:13.5px;line-height:1.65;color:var(--ink);margin-bottom:10px;">
-                即将前往 <strong>${escapeHtml(getDeptName(gameState.department))}</strong> 值班。是否先开启 1 分钟<strong>实战聚光灯新手教程</strong>？
+                即将前往 <strong>${escapeHtml(getDeptName(gameState.department))}</strong> 值班。是否先体验<strong>12 步实操教程</strong>？
             </p>
             <div class="tutorial-prompt-highlights">
                 <span>界面各模块分布与用途</span>
@@ -1487,7 +1510,7 @@ function renderScreen() {
     <div class="handoff-summary">
       <h3>班次结算</h3>
       <p class="coin-summary">${coinIcon()} 本班经济 <strong>${signedPoints(snapshot.doctor.net)}</strong> · 全局余额 <strong>${snapshot.coins}</strong></p>
-      <p>总分：<strong>${score}</strong>（${getDifficultyName(gameState.difficulty)} × ${getDifficultyMultiplier(gameState.difficulty)}${gameState.usedHintsThisShift?' × 0.55 提示局':''}）</p>
+      <p>总分：<strong>${score}</strong>（${getDifficultyName(gameState.difficulty)} × ${getDifficultyMultiplier(gameState.difficulty)}${gameState.usedHintsThisShift?' ×0.80 提示局':''}）</p>
       <div class="settle-stars">${starStr}</div>
       <p>班次难度评级：${gameState.shiftRating > 0 ? '+' : ''}${gameState.shiftRating}</p>
       ${(gameState.successfulSurgeries > 0 || gameState.wrongSurgeries > 0 || gameState.redundantSurgeries > 0) ? `<p style="font-size:12px;color:var(--muted);">手术记录：成功 ${gameState.successfulSurgeries || 0} 台${gameState.wrongSurgeries > 0 ? ' · 失误 ' + gameState.wrongSurgeries + ' 台' : ''}${gameState.redundantSurgeries > 0 ? ' · 重复 ' + gameState.redundantSurgeries + ' 台' : ''}</p>` : ''}
@@ -1759,6 +1782,16 @@ window.matchMedia('(max-width: 1023px)').addEventListener('change', () => {
     renderGameHUD();
 });
 
+// On narrow screens the open chart hides the notification strip. Keep the latest
+// corrective message readable until the relevant order is corrected.
+function clinicalCorrection(p) {
+    if (p.diagnosisCorrect !== false && !['partial','worsened'].includes(p.outcome)) return '';
+    const entry = snapshot.notice_log.findLast(n => n.kind === 'change' && String(n.patient) === p.uid &&
+        (p.diagnosisCorrect === false ? n.text.startsWith('诊断存疑') :
+            /处方包含|药物方向可行|尚未覆盖核心|核心病因不符|转介方向不符/.test(n.text)));
+    return entry ? '<div class="clinical-correction" role="status">' + escapeHtml(entry.text) + '</div>' : '';
+}
+
 function renderGameHUD() {
     const container = document.getElementById('screenContainer');
     if (!container) return;
@@ -1779,7 +1812,8 @@ function renderGameHUD() {
     }
     const compact = isCompactViewport();
     const drawerActive = Boolean(p && mobileUIState.drawerOpen);
-    const isFreshOpen = compact && drawerActive && !mobileUIState.lastRenderedDrawerOpen;
+    // Measure the final drawer position before cutting the tutorial mask.
+    const isFreshOpen = !tutorialState.active && compact && drawerActive && !mobileUIState.lastRenderedDrawerOpen;
     const isPatientSwitch = compact && drawerActive && mobileUIState.lastRenderedDrawerOpen &&
         mobileUIState.lastRenderedPatientId && mobileUIState.lastRenderedPatientId !== p?.uid;
 
@@ -1854,6 +1888,7 @@ function renderGameHUD() {
     </div>
     <div class="narrative-title patient-name">${portrait(p)}${escapeHtml(p.name)} · ${p.age}岁${p.sex==='male'?'男':'女'}</div>
     ${surgeryBannerHtml}
+    ${clinicalCorrection(p)}
     ${clinicalHintHtml}
     <div class="narrative-quote">${escapeHtml(p.caseData.patientStatement || p.caseData.chiefComplaint)}</div>
     ${renderChartActions(p, lockAttr)}
@@ -1862,7 +1897,7 @@ function renderGameHUD() {
         ? '<div class="info-block"><h4>用药前待完成</h4><p>' + escapeHtml(p.options.treatment.missing.join('、')) + '</p></div>' : ''}
 
     ${p.options.exam.some(e => Number.isFinite(e.dueAt)) ? '<div class="info-block"><h4>待回报检查</h4>' + p.options.exam.filter(e => Number.isFinite(e.dueAt)).sort((a,b) => a.dueAt - b.dueAt).map(e => '<p>· ' + escapeHtml(e.displayName) + ' · 预计 ' + formatTime(e.dueAt) + '</p>').join('') + '</div>' : ''}
-    ${p.examsDone.length>0?'<div class="info-block" id="patientExamResults"><h4>检查结果</h4>' + p.examsDone.map(e=>'<p>· '+escapeHtml(e.displayName)+'：'+escapeHtml(e.result)+(e.observation?'（'+escapeHtml(String(e.observation.value)+' '+(e.observation.unit || ''))+'）':'')+'</p>').join('') + '</div>':''}
+    ${p.examsDone.length>0?'<div class="info-block" id="patientExamResults"><h4>检查结果</h4>' + p.examsDone.map(renderLabRow).join('') + '</div>':''}
     ${p.diagnosisId?'<div class="info-block"><h4>诊断</h4><p>' + escapeHtml(diagnosisDisplayText(p.caseData.diagnosisOptions.find(d=>d.id===p.diagnosisId)?.label||p.diagnosisId)) + (p.diagnosisCorrect===true?'（已确认）':'（有误）') + '</p></div>':''}
     ${(() => {
         const pending = typeof formatPendingOrderNote === 'function' ? formatPendingOrderNote(p) : '';
@@ -1983,6 +2018,7 @@ function renderGameHUD() {
       <div class="hud-more-menu ${mobileUIState.moreMenuOpen ? 'open' : ''}" id="hudMoreMenu" role="menu">
         <button class="btn-secondary hud-menu-item" id="btnStandby15" role="menuitem" ${gameState.rescueOvertime ? 'disabled' : ''}>${t('hud.standby15')}</button>
         <button class="btn-secondary hud-menu-item" id="btnStandby30" role="menuitem" ${gameState.rescueOvertime ? 'disabled' : ''}>${t('hud.standby30')}</button>
+        <button class="btn-secondary hud-menu-item" id="btnStandby60" role="menuitem" ${gameState.rescueOvertime ? 'disabled' : ''}>${t('hud.standby60')}</button>
         <button class="btn-ghost hud-menu-item hud-menu-leave" id="btnMenuLeave" role="menuitem">${t('hud.leave')}</button>
       </div>
       <button class="mobile-more-trigger ${mobileUIState.moreMenuOpen ? 'open' : ''}" id="btnMobileMore" type="button" aria-label="更多操作（待命与离开）" aria-haspopup="menu" aria-expanded="${mobileUIState.moreMenuOpen ? 'true' : 'false'}">
@@ -2118,14 +2154,12 @@ function renderGameHUD() {
             setMobileMoreMenuOpen(!mobileUIState.moreMenuOpen);
         });
     }
-    document.getElementById('btnStandby15').addEventListener('click', () => {
-        setMobileMoreMenuOpen(false);
-        dispatch({kind:'standby',minutes:15});
-    });
-    document.getElementById('btnStandby30').addEventListener('click', () => {
-        setMobileMoreMenuOpen(false);
-        dispatch({kind:'standby',minutes:30});
-    });
+    for (const minutes of [15,30,60]) {
+        document.getElementById('btnStandby' + minutes).addEventListener('click', () => {
+            setMobileMoreMenuOpen(false);
+            dispatch({kind:'standby', minutes});
+        });
+    }
     document.getElementById('btnMenuLeave').addEventListener('click', () => {
         setMobileMoreMenuOpen(false);
         showModal('离开值班', '返回主菜单后可以继续本班。提前离岗将直接结算，本班不计入通关。', [
@@ -2141,6 +2175,7 @@ function renderGameHUD() {
     updateShiftRatingDisplay();
     renderNotifications();
     attachAbbrevTipListeners();
+    renderActionFeedback(p);
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
         audioEngine.syncMusicState();
     }
@@ -2291,6 +2326,8 @@ function openSettingsModal(initialTab = activeSettingsTab) {
                 { value: 'en', label: 'English' }
             ] },
             { key: 'hintsEnabled', label: t('settings.hintsEnabled'), type: 'toggle' },
+            { key: 'plainLabGuide', label: t('settings.plainLabGuide'), type: 'segmented', note: t('settings.labGuideNote'),
+                values: ['auto','on','off'].map(value => ({value, label:t('settings.guide.' + value)})) },
             { key: 'abbrevTipsEnabled', label: t('settings.abbrevTipsEnabled'), type: 'toggle' },
             { key: 'notifAutoDismissSec', label: t('settings.notifAutoDismissSec'), type: 'segmented', numeric: true, values: [
                 { value: 5, label: '5s' },
@@ -2438,6 +2475,7 @@ ${itemsByTab[activeSettingsTab].map(renderItem).join('')}`;
             document.querySelectorAll(`.seg-btn[data-seg-key="${key}"]`).forEach(b => b.classList
                 .remove('selected'));
             btn.classList.add('selected');
+            if (key === 'plainLabGuide') gameState.settingsNeedHudRefresh = true;
             if (key === 'fontScale') {
                 if (typeof applyGlobalScale === 'function') applyGlobalScale(val);
                 saveSettings();
@@ -2480,7 +2518,19 @@ function syncHudMusicButton() {
 }
 
 function markAbbreviations(el) {
-    if (!ABBREV_TIPS?.length || el.childElementCount) return;
+    if (!ABBREV_TIPS?.length) return;
+    if (el.childElementCount) {
+        if (el.querySelector('.lab-plain-note')) {
+            for (const node of [...el.childNodes]) {
+                if (node.nodeType !== Node.TEXT_NODE) continue;
+                const span = document.createElement('span');
+                span.textContent = node.textContent;
+                node.replaceWith(span);
+                markAbbreviations(span);
+            }
+        }
+        return;
+    }
     const names = new Set(ABBREV_TIPS.map(t => t.abbreviation.toLowerCase()));
     const pieces = el.textContent.split(/(抗 GBM|[a-z]+(?:-[a-z]+)?)/gi);
     if (pieces.length < 2) return;

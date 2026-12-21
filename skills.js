@@ -5,7 +5,7 @@ function chartText(p, value) {
     if (!percent || p.insight === 10 || text === '未提供' || gameState.screen === 'shift_review') return text;
     const chars = Array.from(text);
     const positions = [];
-    let seed = 31 * (p.case + 1) + Number(p.uid);
+    let seed = 31 * ((p.legacy_display_index ?? p.case) + 1) + Number(p.uid);
     chars.forEach((ch, index) => {
         seed = (Math.imul(seed ^ ch.codePointAt(0), 1664525) + 1013904223) >>> 0;
         if (/[\p{L}\p{N}]/u.test(ch)) positions.push([seed, index]);
@@ -71,6 +71,7 @@ function openSkillsModal(focusKey) {
         <div class="modal-actions"><small>技能跨班保留，升级立即生效。</small>
         <button class="btn-secondary" id="backToDoctor">医生状态</button></div>`, {panelClass:'skills-panel'});
     document.getElementById('modalClose').addEventListener('click', closeModal);
+    notifyTutorialAction('skills_modal_open');
     document.getElementById('backToDoctor').addEventListener('click', openDoctorModal);
     document.querySelectorAll('[data-upgrade]').forEach(button => {
         button.addEventListener('click', () => dispatch({kind:'upgrade',skill:button.dataset.upgrade}));

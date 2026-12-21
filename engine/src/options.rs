@@ -24,7 +24,8 @@ impl Game {
             .bytes()
             .chain(p.name.bytes())
             .fold(
-                (p.case as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ (p.variant as u64),
+                (p.legacy_display_index.unwrap_or(p.case) as u64)
+                    .wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ (p.variant as u64),
                 |acc, b| acc.wrapping_mul(0x100_0000_01b3) ^ u64::from(b),
             );
         diagnoses.sort_by_key(|o| {
@@ -155,6 +156,15 @@ impl Game {
                     option
                 })
                 .collect();
+        }
+        // A tutorial demonstrates one valid regimen, never the union of alternatives.
+        if self.tutorial && p.correct == Some(true) && !staged && !drug.is_empty() {
+            if let Some(plan) = regimens::scored_plans(p).into_iter().min_by_key(|plan| plan.penalty) {
+                for row in &mut drug {
+                    row["hint"] = plan.drugs.iter().any(|id| row["id"] == *id).into();
+                }
+                drug.sort_by_key(|row| row["hint"] != true);
+            }
         }
         let needed = ids(c, "correctDeviceIds");
         let mut device: Vec<_> = needed
@@ -311,7 +321,14 @@ impl Game {
                     .as_array()
                     .into_iter()
                     .flatten()
-                    .map(|row| json!({"id":row["id"],"label":row["label"],"group":row["group"],"durationMin":row["durationMin"]}))
+                    .map(|row| {
+                        let mut item = json!({"id":row["id"],"label":row["label"],"group":row["group"],"durationMin":row["durationMin"]});
+                        if self.tutorial {
+                            item["hint"] = (row["points"] == 10 || (row["group"] == "care"
+                                && row["points"].as_i64().unwrap_or_default() > 0)).into();
+                        }
+                        item
+                    })
                     .collect();
                 json!({"situation":missing.is_empty().then(|| &plan["situation"]),"choices":choices,"missing":missing,"complete":complete})
             } else {
@@ -327,6 +344,8 @@ impl Game {
     pub(crate) fn render_state(&self, include_catalogs: bool) -> V {
         let mut state = serde_json::to_value(self).unwrap();
         state["outpatientCapacity"] = self.outpatient_capacity().into();
+        state["streaks"] = json!({"diagnosis":self.diag_streak, "treatment":self.tx_streak});
+        state["feedback"] = json!(self.last_feedback_events);
         state["effects"] = self.doctor.effects();
         state["intuitionChance"] = json!(skills::INTUITION_CHANCE);
         state["skillCosts"] = json!({"insight":skills::COSTS, "proficiency":skills::COSTS,

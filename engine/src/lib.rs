@@ -9,6 +9,7 @@ mod clinical;
 mod doctor;
 mod options;
 mod regimens;
+mod save;
 mod shift;
 mod skills;
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
@@ -52,6 +53,9 @@ struct Notice {
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 struct Patient {
     case: usize,
+    // Only migrated visits keep their original diagnosis and masking seed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    legacy_display_index: Option<usize>,
     name: String,
     age: i32,
     slot: String,
@@ -68,6 +72,10 @@ struct Patient {
     deterioration: f64,
     wait: i32,
     physical: bool,
+    #[serde(default)]
+    diag_rewarded: bool,
+    #[serde(default)]
+    first_wrong_tx_forgiven: bool,
     exams: Vec<V>,
     // 复诊会另建病历，仅继承去重信息，不把上次医嘱带入新一轮评分。
     #[serde(default)]
@@ -144,6 +152,7 @@ struct Patient {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Game {
+    case_index_version: u32,
     mode: String,
     department: String,
     difficulty: String,
@@ -182,6 +191,12 @@ pub struct Game {
     #[serde(default)]
     variants: std::collections::BTreeMap<usize, Vec<String>>,
     pub settings: V,
+    #[serde(default)]
+    diag_streak: i32,
+    #[serde(default)]
+    tx_streak: i32,
+    #[serde(default, skip)]
+    last_feedback_events: Vec<V>,
     used_hints: bool,
     notices: Vec<String>,
     #[serde(default)]
@@ -196,6 +211,7 @@ pub struct Game {
 impl Default for Game {
     fn default() -> Self {
         Self {
+            case_index_version: save::INDEX_VERSION,
             mode: "campaign".into(),
             department: "psychiatry".into(),
             difficulty: "normal".into(),
@@ -223,7 +239,10 @@ impl Default for Game {
             recent_cases: Default::default(),
             collection: Default::default(),
             variants: Default::default(),
-            settings: json!({"hintsEnabled":false,"abbrevTipsEnabled":true,"sfx":true,"sfxVolume":80,"music":true,"musicVolume":70,"lastMusicVolume":70,"masterVolume":100,"windowMode":"windowed","resolution":"1280x850","language":"zh-CN","reduceMotion":false,"notifAutoDismissSec":8,"fontScale":100,"keepUnreadInStack":false,"tutorialPromptSeen":false}),
+            settings: json!({"plainLabGuide":"auto","hintsEnabled":false,"abbrevTipsEnabled":true,"sfx":true,"sfxVolume":80,"music":true,"musicVolume":70,"lastMusicVolume":70,"masterVolume":100,"windowMode":"windowed","resolution":"1280x850","language":"zh-CN","reduceMotion":false,"notifAutoDismissSec":8,"fontScale":100,"keepUnreadInStack":false,"tutorialPromptSeen":false}),
+            diag_streak: 0,
+            tx_streak: 0,
+            last_feedback_events: Vec::new(),
             used_hints: Default::default(),
             notices: Default::default(),
             notice_log: Default::default(),
@@ -326,8 +345,7 @@ impl Game {
     pub fn settings(&self) -> &V {
         &self.settings
     }
-    pub fn load(s: &str) -> Result<Self, String> {
-        let mut g: Self = serde_json::from_str(s).map_err(|e| e.to_string())?;
+    fn validate_save(mut g: Self) -> Result<Self, String> {
         if g.coins < 0
             || !g.skills.valid()
             || g.patients.iter().any(|p| p.insight > g.skills.insight)
@@ -336,7 +354,8 @@ impl Game {
             || g.patients
                 .iter()
                 .any(|p| p.case >= all_cases().len() || p.data()["department"] != g.department)
-            || g.collection.iter().any(|&id| id >= all_cases().len())
+            || g.collection.iter().chain(&g.recent_cases).chain(g.variants.keys())
+                .any(|&id| id >= all_cases().len())
             || !g.settings.is_object()
         {
             return Err("存档中的科室或游戏数据无效".into());
@@ -383,6 +402,7 @@ impl Game {
     }
     pub fn apply(&mut self, a: &V) -> Result<(), String> {
         let kind = a["kind"].as_str().ok_or("缺少操作")?;
+        self.last_feedback_events.clear();
         match kind {
             "view" => {}
             "reset" => *self = Self::default(),
@@ -404,6 +424,7 @@ impl Game {
                                         | "1920x1080",
                                 ),
                             )
+                            | ("plainLabGuide", Some("auto" | "on" | "off"))
                             | ("language", Some("zh-CN" | "en"))
                     );
                     if existing.is_boolean() && v.is_boolean()

@@ -36,14 +36,17 @@ mod browser {
 
     #[no_mangle]
     pub extern "C" fn restore() -> bool {
-        let loaded = INPUT.with_borrow(|buf| Game::load(&String::from_utf8_lossy(buf)));
-        match loaded {
-            Ok(game) => {
+        let loaded = INPUT.with_borrow(|buf| Game::load_with_migration(&String::from_utf8_lossy(buf)));
+        let report = match loaded {
+            Ok((game, skipped)) => {
                 GAME.set(game);
-                true
+                json!({ "skipped": skipped })
             }
-            Err(_) => false,
-        }
+            Err(error) => json!({ "error": error }),
+        };
+        let bytes = serde_json::to_vec(&report).unwrap();
+        unsafe { reply(bytes.as_ptr(), bytes.len()) };
+        report.get("error").is_none()
     }
 
     fn apply(current: &mut Game, a: &V) -> Result<V, String> {
@@ -62,7 +65,9 @@ mod browser {
         if kind == "settings" {
             return Ok(json!({ "settings": current.settings }));
         }
-        Ok(current.render_state(kind == "view"))
+        let state = current.render_state(kind == "view");
+        current.last_feedback_events.clear();
+        Ok(state)
     }
 
     #[no_mangle]

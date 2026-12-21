@@ -1,8 +1,7 @@
 use std::{env, fs, path::PathBuf};
 
 fn main() {
-    // Explicit order is shared by native and web builds; never sort append-only case data.
-    // Cardiology retains its already delivered additions at indices 332..382.
+    // Save slots are assigned by database/case-index.json, independently of load order.
     let departments = [
         "cardiology", "nephrology", "neurology", "neurosurgery", "endocrinology",
         "gastroenterology", "oncology", "immunology", "pulmonology", "ent",

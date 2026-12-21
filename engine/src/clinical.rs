@@ -144,6 +144,35 @@ impl Patient {
 }
 
 impl Game {
+    fn streak_hit(&mut self, i: usize, diagnosis: bool) {
+        let (counter, track, label) = if diagnosis {
+            (&mut self.diag_streak, "diagnosis", "诊断")
+        } else {
+            (&mut self.tx_streak, "treatment", "治疗")
+        };
+        *counter = counter.saturating_add(1);
+        let count = *counter;
+        if count > 0 && count % 3 == 0 {
+            let name = &self.patients[i].name;
+            self.doctor.record_flat(&mut self.coins, self.now, name,
+                format!("诊疗顺手 · {label} {count} 连击"), 20);
+            self.doctor.adjust(-8, 0, 0, 5);
+            self.last_feedback_events.push(json!({
+                "kind":"streak_bonus", "track":track, "count":count,
+                "coinsDelta":20, "stressDelta":-8, "patient":i
+            }));
+        }
+    }
+
+    fn reward_treatment(&mut self, i: usize, extra: i32) {
+        let p = &self.patients[i];
+        let score = number(&assessment(p, false)["totalScore"]);
+        self.doctor.success(&mut self.coins, self.now, p, score, extra);
+        if !p.treated_wrong_dx && !p.prior_success {
+            self.streak_hit(i, false);
+        }
+    }
+
     pub(crate) fn clinical(
         &mut self,
         i: usize,
@@ -172,6 +201,7 @@ impl Game {
                         .as_array()
                         .is_some_and(|rows| !rows.is_empty())
                 {
+                    self.tx_streak = 0;
                     self.reject_unsupported_order(i, "评估转介");
                     return Ok(());
                 }
@@ -213,11 +243,11 @@ impl Game {
                     p.severity = (p.severity - 1).max(0);
                     p.settled_score = treatment_score(p).0;
                     self.stats.correct_treatments += 1;
-                    let score = number(&assessment(p, false)["totalScore"]);
-                    self.doctor.success(&mut self.coins, self.now, p, score, 0);
+                    self.reward_treatment(i, 0);
                     self.emit("change", Some(i), "评估转介完成".into());
                 } else {
                     self.stats.wrong_treatments += 1;
+                    self.tx_streak = 0;
                     self.emit("change", Some(i), "转介方向不符，可重新选择".into());
                 }
                 10
@@ -264,6 +294,8 @@ impl Game {
                     return Err("已经完成查体".into());
                 }
                 p.physical = true;
+                self.doctor.record(&mut self.coins, self.now, &p.name, "体格检查".into(), 10);
+                self.doctor.adjust(-1, 0, 0, 0);
                 10
             }
             "exam" => return self.examine(i, choices),
@@ -300,6 +332,22 @@ impl Game {
                 }
                 if !self.collection.contains(&p.case) {
                     self.collection.push(p.case);
+                }
+                if correct && !p.diag_rewarded {
+                    p.diag_rewarded = true;
+                    self.doctor.record(&mut self.coins, self.now, &p.name, "诊断准确".into(), 15);
+                    self.streak_hit(i, true);
+                } else if !correct {
+                    self.diag_streak = 0;
+                    let evidence = p.physical || p.exams.iter().any(|e| {
+                        e["id"].as_str().is_some_and(|id| is_recommended_exam(c, id))
+                    });
+                    let clue = if evidence {
+                        "诊断存疑 · 与当前查体或已回报检查线索存在出入，可对照通俗解读重新核对。"
+                    } else {
+                        "诊断存疑 · 客观依据尚不足，建议先开具关键辅助检查后再判断。"
+                    };
+                    self.emit("change", Some(i), clue.into());
                 }
                 self.advance_for(5, doctor::Activity::Diagnosis { correct });
                 return Ok(());
@@ -733,6 +781,7 @@ impl Game {
             self.emit("change", Some(i), "已完成监护稳定，仍需评估转介。".into());
             return;
         }
+        let mut reward = None;
         let result = if let Some(plan) = complete {
             let wrong_dx = p.correct != Some(true);
             p.treated_wrong_dx = wrong_dx;
@@ -788,14 +837,7 @@ impl Game {
             }
             let (tx_pts, _) = treatment_score(p);
             p.settled_score = tx_pts;
-            let score = number(&assessment(p, false)["totalScore"]);
-            self.doctor.success(
-                &mut self.coins,
-                self.now,
-                p,
-                score,
-                extra_drugs + extra_devices,
-            );
+            reward = Some(extra_drugs + extra_devices);
             if wrong_dx {
                 format!("对症改善（非病因治疗：诊断未确认/有误，治疗分折减 15，计 {tx_pts}/45）")
             } else if plan.penalty > 0 {
@@ -807,7 +849,19 @@ impl Game {
                 format!("病因治疗好转（{tx_pts}/45）")
             }
         } else {
-            let is_partial = harmful(p) == 0
+            let decoy = ids(c, "decoyDrugIds").iter().any(|id| p.drugs.contains(id))
+                || ids(c, "decoyDeviceIds").iter().any(|id| p.devices.contains(id));
+            let monitored = devices.iter().all(|id| p.devices.contains(id));
+            let clue = if decoy {
+                "处方包含不适用或存在风险的药物/仪器，请核对禁忌与适应症。"
+            } else if !monitored && plans.iter().any(|plan| plan.drugs.iter().any(|id| p.drugs.contains(id))) {
+                "药物方向可行，但缺少必需的床旁监护/支持仪器。"
+            } else if monitored && !devices.is_empty() {
+                "监护已到位，但尚未覆盖核心对因药物，请结合诊断重新配伍。"
+            } else {
+                "所选方案与当前核心病因不符，建议重新核对诊断与检查线索。"
+            };
+            let is_partial = !decoy && harmful(p) == 0
                 && (!p.drugs.is_empty() || !p.devices.is_empty())
                 && plans.iter().any(|plan| {
                     p.drugs.iter().all(|d| plan.drugs.contains(d))
@@ -816,36 +870,50 @@ impl Game {
             if is_partial {
                 p.outcome = "partial".into();
                 p.treatment_tier.clear();
-                "治疗不完整：已包含部分有效药物/仪器，但未构成完整方案".into()
+                format!("治疗不完整 · {clue}")
             } else {
                 self.stats.wrong_treatments += 1;
-                p.outcome = "worsened".into();
+                self.tx_streak = 0;
+                let forgive = matches!(self.difficulty.as_str(), "easy" | "normal")
+                    && !p.first_wrong_tx_forgiven;
                 p.treatment_tier.clear();
-                p.severity = (p.severity + 1).min(5);
-                p.complexity = (p.complexity - 12).max(-100);
+                p.complexity = (p.complexity - if forgive { 4 } else { 12 }).max(-100);
                 if p.critical {
                     let cd = if p.countdown > 0 {
                         p.countdown
                     } else {
                         countdown
                     };
-                    p.countdown = cd.min((cd - 20).max(5));
+                    p.countdown = cd.min((cd - if forgive { 5 } else { 20 }).max(5));
                 }
-                // 单纯选错仪器不能算错药，缺少联合方案的一部分也不能按错药处罚。
-                let wrong_drugs = plans
-                    .iter()
-                    .map(|plan| p.drugs.iter().filter(|d| !plan.drugs.contains(d)).count())
-                    .min()
-                    .unwrap_or(p.drugs.len());
-                self.doctor
-                    .worsening(&mut self.coins, self.now, p, wrong_drugs, extra_devices);
-                "治疗后病情加重".into()
+                if forgive {
+                    p.first_wrong_tx_forgiven = true;
+                    p.outcome = "partial".into();
+                    self.doctor.adjust(4, 0, -2, -2);
+                    format!("{clue}（首次调整提醒：病情尚未明显恶化，请按提示修正处方）")
+                } else {
+                    p.outcome = "worsened".into();
+                    p.severity = (p.severity + 1).min(5);
+                    // 单纯选错仪器不能算错药，缺少联合方案的一部分也不能按错药处罚。
+                    let wrong_drugs = plans
+                        .iter()
+                        .map(|plan| p.drugs.iter().filter(|d| !plan.drugs.contains(d)).count())
+                        .min()
+                        .unwrap_or(p.drugs.len());
+                    self.doctor
+                        .worsening(&mut self.coins, self.now, p, wrong_drugs, extra_devices);
+                    format!("治疗后病情加重 · {clue}")
+                }
             }
         };
         if !p.drugs.is_empty() || !p.devices.is_empty() {
             p.settled_drugs = p.drugs.clone();
             p.settled_devices = p.devices.clone();
         }
+        if let Some(extra) = reward {
+            self.reward_treatment(i, extra);
+        }
+        let p = &mut self.patients[i];
         p.devices.clear();
         p.drugs.clear();
         p.devices_confirmed = false;
@@ -917,6 +985,9 @@ impl Game {
             p.outcome = "partial".into();
         }
         p.settled_score = treatment_score(p).0;
+        if complete && !legacy_already_counted {
+            self.reward_treatment(i, 0);
+        }
         let status = if complete {
             "留观治疗完成，病情已稳定"
         } else {
@@ -1732,7 +1803,7 @@ mod tests {
         act(&mut g, "device", &["bp_monitor"]);
         act(&mut g, "drug", &["donepezil"]);
         assert_eq!(g.stats.wrong_treatments, 1);
-        assert_eq!(g.patients[0].complexity, -36);
+        assert_eq!(g.patients[0].complexity, -28);
         act(&mut g, "drug", &["sertraline", "lorazepam"]);
         assert_eq!(g.stats.correct_treatments, 0);
         act(&mut g, "device", &["bp_monitor"]);

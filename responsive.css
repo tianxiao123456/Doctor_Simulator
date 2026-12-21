@@ -439,3 +439,28 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
     .game-shell .notification-band.has-notifications { inset: 0 256px auto 124px; }
     .game-shell .notification-band .notif-text { display: none; }
 }
+
+.tutorial-popover-body .tutorial-task-pill, #btnTutorialWait { margin-bottom: 8px; }
+.tutorial-popover-actions, .tutorial-popover-title, .tutorial-popover-head { flex: none; }
+.tutorial-popover-actions button { min-height: 44px; }
+.modal-panel .tutorial-learning { outline: 3px solid #f3b435; outline-offset: 2px; }
+@media (max-width: 680px), (max-height: 520px) {
+    .tutorial-popover-headline { font-size: 20px; }
+    .tutorial-popover-subtitle { font-size: 14px; }
+    .tutorial-popover { padding: 10px 12px; gap: 6px; }
+    .tutorial-nav-btn { padding-inline: 8px; }
+    .tutorial-skip-btn { padding-inline: 3px; }
+    .tutorial-nav-group, .tutorial-popover-actions { gap: 4px; }
+    .streak-banner { padding: 6px 8px; font-size: 12px; }
+}
+/* Reading the chart allows glossary links without accidentally submitting an order. */
+body:has([data-step="read_chart"]) #narrativeScroll button:not(.abbrev-tip) { pointer-events: none; }
+.clinical-correction {
+    margin: 6px 0;
+    padding: 8px 10px;
+    border-left: 3px solid #cc7c24;
+    background: #fff2db;
+    color: #804319;
+    font-size: 13px;
+    line-height: 1.6;
+}

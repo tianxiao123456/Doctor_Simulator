@@ -146,3 +146,86 @@ function doctorButton() {
         <span class="hud-stress ${stress>=80?'danger':''}">压力 ${stress}<span><i style="width:${stress}%"></i></span></span>
     </button>`;
 }
+
+// Only compare successful gameplay actions. Keep bubbles across drawer / tutorial redraws.
+const reactions = new Map();
+let coinFeedback = null;
+let glowUntil = 0;
+function collectFeedback(before, after, starting) {
+    if (starting || after.phase !== 'game') {
+        reactions.clear();
+        coinFeedback = null;
+        glowUntil = 0;
+        document.querySelector('.streak-stack')?.remove();
+        return;
+    }
+    const now = Date.now();
+    const delta = after.coins - before.coins;
+    const bonuses = after.feedback.filter(event => event.kind === 'streak_bonus');
+    if (delta > 0) {
+        coinFeedback = {delta, until:now + 1500};
+        if (!bonuses.length) audioEngine.playPositiveTick();
+    }
+    for (const p of gameState.patients) {
+        const previous = before.patients[p.uid];
+        const line = patientReaction(previous, p);
+        const accurate = p.diag_rewarded && !previous?.diag_rewarded;
+        if (line || accurate) reactions.set(p.uid, {line:line || '诊断准确', until:now + 3500});
+    }
+    if (bonuses.length) {
+        glowUntil = now + 1600;
+        audioEngine.playStreakFanfare();
+        let stack = document.querySelector('.streak-stack');
+        if (!stack) {
+            stack = document.createElement('div');
+            stack.className = 'streak-stack';
+            stack.setAttribute('role', 'status');
+            document.body.append(stack);
+        }
+        stack.style.top = ((document.querySelector('.game-header')?.getBoundingClientRect().bottom || 0) + 6) + 'px';
+        for (const event of bonuses) {
+            const banner = document.createElement('div');
+            banner.className = 'streak-banner';
+            const name = event.track === 'diagnosis' ? '诊断' : '治疗';
+            banner.textContent = `诊疗顺手！${name} ${event.count} 连击 · +${event.coinsDelta} 金币 · 压力 ${event.stressDelta}`;
+            stack.append(banner);
+            setTimeout(() => {
+                banner.remove();
+                if (!stack.childElementCount) stack.remove();
+            }, 2400);
+        }
+    }
+}
+
+function renderActionFeedback(p) {
+    const now = Date.now();
+    const doctor = document.getElementById('btnDoctor');
+    if (doctor && glowUntil > now) {
+        doctor.classList.add('is-streak-glow');
+        setTimeout(() => doctor.classList.remove('is-streak-glow'), glowUntil - now);
+    }
+    if (doctor && coinFeedback?.until > now) {
+        const coin = document.createElement('b');
+        coin.className = 'coin-gain';
+        coin.textContent = '+' + coinFeedback.delta;
+        doctor.append(coin);
+        setTimeout(() => coin.remove(), coinFeedback.until - now);
+    }
+    for (const [uid, reaction] of reactions) {
+        const life = reaction.until - now;
+        if (life <= 0) { reactions.delete(uid); continue; }
+        const slot = gameState.patients[uid]?.slotKey;
+        const card = slot && document.querySelector('[data-slot="' + CSS.escape(slot) + '"]');
+        if (card) {
+            card.classList.add('is-positive');
+            setTimeout(() => card.classList.remove('is-positive'), life);
+        }
+        if (p?.uid !== uid) continue;
+        const bubble = document.createElement('div');
+        bubble.className = 'patient-reaction';
+        bubble.setAttribute('role', 'status');
+        bubble.textContent = reaction.line;
+        document.querySelector('#narrativeScroll .patient-name')?.after(bubble);
+        setTimeout(() => bubble.remove(), life);
+    }
+}

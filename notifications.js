@@ -577,9 +577,7 @@ function handleNotifClick(notifId) {
         } else if (patientId) {
             const p = gameState.patients.find(pp => pp.uid === patientId);
             if (p && Array.isArray(p.examsDone) && p.examsDone.length > 0 && typeof showModalHTML === 'function') {
-                const items = p.examsDone.map(e =>
-                    `<p>· <strong>${escapeHtml(e.displayName)}</strong>：${escapeHtml(e.result)}${e.observation ? `（${escapeHtml(String(e.observation.value) + ' ' + (e.observation.unit || ''))}）` : ''}</p>`
-                ).join('');
+                const items = p.examsDone.map(renderLabRow).join('');
                 showModalHTML(`
                     <div class="modal-header"><h2>检查结果 · ${escapeHtml(p.name)}</h2>
                         <button class="modal-close" id="modalClose" aria-label="关闭">×</button></div>
