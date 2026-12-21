@@ -1,0 +1,355 @@
+{
+  "items": [
+    {
+      "id": "acetaminophen",
+      "displayName": "对乙酰氨基酚片（必理通）",
+      "category": "镇痛",
+      "indication": "解热镇痛【审】",
+      "pinyin": "duiyixian",
+      "pinyinInitials": "dyxajf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "albumin_iv",
+      "displayName": "人血白蛋白注射液",
+      "category": "补液电解质",
+      "indication": "低蛋白血症、部分休克辅助扩容【审】",
+      "pinyin": "renxuebaidan",
+      "pinyinInitials": "rxbdb",
+      "tags": [
+        "补液",
+        "肝胆",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "aspirin",
+      "displayName": "阿司匹林肠溶片（拜阿司匹灵）",
+      "category": "心血管",
+      "indication": "抗血小板【审】",
+      "pinyin": "asipilin",
+      "pinyinInitials": "aspl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "atorvastatin",
+      "displayName": "阿托伐他汀钙片（立普妥）",
+      "category": "心血管",
+      "indication": "调脂、冠心病二级预防【审】",
+      "pinyin": "atuofatating",
+      "pinyinInitials": "atftt",
+      "tags": [
+        "调脂",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ceftriaxone",
+      "displayName": "注射用头孢曲松钠（罗氏芬）",
+      "category": "抗感染",
+      "indication": "抗感染【审】",
+      "pinyin": "toubaoqusong",
+      "pinyinInitials": "tbqs",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "clonazepam",
+      "displayName": "氯硝西泮片（氯硝安定）",
+      "category": "神经抗癫痫",
+      "indication": "癫痫等；精神科相关按适应证【审】",
+      "pinyin": "lvxiaoxipan",
+      "pinyinInitials": "lnxp",
+      "tags": [
+        "神经",
+        "精神"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "diazepam_iv",
+      "displayName": "地西泮注射液（安定）",
+      "category": "神经抗癫痫",
+      "indication": "癫痫持续状态等【审】",
+      "pinyin": "dixipan",
+      "pinyinInitials": "dxp",
+      "tags": [
+        "神经",
+        "急诊"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "entecavir",
+      "displayName": "恩替卡韦片（博路定）",
+      "category": "消化肝病",
+      "indication": "慢性乙肝抗病毒【审】",
+      "pinyin": "entikawei",
+      "pinyinInitials": "etkw",
+      "tags": [
+        "抗病毒",
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ibuprofen",
+      "displayName": "布洛芬缓释胶囊（芬必得）",
+      "category": "镇痛",
+      "indication": "解热镇痛抗炎【审】",
+      "pinyin": "buluofen",
+      "pinyinInitials": "blf",
+      "tags": [
+        "镇痛",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "lactulose",
+      "displayName": "乳果糖口服溶液（杜密克）",
+      "category": "消化肝病",
+      "indication": "肝性脑病辅助、便秘【审】",
+      "pinyin": "ruguotang",
+      "pinyinInitials": "rgt",
+      "tags": [
+        "肝胆",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metformin",
+      "displayName": "盐酸二甲双胍片（格华止）",
+      "category": "降糖",
+      "indication": "2型糖尿病口服降糖【审】",
+      "pinyin": "erjiashuanggua",
+      "pinyinInitials": "ejsg",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metronidazole",
+      "displayName": "甲硝唑片",
+      "category": "抗感染",
+      "indication": "厌氧菌/原虫【审】",
+      "pinyin": "jiaxiaozuo",
+      "pinyinInitials": "jxz",
+      "tags": [
+        "抗感染",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "morphine_inj",
+      "displayName": "盐酸吗啡注射液",
+      "category": "镇痛",
+      "indication": "急性左心衰/剧痛【精麻，审】【审】",
+      "pinyin": "mafei",
+      "pinyinInitials": "mf",
+      "tags": [
+        "镇痛",
+        "精麻"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "nitroglycerin",
+      "displayName": "硝酸甘油片",
+      "category": "心血管",
+      "indication": "心绞痛急救【审】",
+      "pinyin": "xiaosuangan",
+      "pinyinInitials": "xsgy",
+      "tags": [
+        "心绞痛",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "norepi_iv",
+      "displayName": "去甲肾上腺素注射液",
+      "category": "心血管",
+      "indication": "感染性休克等升压【审】",
+      "pinyin": "qujiashangxian",
+      "pinyinInitials": "qyssxs",
+      "tags": [
+        "升压",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "category": "补液电解质",
+      "indication": "体液补充；静脉用药溶媒【审】",
+      "pinyin": "luhuana",
+      "pinyinInitials": "lhnzsy",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "octreotide",
+      "displayName": "醋酸奥曲肽注射液（善宁）",
+      "category": "消化肝病",
+      "indication": "食管静脉曲张出血等【审】",
+      "pinyin": "aoqutai",
+      "pinyinInitials": "aqt",
+      "tags": [
+        "消化",
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "omeprazole",
+      "displayName": "奥美拉唑肠溶胶囊（洛赛克）",
+      "category": "消化肝病",
+      "indication": "抑酸、溃疡、上消化道出血辅助【审】",
+      "pinyin": "aomeilazuo",
+      "pinyinInitials": "amlz",
+      "tags": [
+        "抑酸",
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "piperacillin_tazo",
+      "displayName": "注射用哌拉西林钠他唑巴坦钠（特治星）",
+      "category": "抗感染",
+      "indication": "广谱抗感染【审】",
+      "pinyin": "pailaxilin",
+      "pinyinInitials": "plxltzbt",
+      "tags": [
+        "抗感染",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "polyene_phosphatidyl",
+      "displayName": "多烯磷脂酰胆碱胶囊（易善复）",
+      "category": "消化肝病",
+      "indication": "辅助改善肝功能【审】",
+      "pinyin": "duoxi",
+      "pinyinInitials": "dxlzxdj",
+      "tags": [
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rifampicin",
+      "displayName": "利福平胶囊",
+      "category": "抗感染",
+      "indication": "抗结核【审】",
+      "pinyin": "lifuping",
+      "pinyinInitials": "lfp",
+      "tags": [
+        "抗结核",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rifaximin",
+      "displayName": "利福昔明片",
+      "category": "消化肝病",
+      "indication": "肝性脑病肠道抗菌等【审】",
+      "pinyin": "lifuximing",
+      "pinyinInitials": "lfxm",
+      "tags": [
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "somatostatin_iv",
+      "displayName": "注射用生长抑素",
+      "category": "消化肝病",
+      "indication": "静脉曲张出血等【审】",
+      "pinyin": "shengzhangyisu",
+      "pinyinInitials": "scys",
+      "tags": [
+        "消化",
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tenofovir",
+      "displayName": "替诺福韦酯片（韦立得）",
+      "category": "消化肝病",
+      "indication": "慢性乙肝抗病毒【审】",
+      "pinyin": "tinuofuwei",
+      "pinyinInitials": "tnfw",
+      "tags": [
+        "抗病毒",
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ursodeoxycholic",
+      "displayName": "熊去氧胆酸胶囊（优思弗）",
+      "category": "消化肝病",
+      "indication": "胆汁淤积、胆石相关【审】",
+      "pinyin": "xiongquyang",
+      "pinyinInitials": "xqyds",
+      "tags": [
+        "肝胆"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "vitamin_k1",
+      "displayName": "维生素K1注射液",
+      "category": "消化肝病",
+      "indication": "纠正维生素K缺乏相关出血【审】",
+      "pinyin": "weishengsuk",
+      "pinyinInitials": "wssk",
+      "tags": [
+        "肝胆",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "warfarin",
+      "displayName": "华法林钠片",
+      "category": "心血管",
+      "indication": "口服抗凝【审】",
+      "pinyin": "huafalin",
+      "pinyinInitials": "hfl",
+      "tags": [
+        "抗凝",
+        "心内"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
