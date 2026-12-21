@@ -1,0 +1,456 @@
+{
+  "items": [
+    {
+      "id": "acetylcysteine",
+      "displayName": "乙酰半胱氨酸颗粒（富露施）",
+      "category": "呼吸",
+      "indication": "化痰【审】",
+      "pinyin": "yixian",
+      "pinyinInitials": "yxbgas",
+      "tags": [
+        "化痰",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "albuterol",
+      "displayName": "硫酸沙丁胺醇吸入气雾剂（万托林）",
+      "category": "呼吸",
+      "indication": "支气管痉挛缓解【审】",
+      "pinyin": "shadinganchun",
+      "pinyinInitials": "sdac",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ambroxol",
+      "displayName": "盐酸氨溴索注射液（沐舒坦）",
+      "category": "呼吸",
+      "indication": "化痰【审】",
+      "pinyin": "anxiusuo",
+      "pinyinInitials": "axs",
+      "tags": [
+        "化痰",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "aminophylline",
+      "displayName": "氨茶碱注射液",
+      "category": "呼吸",
+      "indication": "支气管舒张（教学慎用）【审】",
+      "pinyin": "anchajian",
+      "pinyinInitials": "acj",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amoxicillin",
+      "displayName": "阿莫西林胶囊（阿莫仙）",
+      "category": "抗感染",
+      "indication": "敏感菌感染【审】",
+      "pinyin": "amoxilin",
+      "pinyinInitials": "amxljn",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amoxicillin_clav",
+      "displayName": "阿莫西林克拉维酸钾片（奥先）",
+      "category": "抗感染",
+      "indication": "社区感染等【审】",
+      "pinyin": "amoxilin",
+      "pinyinInitials": "amxl",
+      "tags": [
+        "抗感染",
+        "耳鼻喉"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "aspirin",
+      "displayName": "阿司匹林肠溶片（拜阿司匹灵）",
+      "category": "心血管",
+      "indication": "抗血小板【审】",
+      "pinyin": "asipilin",
+      "pinyinInitials": "aspl",
+      "tags": [
+        "抗血小板",
+        "心内",
+        "神内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "azithromycin",
+      "displayName": "阿奇霉素片（希舒美）",
+      "category": "抗感染",
+      "indication": "非典型病原体等【审】",
+      "pinyin": "aqimeisu",
+      "pinyinInitials": "aqms",
+      "tags": [
+        "抗感染",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "bisoprolol",
+      "displayName": "富马酸比索洛尔片（康忻）",
+      "category": "降压",
+      "indication": "高血压、心衰心率控制【审】",
+      "pinyin": "bisuoluoer",
+      "pinyinInitials": "bsle",
+      "tags": [
+        "降压",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "budesonide",
+      "displayName": "布地奈德福莫特罗粉吸入剂（信必可）",
+      "category": "呼吸",
+      "indication": "哮喘/COPD维持【审】",
+      "pinyin": "budinaide",
+      "pinyinInitials": "bdnd",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "budesonide_neb",
+      "displayName": "吸入用布地奈德混悬液（普米克令舒）",
+      "category": "呼吸",
+      "indication": "雾化抗炎【审】",
+      "pinyin": "budinaide",
+      "pinyinInitials": "bdndhsy",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ceftazidime",
+      "displayName": "注射用头孢他啶",
+      "category": "抗感染",
+      "indication": "抗感染（含铜绿）【审】",
+      "pinyin": "toubaotading",
+      "pinyinInitials": "tbtd",
+      "tags": [
+        "抗感染",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ceftriaxone",
+      "displayName": "注射用头孢曲松钠（罗氏芬）",
+      "category": "抗感染",
+      "indication": "抗感染【审】",
+      "pinyin": "toubaoqusong",
+      "pinyinInitials": "tbqs",
+      "tags": [
+        "抗感染",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "doxofylline",
+      "displayName": "多索茶碱注射液",
+      "category": "呼吸",
+      "indication": "支气管痉挛【审】",
+      "pinyin": "duosuochajian",
+      "pinyinInitials": "dscj",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "enoxaparin",
+      "displayName": "依诺肝素钠注射液（克赛）",
+      "category": "心血管",
+      "indication": "抗凝【审】",
+      "pinyin": "yinuogansu",
+      "pinyinInitials": "yngs",
+      "tags": [
+        "抗凝",
+        "心内",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "heparin",
+      "displayName": "肝素钠注射液",
+      "category": "心血管",
+      "indication": "抗凝【审】",
+      "pinyin": "gansu",
+      "pinyinInitials": "gs",
+      "tags": [
+        "抗凝",
+        "心内",
+        "血液"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "hydrocortisone_iv",
+      "displayName": "氢化可的松注射液",
+      "category": "激素免疫抑制",
+      "indication": "过敏、肾上腺危象等应激【审】",
+      "pinyin": "qinghuakeds",
+      "pinyinInitials": "qhkds",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ipratropium",
+      "displayName": "吸入用异丙托溴铵溶液（爱全乐）",
+      "category": "呼吸",
+      "indication": "雾化舒张支气管【审】",
+      "pinyin": "yibingt",
+      "pinyinInitials": "ybtxa",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "isoniazid",
+      "displayName": "异烟肼片",
+      "category": "抗感染",
+      "indication": "抗结核【审】",
+      "pinyin": "yiyanjing",
+      "pinyinInitials": "yyj",
+      "tags": [
+        "抗结核",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "mag_sulfate",
+      "displayName": "硫酸镁注射液",
+      "category": "补液电解质",
+      "indication": "低镁、子痫等（游戏简化）【审】",
+      "pinyin": "liusuanmei",
+      "pinyinInitials": "lsm",
+      "tags": [
+        "电解质",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metformin",
+      "displayName": "盐酸二甲双胍片（格华止）",
+      "category": "降糖",
+      "indication": "2型糖尿病口服降糖【审】",
+      "pinyin": "erjiashuanggua",
+      "pinyinInitials": "ejsg",
+      "tags": [
+        "降糖",
+        "内分泌"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "methylpred_iv",
+      "displayName": "注射用甲泼尼龙琥珀酸钠（甲强龙）",
+      "category": "激素免疫抑制",
+      "indication": "炎症/免疫相关冲击【审】",
+      "pinyin": "jiaponilong",
+      "pinyinInitials": "jpnl",
+      "tags": [
+        "激素",
+        "肾内",
+        "免疫"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metoprolol",
+      "displayName": "酒石酸美托洛尔片（倍他乐克）",
+      "category": "降压",
+      "indication": "心率血压控制【审】",
+      "pinyin": "meituoluoer",
+      "pinyinInitials": "mteer",
+      "tags": [
+        "降压",
+        "心内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "montelukast",
+      "displayName": "孟鲁司特钠片（顺尔宁）",
+      "category": "呼吸",
+      "indication": "哮喘维持、过敏相关【审】",
+      "pinyin": "menglusite",
+      "pinyinInitials": "mlst",
+      "tags": [
+        "呼吸",
+        "耳鼻喉"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "morphine_inj",
+      "displayName": "盐酸吗啡注射液",
+      "category": "镇痛",
+      "indication": "急性左心衰/剧痛【精麻，审】【审】",
+      "pinyin": "mafei",
+      "pinyinInitials": "mf",
+      "tags": [
+        "镇痛",
+        "精麻"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "moxifloxacin",
+      "displayName": "盐酸莫西沙星片（拜复乐）",
+      "category": "抗感染",
+      "indication": "呼吸道感染等【审】",
+      "pinyin": "moxishaxing",
+      "pinyinInitials": "mxsx",
+      "tags": [
+        "抗感染",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "norepi_iv",
+      "displayName": "去甲肾上腺素注射液",
+      "category": "心血管",
+      "indication": "感染性休克等升压【审】",
+      "pinyin": "qujiashangxian",
+      "pinyinInitials": "qyssxs",
+      "tags": [
+        "升压",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "ns_iv",
+      "displayName": "0.9%氯化钠注射液",
+      "category": "补液电解质",
+      "indication": "体液补充；静脉用药溶媒【审】",
+      "pinyin": "luhuana",
+      "pinyinInitials": "lhnzsy",
+      "tags": [
+        "补液",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "oseltamivir",
+      "displayName": "磷酸奥司他韦胶囊（达菲）",
+      "category": "抗感染",
+      "indication": "流感抗病毒【审】",
+      "pinyin": "aositawei",
+      "pinyinInitials": "asthw",
+      "tags": [
+        "抗病毒",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "piperacillin_tazo",
+      "displayName": "注射用哌拉西林钠他唑巴坦钠（特治星）",
+      "category": "抗感染",
+      "indication": "广谱抗感染【审】",
+      "pinyin": "pailaxilin",
+      "pinyinInitials": "plxltzbt",
+      "tags": [
+        "抗感染",
+        "ICU"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "pred_tab",
+      "displayName": "醋酸泼尼松片",
+      "category": "激素免疫抑制",
+      "indication": "口服糖皮质激素【审】",
+      "pinyin": "posong",
+      "pinyinInitials": "pns",
+      "tags": [
+        "激素",
+        "全科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "rifampicin",
+      "displayName": "利福平胶囊",
+      "category": "抗感染",
+      "indication": "抗结核【审】",
+      "pinyin": "lifuping",
+      "pinyinInitials": "lfp",
+      "tags": [
+        "抗结核",
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "terbutaline_neb",
+      "displayName": "硫酸特布他林雾化溶液（博利康尼）",
+      "category": "呼吸",
+      "indication": "雾化舒张支气管【审】",
+      "pinyin": "tebutalin",
+      "pinyinInitials": "tbtl",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tiotropium",
+      "displayName": "噻托溴铵粉雾剂（思力华）",
+      "category": "呼吸",
+      "indication": "慢性阻塞性肺疾病维持【审】",
+      "pinyin": "saituo",
+      "pinyinInitials": "stxa",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tranexamic_acid",
+      "displayName": "氨甲环酸注射液",
+      "category": "血液止血",
+      "indication": "纤溶亢进或某些出血【审】",
+      "pinyin": "anjiahuan",
+      "pinyinInitials": "amhs",
+      "tags": [
+        "血液",
+        "外科"
+      ],
+      "harmful": false
+    }
+  ],
+  "rules": []
+}
