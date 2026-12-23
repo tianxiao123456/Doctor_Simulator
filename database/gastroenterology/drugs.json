@@ -466,6 +466,32 @@
         "外科"
       ],
       "harmful": false
+    },
+    {
+      "id": "tetracycline_oral",
+      "displayName": "盐酸四环素片",
+      "category": "抗感染",
+      "indication": "本模拟场景中的幽门螺杆菌联合根除方案组成，不作为单独根除治疗【审】",
+      "pinyin": "yansuansihuansu",
+      "pinyinInitials": "ysshs",
+      "tags": [
+        "消化",
+        "抗感染"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metronidazole",
+      "displayName": "甲硝唑片",
+      "category": "抗感染",
+      "indication": "厌氧菌/原虫【审】",
+      "pinyin": "jiaxiaozuo",
+      "pinyinInitials": "jxz",
+      "tags": [
+        "抗感染",
+        "外科"
+      ],
+      "harmful": false
     }
   ],
   "rules": []

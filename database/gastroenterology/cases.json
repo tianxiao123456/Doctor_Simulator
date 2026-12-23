@@ -2469,7 +2469,12 @@
       }
     ],
     "correctDiagnosisId": "hp_duodenal_ulcer",
-    "correctDrugIds": [],
+    "correctDrugIds": [
+      "omeprazole",
+      "bismuth_potassium",
+      "tetracycline_oral",
+      "metronidazole"
+    ],
     "effectiveDrugIds": [],
     "secondaryDrugIds": [],
     "decoyDrugIds": [],
@@ -2482,24 +2487,8 @@
       "text": "这次来主要是空腹上腹痛2个月。主要发作线索：晨起饥饿痛，餐后即缓；夜间痛醒两次，无呕血。"
     },
     "referenceUrls": [
-      "https://gi.org/wp-content/uploads/2025/01/ACG-Hpylori-Guidelines-Highlights-2024-FINAL.pdf.pdf"
-    ],
-    "carePlan": [
-      {
-        "id": "specialty_targeted",
-        "label": "按药敏与当地耐药策略选择完整根除方案，疗程后安排验证；不可单药凑数。",
-        "correct": true
-      },
-      {
-        "id": "specialty_delay",
-        "label": "不核对本次已发现的异常，也不安排复评或风险交接。",
-        "correct": false
-      },
-      {
-        "id": "specialty_unguided",
-        "label": "仅凭症状开一组药，不根据检查及风险分层调整。",
-        "correct": false
-      }
+      "https://gi.org/wp-content/uploads/2025/01/ACG-Hpylori-Guidelines-Highlights-2024-FINAL.pdf.pdf",
+      "https://csg.cma.org.cn/csg/a/t0pdo0"
     ]
   },
   {
