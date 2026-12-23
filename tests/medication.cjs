@@ -23,8 +23,18 @@ async function run(browser, width, height) {
         assert(await el.isVisible());
         assert.match(await el.innerText(), re);
         if(touch) {
+            // drawer-open is applied when the transition starts, not when the
+            // translated sheet reaches its final position. Inspect settled layout.
+            await page.evaluate(async () => {
+                const sheet = document.querySelector('#leftNarrative');
+                await new Promise(resolve => requestAnimationFrame(resolve));
+                await Promise.allSettled(sheet.getAnimations({subtree:true})
+                    .filter(a => a.effect.getComputedTiming().endTime !== Infinity)
+                    .map(a => a.finished));
+            });
             const rect = await el.boundingBox(), exit = await page.locator('.btn-exit-full').boundingBox();
-            assert(rect.y >= 0 && exit && exit.y + exit.height <= height, 'patient workbench clipped');
+            assert(rect && rect.y >= -1 && exit && exit.y + exit.height <= height + 1,
+                `patient workbench clipped at ${width}x${height}: ${JSON.stringify({rect,exit})}`);
         }
     };
     const diagnose = async id => {

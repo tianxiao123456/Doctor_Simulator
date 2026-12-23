@@ -154,14 +154,22 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('[data-step="scoring_hints"]');
         await click('#btnTutorialNext');
         await settle();
-        // Use stable authored fixtures; the expanded pools also contain referral-only
-        // patients for whom medication or a generic surgery is intentionally unavailable.
+        // Isolate the authored clinical fixture, not just its case index: random
+        // other arrivals can die while the test waits for a surgery, ending the
+        // campaign before the tested patient is discharged. Keep real care timing.
         await page.evaluate(({key, department}) => {
             const save = JSON.parse(localStorage.getItem(key));
             const expected = department === 'psychiatry' ? 'psy_anxiety_01' : 'gs_appendicitis_01';
             const caseIndex = snapshot.cases.findIndex(c => c.id === expected);
             if (caseIndex < 0 || !save.patients[0]) throw Error('Missing clinical test fixture');
-            save.patients[0].case = caseIndex;
+            const c = snapshot.cases[caseIndex];
+            const complexity = c.initialComplexity;
+            save.patients = [{...save.patients[0], case:caseIndex, variant:0,
+                slot:'op-01', status:'active', critical:false, countdown:0,
+                unstable:false, stabilized:false, admitted:false, needs_admission:c.needsAdmission === true,
+                complexity, severity:[-15,-30,-50,-70,-90].filter(n => complexity < n).length,
+                face:c.initialFace, progression:0, deterioration:c.deteriorationInterval, wait:0}];
+            save.next_arrival = 0;
             localStorage.setItem(key, JSON.stringify(save));
         }, {key,department});
         await page.reload();
