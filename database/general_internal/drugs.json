@@ -725,6 +725,80 @@
         "补液"
       ],
       "harmful": false
+    },
+    {
+      "id": "bismuth_potassium",
+      "displayName": "枸橼酸铋钾胶囊（丽珠得乐）",
+      "category": "消化肝病",
+      "indication": "胃黏膜保护【审】",
+      "pinyin": "juyuan",
+      "pinyinInitials": "jysbj",
+      "tags": [
+        "消化"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "tetracycline_oral",
+      "displayName": "盐酸四环素片",
+      "category": "抗感染",
+      "indication": "本模拟场景中的幽门螺杆菌联合根除方案组成，不作为单独根除治疗【审】",
+      "pinyin": "yansuansihuansu",
+      "pinyinInitials": "ysshs",
+      "tags": [
+        "消化",
+        "抗感染"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "metronidazole",
+      "displayName": "甲硝唑片",
+      "category": "抗感染",
+      "indication": "厌氧菌/原虫【审】",
+      "pinyin": "jiaxiaozuo",
+      "pinyinInitials": "jxz",
+      "tags": [
+        "抗感染",
+        "外科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "budesonide",
+      "displayName": "布地奈德福莫特罗粉吸入剂（信必可）",
+      "category": "呼吸",
+      "indication": "哮喘/COPD维持【审】",
+      "pinyin": "budinaide",
+      "pinyinInitials": "bdnd",
+      "tags": [
+        "呼吸"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_fidaxomicin",
+      "displayName": "非达霉素片",
+      "category": "消化系统",
+      "indication": "确诊艰难梭菌感染的口服病原治疗【审】",
+      "pinyin": "feidameisu",
+      "pinyinInitials": "fdms",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "gi_ors",
+      "displayName": "口服补液盐",
+      "category": "消化系统",
+      "indication": "可经口补液的轻度脱水治疗【审】",
+      "pinyin": "koufubuyeyan",
+      "pinyinInitials": "kfbyy",
+      "tags": [
+        "消化科"
+      ],
+      "harmful": false
     }
   ],
   "rules": []
