@@ -518,6 +518,14 @@ body[data-scene] .menu-screen :is(.difficulty-btn,.dept-cell,.shift-route button
 :is(.care-referral-panel, .reassessment-panel) .care-choice input { flex:none; margin:4px 0 0; accent-color:#08796b; }
 :is(.care-referral-panel, .reassessment-panel) .care-choice:has(input:checked) { border-color:#288776; background:#e2f2ef; }
 
+.game-shell .medication-status {
+    margin: 4px 8px 2px;
+    color: var(--ink, #1e293b);
+    font-size: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
 /* The same seven rows stay in place when an action becomes unavailable. */
 .game-shell .main-hud #patientActionButtons {
     grid-template-columns: repeat(2, minmax(0, 1fr));

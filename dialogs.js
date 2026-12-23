@@ -454,15 +454,18 @@ function openDrugModal(patientId) {
     const p = gameState.patients.find(pp => pp.uid === patientId);
     if (!p || p.status !== 'active' || p.inSurgery) return;
     const diagnosis = getSelectedPrescriptionDiagnosis(p);
-    if (!diagnosis) {
-        showModal('用药 · ' + escapeHtml(p.name), '请先开具诊断。', [
+    const choices = p.options.drug;
+    const policy = p.options.treatment;
+    if (p.options.wardPlan && !p.options.wardPlan.until && !p.options.wardPlan.complete) {
+        openWardPlanModal(p);
+        return;
+    }
+    if (!diagnosis || !policy?.canOrderDrug || !choices?.length || p.options.wardPlan) {
+        showModal('用药 · ' + escapeHtml(p.name), escapeHtml(medicationStatusText(p) || '请先开具诊断。'), [
             {label:'关闭', cls:'btn-secondary', action:closeModal}
         ]);
         return;
     }
-    const choices = p.options.drug;
-    const policy = p.options.treatment;
-    if (!policy?.canOrderDrug) return;
     notifyTutorialAction('drug_modal_open');
     const single = policy.selectionMode === 'single';
     const catalog = new Map(DRUGS.map(d => [d.id, d]));
@@ -512,7 +515,7 @@ function openDrugModal(patientId) {
     const rows = [...list.querySelectorAll('[data-drug-choice]')].map(button => {
         const id = button.dataset.drugChoice;
         const d = catalog.get(id);
-        const fields = [d.displayName, d.pinyin, d.pinyinInitials, id].filter(Boolean).map(normalizeExamText);
+        const fields = [d?.displayName, d?.pinyin, d?.pinyinInitials, choices.find(c => c.id === id)?.displayName, id].filter(Boolean).map(normalizeExamText);
         return {button, id, fields};
     });
     let onlySelected = false;

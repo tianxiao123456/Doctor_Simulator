@@ -266,13 +266,18 @@ function getPatientWorkflowGuidance(p) {
     const treatment = p.options.treatment || {};
     const surgeryPlan = p.options.surgery ? surgeryPresentation(p) : { hasSurgicalIndication: false };
     const treatDone = p.options.wardPlan ? p.options.wardPlan.complete : p.outcome === 'improved';
-    let treatBtnId = 'btnDrug';
-    if (p.options.wardPlan && p.stabilized) treatBtnId = 'btnWardPlan';
-    else if (p.treatmentTier === 'monitoring') treatBtnId = 'btnCareJump';
-    else if (treatment.canOrderDevice && (!treatment.hasDrugRoute || p.drugsConfirmed)) treatBtnId = 'btnDevice';
-    else if (treatment.hasDrugRoute && !treatment.canOrderDrug && treatment.missing.includes('查体') && !p.hasSeenPhysicalExam) treatBtnId = 'btnPhysicalExam';
-    else if (treatment.hasDrugRoute && !treatment.canOrderDrug && treatment.missing.includes('知情人访谈') && !p.interviewed) treatBtnId = 'btnInterview';
-    else if (!treatment.canOrderDrug && p.options.care?.length && !p.options.careFallback) treatBtnId = 'btnCareJump';
+    const ward = p.options.wardPlan;
+    const care = p.options.care?.length && !p.options.careFallback;
+    let treatBtnId = null;
+    if (!ward?.until) {
+        if (ward && (p.stabilized || !treatment.canOrderDevice)) treatBtnId = 'btnWardPlan';
+        else if (p.treatmentTier === 'monitoring' && care) treatBtnId = 'btnCareJump';
+        else if (treatment.canOrderDevice && (ward || !treatment.hasDrugRoute || p.drugsConfirmed)) treatBtnId = 'btnDevice';
+        else if (treatment.canOrderDrug) treatBtnId = 'btnDrug';
+        else if (treatment.hasDrugRoute && treatment.missing?.includes('查体') && !p.hasSeenPhysicalExam) treatBtnId = 'btnPhysicalExam';
+        else if (treatment.hasDrugRoute && treatment.missing?.includes('知情人访谈') && !p.interviewed) treatBtnId = 'btnInterview';
+        else if (care) treatBtnId = 'btnCareJump';
+    }
     const steps = [
         { key: 'physical', label: '查体', actionId: 'btnPhysicalExam', done: Boolean(p.hasSeenPhysicalExam) },
         {
@@ -329,8 +334,8 @@ function getPatientWorkflowGuidance(p) {
     let primaryLabel = '待完成';
     if (pendingSteps.length > 0) {
         // Skip disabled consult button until diagnosis is placed
-        const firstActionable = pendingSteps.find(s => !(s.actionId === 'btnConsult' && !needsConsultNoSpoiler)) || pendingSteps[0];
-        primaryActionId = firstActionable.actionId;
+        const firstActionable = pendingSteps.find(s => s.actionId && !(s.actionId === 'btnConsult' && !needsConsultNoSpoiler));
+        primaryActionId = firstActionable?.actionId || null;
         primaryLabel = '待完成';
     } else {
         primaryActionId = exitBtnId;
@@ -428,10 +433,11 @@ function buildWorkflowProgressHtml(guidance) {
         const cls = step.done
             ? 'is-done'
             : (step.key === firstPendingKey ? 'is-current' : 'is-pending');
-        return `<button type="button" class="workflow-pill ${cls}" data-focus-action="${escapeHtml(step.actionId)}" title="${step.done ? '已完成' : '待完成：点击定位按钮'}">
-            <span class="workflow-pill-icon" aria-hidden="true">${step.done ? '✓' : '•'}</span>
-            <span>${escapeHtml(step.label)}</span>
-        </button>`;
+        const content = `<span class="workflow-pill-icon" aria-hidden="true">${step.done ? '✓' : '•'}</span>
+            <span>${escapeHtml(step.label)}</span>`;
+        return step.actionId
+            ? `<button type="button" class="workflow-pill ${cls}" data-focus-action="${escapeHtml(step.actionId)}" title="${step.done ? '已完成' : '待完成：点击定位按钮'}">${content}</button>`
+            : `<span class="workflow-pill ${cls}">${content}</span>`;
     }).join('');
     return `<div class="workflow-progress-strip" id="workflowProgressStrip" aria-label="诊疗待完成进度">
         <span class="workflow-strip-label">流程</span>
@@ -1853,6 +1859,7 @@ function renderGameHUD() {
             : '';
         const clinicalHintHtml = buildPatientClinicalHintBanner(p);
         const workflowProgressHtml = buildWorkflowProgressHtml(workflowGuidance);
+        const medicationStatus = medicationStatusText(p);
         const surgeryHistoryHtml = Array.isArray(p.surgeryHistory) && p.surgeryHistory.length > 0
             ? `<div class="info-block"><h4>手术记录</h4>${p.surgeryHistory.map((item) => {
                 const outcomeTag = item.outcome === 'success'
@@ -1893,8 +1900,7 @@ function renderGameHUD() {
     <div class="narrative-quote">${escapeHtml(p.caseData.patientStatement || p.caseData.chiefComplaint)}</div>
     ${renderChartActions(p, lockAttr)}
     ${insightBlock(p)}
-    ${p.options.treatment?.hasDrugRoute && p.outcome !== 'improved' && p.options.treatment.missing.length
-        ? '<div class="info-block"><h4>用药前待完成</h4><p>' + escapeHtml(p.options.treatment.missing.join('、')) + '</p></div>' : ''}
+
 
     ${p.options.exam.some(e => Number.isFinite(e.dueAt)) ? '<div class="info-block"><h4>待回报检查</h4>' + p.options.exam.filter(e => Number.isFinite(e.dueAt)).sort((a,b) => a.dueAt - b.dueAt).map(e => '<p>· ' + escapeHtml(e.displayName) + ' · 预计 ' + formatTime(e.dueAt) + '</p>').join('') + '</div>' : ''}
     ${p.examsDone.length>0?'<div class="info-block" id="patientExamResults"><h4>检查结果</h4>' + p.examsDone.map(renderLabRow).join('') + '</div>':''}
@@ -1916,10 +1922,11 @@ function renderGameHUD() {
   <div class="patient-workbench" id="patientWorkbench">
   <div class="workbench-controls">
   ${workflowProgressHtml}
+  ${medicationStatus ? `<p id="medicationStatus" class="medication-status" role="status">${escapeHtml(medicationStatus)}</p>` : ''}
   <div class="action-buttons ${isFreshOpen ? 'actions-entering' : ''}" id="patientActionButtons">
     <button class="btn-secondary${pendingClassFor('btnExam')}" id="btnExam" ${lockAttr}>${pointerTagFor('btnExam')}${t('hud.exam')}</button>
     <button class="btn-secondary${pendingClassFor('btnDiag')}" id="btnDiag" ${p.carried ? 'disabled title="已交接首诊诊断"' : lockAttr}>${pointerTagFor('btnDiag')}${t('hud.diag')}</button>
-    <button class="btn-secondary${pendingClassFor('btnDrug')}" id="btnDrug" ${!p.options.treatment?.canOrderDrug ? "disabled" : lockAttr}>${pointerTagFor('btnDrug')}${t('hud.drug')}</button>
+    <button class="btn-secondary${pendingClassFor('btnDrug')}" id="btnDrug" ${medicationStatus ? 'aria-describedby="medicationStatus"' : ''} ${p.options.wardPlan || !p.options.treatment?.canOrderDrug ? 'disabled' : lockAttr}>${pointerTagFor('btnDrug')}${t('hud.drug')}</button>
     <button class="btn-secondary${pendingClassFor('btnDevice')}" id="btnDevice" ${!p.options.treatment?.canOrderDevice ? "disabled" : lockAttr}>${pointerTagFor('btnDevice')}${t('hud.device')}</button>
     <button class="btn-secondary${pendingClassFor('btnConsult')}" id="btnConsult" disabled>${pointerTagFor('btnConsult')}${t('hud.consult')}</button>
     <button class="${surgeryBtnClass}" id="btnSurgery" ${surgeryBtnAttr} title="${surgeryBtnTitle}">${pointerTagFor('btnSurgery')}${t('hud.surgery')}</button>

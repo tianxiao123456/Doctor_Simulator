@@ -365,14 +365,44 @@ function effectivePatientOrders(p) {
     return { drugs, devices };
 }
 
+// Operational feedback only: do not expose the correct medication or device answer.
+function medicationStatusText(p) {
+    const policy = p.options.treatment || {};
+    const ward = p.options.wardPlan;
+    const reason = policy.drugBlockReason;
+    if (p.inSurgery || reason === 'surgery') return '手术进行中，暂不能开药。';
+    if (ward?.until || reason === 'ward_in_progress') return '留观处置执行中，暂不能更改医嘱。';
+    if (p.status !== 'active' || reason === 'inactive') return '患者当前不在接诊中，暂不能开药。';
+    if (ward?.complete || p.outcome === 'improved' || reason === 'completed') return '治疗已完成，无需重复开药。';
+    if (ward || reason === 'ward_plan') return '本病例的药物请在「留观处置」中开立。';
+    if (p.drugsConfirmed && policy.hasDeviceRoute && !p.devicesConfirmed) {
+        return '药物医嘱已记录；确认仪器后结算。';
+    }
+    if (p.devicesConfirmed && policy.hasDrugRoute && !p.drugsConfirmed && policy.canOrderDrug) {
+        return '仪器医嘱已记录；开具药物后结算。';
+    }
+    if (policy.canOrderDrug) return '';
+    if (reason === 'no_route' || !policy.hasDrugRoute) {
+        if (p.treatmentTier === 'monitoring' && p.options.care?.length && !p.options.careFallback) {
+            return '本病例无普通用药方案，请继续「评估转介」。';
+        }
+        if (policy.canOrderDevice) return '本病例无普通用药方案，可在「仪器」中处置。';
+        if (p.options.care?.length && !p.options.careFallback) return '本病例无普通用药方案，可查看「评估转介」。';
+        return '本病例未设置普通用药方案。';
+    }
+    if (policy.missing?.length) return '开药前请完成：' + policy.missing.join('、') + '。';
+    return '当前没有可开立的药物选项。';
+}
+
 function formatPendingOrderNote(p) {
     if (p.outcome === 'improved') return '';
     const needDrugs = p.options.treatment?.hasDrugRoute;
     const needDevs = (p.caseData?.correctDeviceIds || []).filter(Boolean);
-    const devNames = needDevs.map(id => (DEVICES || []).find(d => d.id === id)?.displayName || id).join('、');
     if (p.drugsConfirmed && needDevs.length > 0 && !p.devicesConfirmed) {
         const drugNames = displayOrders(p.drugsUsed || [], DRUGS);
-        return `已开方（${drugNames}），尚未结算：等待${devNames}`;
+        const devNames = gameState.settings?.hintsEnabled
+            ? needDevs.map(id => (DEVICES || []).find(d => d.id === id)?.displayName || id).join('、') : '';
+        return `已开方（${drugNames}），尚未结算：等待确认仪器${devNames ? `（${devNames}）` : ''}`;
     }
     if (p.devicesConfirmed && needDrugs && !p.drugsConfirmed) {
         return `已启用仪器（${displayOrders(p.devicesUsed || [], DEVICES)}），尚未结算：等待开具药物`;
