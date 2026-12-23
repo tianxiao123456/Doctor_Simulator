@@ -29,7 +29,9 @@ jobs:
           find . -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -n 1 node --check
           node --check tests/web.cjs
       - name: Check shipped WebAssembly bridge
-        run: node tests/cardiology-smoke.cjs
+        run: |
+          node tests/cardiology-smoke.cjs
+          node tests/medication-wasm.cjs
       - name: Install test dependencies
         working-directory: legacy
         run: npm install --no-package-lock --no-audit --no-fund
@@ -43,7 +45,9 @@ jobs:
         working-directory: legacy
         run: npm run check
       - name: Run active browser end-to-end tests
-        run: NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
+        run: |
+          NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
+          NODE_PATH="$PWD/legacy/node_modules" node tests/medication.cjs
       - name: Run legacy browser end-to-end tests
         working-directory: legacy
         run: npm run test:e2e
