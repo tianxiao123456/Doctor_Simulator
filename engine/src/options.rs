@@ -53,7 +53,8 @@ impl Game {
                 p.outcome != "improved"
             };
         let mut drug = Vec::new();
-        if !psychiatry && active && has_drug_route && p.medication_ready() {
+        let drug_block_reason = p.drug_block_reason();
+        if !psychiatry && drug_block_reason.is_none() {
             let correct = ids(c, "correctDrugIds");
             let decoys = ids(c, "decoyDrugIds");
             let specialty = has_specialty(c);
@@ -91,7 +92,7 @@ impl Game {
             drug.sort_by_key(|item| item["hint"] != true);
         } else if let Some(selected) = diagnoses
             .iter()
-            .find(|o| active && o["id"] == p.diagnosis && p.medication_ready() && has_drug_route)
+            .find(|o| drug_block_reason.is_none() && o["id"] == p.diagnosis)
         {
             let correct = regimens::primary_plans(p)
                 .into_iter()
@@ -146,16 +147,6 @@ impl Game {
                     drug.push(item);
                 }
             }
-        }
-        if staged && active && !p.diagnosis.is_empty() {
-            drug = drugs()
-                .iter()
-                .map(|row| {
-                    let mut option = choice(row, false);
-                    option["common"] = false.into();
-                    option
-                })
-                .collect();
         }
         // A tutorial demonstrates one valid regimen, never the union of alternatives.
         if self.tutorial && p.correct == Some(true) && !staged && !drug.is_empty() {
@@ -266,11 +257,14 @@ impl Game {
                 }
             }
         }
+        let can_order_drug = !drug.is_empty();
+        let drug_block_reason = (!can_order_drug).then(|| drug_block_reason.unwrap_or("no_options"));
         let mut result = json!({ "diagnosis":diagnosis,"drug":drug,"device":device,"surgery":surgery,"exam":exam });
         result["treatment"] = json!({
             "hasDrugRoute": has_drug_route,
             "hasDeviceRoute": !needed.is_empty(),
-            "canOrderDrug": !drug.is_empty(),
+            "canOrderDrug": can_order_drug,
+            "drugBlockReason": drug_block_reason,
             "canOrderDevice": !device.is_empty(),
             "canOrderConsult": staged && active && !p.diagnosis.is_empty(),
             "requiresReview": regimens::requires_review(c),

@@ -523,6 +523,21 @@ impl Game {
                 let choices = ids(a, "choices");
                 if matches!(kind, "diagnosis" | "drug" | "device" | "exam" | "surgery") {
                     let opts = self.options(p);
+                    if kind == "drug" {
+                        if let Some(reason) = opts["treatment"]["drugBlockReason"].as_str() {
+                            let message = match reason {
+                                "ward_plan" => clinical::WARD_DRUG_REDIRECT.into(),
+                                "no_route" => "本病例没有普通用药治疗路线".into(),
+                                "completed" => "患者已完成有效治疗".into(),
+                                "prerequisites" => format!(
+                                    "用药前请完成：{}",
+                                    p.medication_missing().join("、")
+                                ),
+                                _ => "当前没有可开立的普通用药".into(),
+                            };
+                            return Err(message);
+                        }
+                    }
                     let available = opts[kind].as_array().ok_or("该操作不可用")?;
                     for (n, id) in choices.iter().enumerate() {
                         if choices[..n].contains(id) || !available.iter().any(|v| v["id"] == *id) {

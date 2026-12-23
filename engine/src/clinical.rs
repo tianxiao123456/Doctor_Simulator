@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) const UNPLANNED_REFERRAL: &str = "unplanned_referral";
+pub(super) const WARD_DRUG_REDIRECT: &str = "普通用药不适用于本阶段，请通过「留观处置」开具用药。";
 pub(super) const UNPLANNED_OBSERVATION: &str = "unplanned_observation";
 const UNSUPPORTED_ORDER_POINTS: i32 = 25;
 
@@ -19,6 +20,57 @@ impl Patient {
     // 专科方案是可选的复核情境。读档后依据现有接诊记录重新判断，无需新存档字段。
     pub(super) fn medication_ready(&self) -> bool {
         self.medication_missing().is_empty()
+    }
+
+    /// Why ordinary prescribing is unavailable. Ward medication has its own pathway.
+    pub(super) fn drug_block_reason(&self) -> Option<&'static str> {
+        if self.status != "active" {
+            Some("inactive")
+        } else if self.surgery_until > 0 {
+            Some("surgery")
+        } else if self.ward_plan_due_at > 0 {
+            Some("ward_in_progress")
+        } else if self.data()["wardPlan"].is_object() {
+            Some(if self.ward_plan_complete() { "completed" } else { "ward_plan" })
+        } else if self.outcome == "improved" {
+            Some("completed")
+        } else if !regimens::has_medication_route(self.data()) {
+            Some("no_route")
+        } else if !self.medication_ready() {
+            Some("prerequisites")
+        } else {
+            None
+        }
+    }
+
+    // A former care-only case may already have completed its required monitoring
+    // before it gained a prescription route. Count only the same verified devices.
+    fn reuse_preconversion_monitoring(&mut self) {
+        let c = self.data();
+        if self.treatment_tier != "monitoring"
+            || self.outcome != "partial"
+            || !self.stabilized
+            || self.unstable
+            || self.correct != Some(true)
+            || c["correctDiagnosisId"] != self.diagnosis
+            || !self.report.is_null()
+            || self.devices_confirmed
+            || !self.devices.is_empty()
+            || !self.settled_drugs.is_empty()
+            || c["wardPlan"].is_object()
+            || c["carePlan"].as_array().is_some_and(|rows| !rows.is_empty())
+            || !regimens::has_medication_route(c)
+        {
+            return;
+        }
+        let needed = ids(c, "correctDeviceIds");
+        if !needed.is_empty()
+            && needed.len() == self.settled_devices.len()
+            && needed.iter().all(|id| self.settled_devices.contains(id))
+        {
+            self.devices = needed;
+            self.devices_confirmed = true;
+        }
     }
 
     pub(super) fn medication_missing(&self) -> Vec<&'static str> {
@@ -422,23 +474,12 @@ impl Game {
                 );
                 return Ok(());
             }
-            "drug" | "device" | "consult" if c["wardPlan"].is_object() => {
+            "drug" if c["wardPlan"].is_object() => return Err(WARD_DRUG_REDIRECT.into()),
+            "device" | "consult" if c["wardPlan"].is_object() => {
                 if p.ward_plan_complete() {
                     return Err("已完成留观处置".into());
                 }
                 match kind {
-                    "drug" => {
-                        if p.diagnosis.is_empty() || choices.is_empty() {
-                            return Err("请先诊断并选择药物".into());
-                        }
-                        p.ward_penalize(choices.len() as i32);
-                        self.emit(
-                            "change",
-                            Some(i),
-                            "普通用药不适用于本阶段，已扣分；留观用药请在留观处置中开具。".into(),
-                        );
-                        5
-                    }
                     "device" => {
                         if choices.is_empty() {
                             return Err("请选择仪器".into());
@@ -536,6 +577,7 @@ impl Game {
                     if choices.is_empty() || p.diagnosis.is_empty() {
                         return Err("请先诊断并选择药物".into());
                     }
+                    p.reuse_preconversion_monitoring();
                     p.drugs = choices;
                     p.drugs_confirmed = true;
                 } else {

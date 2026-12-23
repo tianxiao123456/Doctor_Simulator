@@ -400,22 +400,28 @@ fn fictional_huang_chunfeng_case_loads_and_scores_initial_monitoring() {
     assert_eq!(g.patients[0].settled_score, 25);
     assert_eq!(g.stats.correct_treatments, 0);
     let options = g.options(&g.patients[0]);
-    assert_eq!(options["treatment"]["canOrderDrug"], true);
+    assert_eq!(options["treatment"]["canOrderDrug"], false);
+    assert_eq!(options["treatment"]["drugBlockReason"], "ward_plan");
+    assert_eq!(options["drug"], json!([]));
     assert_eq!(options["treatment"]["canOrderDevice"], true);
     assert_eq!(options["treatment"]["canOrderConsult"], true);
-    for (kind, id) in [
-        ("drug", "sertraline"),
-        ("device", "defib"),
-        ("consult", "dermatology"),
-    ] {
+    let before = serde_json::to_value(&g).unwrap();
+    assert_eq!(
+        g.apply(&json!({"kind":"drug","i":0,"choices":["sertraline"]})),
+        Err(crate::clinical::WARD_DRUG_REDIRECT.into())
+    );
+    assert_eq!(serde_json::to_value(&g).unwrap(), before);
+    for (kind, id) in [("device", "defib"), ("consult", "dermatology")] {
         g.apply(&json!({"kind":kind,"i":0,"choices":[id]})).unwrap();
     }
-    assert_eq!(g.patients[0].ward_order_penalty, 9);
+    assert_eq!(g.patients[0].ward_order_penalty, 6);
     g.apply(&json!({"kind":"consult","i":0,"choices":["nephrology"]}))
         .unwrap();
     assert!(g.patients[0].consulted);
     assert_eq!(g.stats.correct_treatments, 0);
-    assert_eq!(g.patients[0].ward_order_penalty, 9);
+    assert_eq!(g.patients[0].ward_order_penalty, 6);
+    g.patients[0].ward_plan_due_at = g.now + 15;
+    assert_eq!(g.options(&g.patients[0])["treatment"]["drugBlockReason"], "ward_in_progress");
 }
 
 #[test]
@@ -2069,6 +2075,96 @@ fn care_game(case: usize) -> Game {
 }
 fn care_action(kind: &str, choices: V) -> V {
     json!({"kind":kind,"i":0,"choices":choices})
+}
+
+#[test]
+fn former_care_only_save_reuses_exactly_its_completed_monitoring() {
+    let case = all_cases()
+        .iter()
+        .position(|c| c["id"] == "ext_general_internal_abx_diarrhea")
+        .unwrap();
+    let mut legacy = care_game(case);
+    legacy.department = "general_internal".into();
+    let patient = &mut legacy.patients[0];
+    let c = patient.data();
+    patient.diagnosis = c["correctDiagnosisId"].as_str().unwrap().into();
+    patient.correct = Some(true);
+    patient.outcome = "partial".into();
+    patient.treatment_tier = "monitoring".into();
+    patient.stabilized = true;
+    patient.unstable = false;
+    patient.settled_score = 25;
+    patient.settled_devices = ids(c, "correctDeviceIds");
+    let action = care_action("drug", c["correctDrugIds"].clone());
+    let load = |g: &Game| Game::load(&serde_json::to_string(g).unwrap()).unwrap();
+
+    let mut exact = load(&legacy);
+    assert!(!exact.patients[0].devices_confirmed);
+    assert_eq!(exact.patients[0].settled_score, 25);
+    exact.apply(&action).unwrap();
+    assert_eq!(exact.patients[0].settled_score, 45);
+    assert_eq!(exact.patients[0].settled_devices, ids(c, "correctDeviceIds"));
+    assert_eq!(exact.stats.correct_treatments, 1);
+    assert!(exact.apply(&action).is_err());
+    assert_eq!(exact.stats.correct_treatments, 1);
+
+    let mut wrong = legacy.clone();
+    wrong.patients[0].settled_devices = vec!["bp_monitor".into()];
+    let mut wrong = load(&wrong);
+    wrong.apply(&action).unwrap();
+    assert!(wrong.patients[0].drugs_confirmed);
+    assert!(!wrong.patients[0].devices_confirmed);
+    assert_ne!(wrong.patients[0].outcome, "improved");
+    wrong.apply(&care_action("device", c["correctDeviceIds"].clone())).unwrap();
+    assert_eq!(wrong.patients[0].settled_score, 45);
+
+    legacy.patients[0].outcome = "improved".into();
+    legacy.patients[0].treatment_tier = "referral".into();
+    legacy.patients[0].settled_score = 45;
+    let mut completed = load(&legacy);
+    let before = serde_json::to_value(&completed).unwrap();
+    assert!(completed.apply(&action).is_err());
+    assert_eq!(serde_json::to_value(&completed).unwrap(), before);
+}
+
+#[test]
+fn ordinary_drug_availability_reports_the_current_blocker() {
+    let index = all_cases().iter().position(|c| c["id"] == "psy_anxiety_01").unwrap();
+    let mut g = care_game(index);
+    let reason = |g: &Game| g.options(&g.patients[0])["treatment"]["drugBlockReason"].clone();
+    assert_eq!(reason(&g), "prerequisites");
+    assert!(g
+        .apply(&care_action("drug", json!(["buspirone"])))
+        .unwrap_err()
+        .contains("开具诊断"));
+    let dx = g.patients[0].data()["correctDiagnosisId"].clone();
+    g.apply(&care_action("diagnosis", json!([dx]))).unwrap();
+    assert!(reason(&g).is_null());
+    assert_eq!(g.options(&g.patients[0])["treatment"]["canOrderDrug"], true);
+    let prior_dx = std::mem::replace(&mut g.patients[0].diagnosis, "missing-in-catalog".into());
+    assert_eq!(reason(&g), "no_options");
+    g.patients[0].diagnosis = prior_dx;
+    g.patients[0].surgery_until = g.now + 15;
+    assert_eq!(reason(&g), "surgery");
+    g.patients[0].surgery_until = 0;
+    g.patients[0].status = "examining".into();
+    assert_eq!(reason(&g), "inactive");
+    g.patients[0].status = "active".into();
+    g.patients[0].outcome = "improved".into();
+    assert_eq!(reason(&g), "completed");
+
+    let care_only_index = all_cases()
+        .iter()
+        .position(|c| c["id"] == "exp_psy_acute_delirium_hearing")
+        .unwrap();
+    let mut g = care_game(care_only_index);
+    assert_eq!(reason(&g), "no_route");
+    let before = serde_json::to_value(&g).unwrap();
+    assert!(g
+        .apply(&care_action("drug", json!(["buspirone"])))
+        .unwrap_err()
+        .contains("没有普通用药"));
+    assert_eq!(serde_json::to_value(&g).unwrap(), before);
 }
 
 #[test]
