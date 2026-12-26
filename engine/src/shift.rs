@@ -978,7 +978,7 @@ impl Game {
 
     pub(super) fn advance_for(&mut self, minutes: i32, activity: doctor::Activity) {
         let standby = matches!(activity, doctor::Activity::Standby);
-        if self.phase != "game" || (standby && self.overtime) {
+        if self.phase != "game" {
             return;
         }
         // Admission, expedited bed transfer, and transfer-out have already

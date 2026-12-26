@@ -59,6 +59,7 @@ jobs:
           NODE_PATH="$PWD/legacy/node_modules" node tests/clinical-feedback.cjs
           NODE_PATH="$PWD/legacy/node_modules" node tests/patient-status-browser.cjs
           NODE_PATH="$PWD/legacy/node_modules" node tests/tutorial.cjs
+          NODE_PATH="$PWD/legacy/node_modules" node tests/overtime-standby-browser.cjs
       - name: Run legacy browser end-to-end tests
         working-directory: legacy
         run: npm run test:e2e

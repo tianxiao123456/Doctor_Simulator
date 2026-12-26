@@ -548,9 +548,6 @@ impl Game {
                 self.finish(true);
             }
             "standby" => {
-                if self.overtime {
-                    return Err("抢救加班期间不可待命".into());
-                }
                 match a["minutes"].as_i64() {
                     Some(n @ (15 | 30 | 60)) => self.advance(n as i32, true),
                     _ => return Err("无效的待命时长".into()),

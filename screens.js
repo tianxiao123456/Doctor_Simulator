@@ -613,7 +613,7 @@ function tutorialStep() {
         const minutes = [15,30,60].find(n => Math.ceil(n * getDifficultyMultiplier(gameState.difficulty) / 5) * 5 >= due - snapshot.now) || 60;
         const waiting = p.status === 'waiting';
         step.mobileDrawer = 'close';
-        step.waitMinutes = !waiting && !gameState.rescueOvertime ? minutes : 0;
+        step.waitMinutes = !waiting ? minutes : 0;
         step.selector = step.waitMinutes && !isCompactViewport() ? '#btnStandby' + minutes : '#hudBottomDock';
         step.browse = true;
         step.pointerLabel = step.waitMinutes && !isCompactViewport() ? '待命' : '';
@@ -2019,9 +2019,9 @@ function renderGameHUD() {
     </div>
     <div class="hud-more-control" id="hudMoreControl">
       <div class="hud-more-menu ${mobileUIState.moreMenuOpen ? 'open' : ''}" id="hudMoreMenu" role="menu">
-        <button class="btn-secondary hud-menu-item" id="btnStandby15" role="menuitem" ${gameState.rescueOvertime ? 'disabled' : ''}>${t('hud.standby15')}</button>
-        <button class="btn-secondary hud-menu-item" id="btnStandby30" role="menuitem" ${gameState.rescueOvertime ? 'disabled' : ''}>${t('hud.standby30')}</button>
-        <button class="btn-secondary hud-menu-item" id="btnStandby60" role="menuitem" ${gameState.rescueOvertime ? 'disabled' : ''}>${t('hud.standby60')}</button>
+        <button class="btn-secondary hud-menu-item" id="btnStandby15" role="menuitem">${t('hud.standby15')}</button>
+        <button class="btn-secondary hud-menu-item" id="btnStandby30" role="menuitem">${t('hud.standby30')}</button>
+        <button class="btn-secondary hud-menu-item" id="btnStandby60" role="menuitem">${t('hud.standby60')}</button>
         <button class="btn-ghost hud-menu-item hud-menu-leave" id="btnMenuLeave" role="menuitem">${t('hud.leave')}</button>
       </div>
       <button class="mobile-more-trigger ${mobileUIState.moreMenuOpen ? 'open' : ''}" id="btnMobileMore" type="button" aria-label="更多操作（待命与离开）" aria-haspopup="menu" aria-expanded="${mobileUIState.moreMenuOpen ? 'true' : 'false'}">
