@@ -761,6 +761,7 @@ impl Game {
         p.critical = allow_critical && (m["currentCritical"] == true || p.severity >= 5);
         p.countdown = 0;
         if p.critical {
+            p.critical_rescue_extension_used = false;
             p.countdown = windows.for_case(p.data());
         } else {
             p.unstable = true;
@@ -1274,6 +1275,7 @@ impl Patient {
                 self.severity = 5;
                 self.complexity = (self.complexity - 12).clamp(-100, -91);
                 self.face = "F6".into();
+                self.critical_rescue_extension_used = false;
                 self.countdown = windows.for_case(c);
                 messages.push("已转为危重，需立即处理".to_owned());
             }

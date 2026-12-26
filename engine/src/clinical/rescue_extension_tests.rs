@@ -328,3 +328,109 @@ fn full_treatment_does_not_grant_again() {
     );
     assert!(!used(&g, 0));
 }
+
+#[test]
+fn extension_survives_save_and_reorder() {
+    let mut g = game(&[NMS, DELIRIUM], "hard");
+    order(&mut g, 0, "diagnosis").unwrap();
+    order(&mut g, 0, "drug").unwrap();
+    let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+    assert_eq!(
+        (g.now, g.patients[0].countdown, g.patients[1].countdown),
+        (1040, 45, 35)
+    );
+    assert!(used(&g, 0) && !used(&g, 1));
+    // An independent grant on the other patient must neither refresh nor consume this one.
+    let mut other = g.clone();
+    order(&mut other, 1, "diagnosis").unwrap();
+    order(&mut other, 1, "drug").unwrap();
+    assert_eq!(
+        (other.patients[0].countdown, other.patients[1].countdown),
+        (25, 25)
+    );
+    assert_eq!((notices(&other, 0), notices(&other, 1)), (1, 1));
+
+    submit(&mut g, 0, "diagnosis", json!(["heat_stroke"])).unwrap();
+    assert_eq!(g.patients[0].correct, Some(false));
+    order(&mut g, 0, "diagnosis").unwrap();
+    assert_eq!(g.patients[0].correct, Some(true));
+    order(&mut g, 0, "drug").unwrap();
+    assert_eq!(
+        (g.now, g.patients[0].countdown, g.patients[1].countdown),
+        (1070, 15, 5)
+    );
+    assert!(used(&g, 0) && !used(&g, 1));
+    assert_eq!((notices(&g, 0), notices(&g, 1)), (1, 0));
+}
+
+#[test]
+fn off_bed_service_and_handoff_preserve_the_same_rescue_episode() {
+    for (case, service, choice, status) in [
+        (NMS, "exam", "psych_mood", "examining"),
+        (
+            "exp_psy_acute_serotonin_clonus",
+            "care",
+            "choice_a",
+            "referring",
+        ),
+    ] {
+        let mut g = game(&[case], "normal");
+        order(&mut g, 0, "diagnosis").unwrap();
+        order(&mut g, 0, "drug").unwrap();
+        let start = g.now;
+        let bed = g.patients[0].slot.clone();
+        let remaining = g.patients[0].countdown;
+        assert_eq!(remaining, 70);
+        g.end = start + 2; // the real service deadline falls after handoff
+        submit(&mut g, 0, service, json!([choice])).unwrap();
+        assert_eq!((g.now, g.patients[0].status.as_str()), (start, status));
+        assert!(g.patients[0].slot.is_empty() && used(&g, 0));
+        let due = if service == "exam" {
+            g.patients[0].pending_exams[0].due_at
+        } else {
+            g.patients[0].pending_referral.as_ref().unwrap().due_at
+        };
+        assert!(due > g.end);
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, g.end);
+        assert!(g.exam_overtime && g.patients[0].exam_followthrough);
+        let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+        assert!(order(&mut g, 0, "drug").is_err());
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!((g.now, g.patients[0].status.as_str()), (due, "active"));
+        assert_eq!(g.patients[0].slot, bed);
+        assert_eq!(g.patients[0].countdown, remaining - (due - start));
+        assert!(used(&g, 0) && !g.patients[0].stabilized);
+        order(&mut g, 0, "drug").unwrap();
+        assert_eq!(g.patients[0].countdown, remaining - (due - start) - 5);
+        assert_eq!(notices(&g, 0), 1);
+    }
+}
+
+#[test]
+fn smart_wait_honors_extended_warning_and_exact_death_once() {
+    let mut g = game(&[NMS], "hard"); // 1020 + 55 native minutes + 10 earned
+    order(&mut g, 0, "diagnosis").unwrap();
+    order(&mut g, 0, "drug").unwrap();
+    g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+    assert_eq!(
+        (g.now, g.patients[0].countdown, g.stats.deaths),
+        (1065, 20, 0)
+    );
+    assert!(g
+        .notice_log
+        .iter()
+        .any(|n| n.patient == Some(0) && n.text.contains("剩余约 20 分钟")));
+    g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+    assert_eq!(
+        (g.now, g.patients[0].countdown, g.stats.deaths),
+        (1085, 0, 1)
+    );
+    let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+    assert!(order(&mut g, 0, "device").is_err());
+    assert_eq!(
+        (g.now, g.stats.deaths, g.patients[0].status.as_str()),
+        (1085, 1, "deceased")
+    );
+    assert_eq!(notices(&g, 0), 1);
+}
