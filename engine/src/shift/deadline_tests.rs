@@ -63,6 +63,7 @@ fn new_reviewed_drug_and_device_spawns_have_a_difficulty_rounded_floor() {
                 ordinary
             };
             assert_eq!(p.countdown, expected, "{difficulty} {}", c["id"]);
+            assert!(!p.critical_rescue_extension_used);
         }
     }
 }
@@ -108,13 +109,16 @@ fn both_order_sequences_from_each_authored_fresh_hell_case_succeed_once() {
 fn authentic_mid_visit_conversion_opens_window_only_after_threshold() {
     let mut g = spawn(case_index("card_ppcm_02"), "hell");
     assert!(!g.patients[0].critical);
+    g.patients[0].critical_rescue_extension_used = true; // previously spent, not a new episode yet
     let now = g.now;
     // Native progression is 28; Hell consumes two units per actual minute.
     g.advance_patients_to(now + 13, None);
     assert!(!g.patients[0].critical);
+    assert!(g.patients[0].critical_rescue_extension_used);
     g.advance_patients_to(now + 14, None);
     assert!(g.patients[0].critical);
     assert_eq!(g.patients[0].countdown, 55);
+    assert!(!g.patients[0].critical_rescue_extension_used);
     g.advance_patients_to(now + 20, None);
     assert_eq!(g.patients[0].countdown, 49);
 }
@@ -123,15 +127,18 @@ fn authentic_mid_visit_conversion_opens_window_only_after_threshold() {
 fn urgent_return_and_scheduled_followup_start_fresh_windows() {
     for urgent in [true, false] {
         let mut g = spawn(case_index(SHOCK), "hell");
+        command(&mut g, "diagnosis").unwrap();
+        command(&mut g, "device").unwrap();
         command(&mut g, "physical").unwrap();
         command(&mut g, "discharge").unwrap();
+        assert!(g.patients[0].critical_rescue_extension_used);
         let at = g.now + 5;
         // Use the actual discharge/monitor record; fix only its random scheduling decisions.
         let p = &mut g.patients[0];
         assert_eq!(p.status, "discharged");
         p.monitor["returnRoll"] = json!(if urgent { 0.0 } else { 1.0 });
         p.followup = at;
-        g.process_events(at, false, false);
+        g.process_events(at, false, false, false);
         let i = usize::from(!urgent);
         assert_eq!(g.stats.returns, i32::from(urgent));
         assert_eq!(g.patients.len(), 1 + i);
@@ -142,6 +149,15 @@ fn urgent_return_and_scheduled_followup_start_fresh_windows() {
             ("active", at, 55)
         );
         assert_eq!(returned.physical, urgent);
+        assert!(!returned.critical_rescue_extension_used);
+        if urgent {
+            // Same patient record, but the fresh monitored crisis may earn its own extension.
+            command(&mut g, "device").unwrap();
+            assert_eq!(g.patients[0].countdown, 50); // 55 + 10 - 15
+            assert!(g.patients[0].critical_rescue_extension_used);
+        } else {
+            assert!(g.patients[0].critical_rescue_extension_used); // the old visit is untouched
+        }
     }
 }
 
@@ -164,9 +180,16 @@ fn old_live_window_survives_reloads_reads_incorrect_corrections_and_pending_orde
     assert_eq!(g.patients[0].countdown, 20);
     command(&mut g, "device").unwrap();
     assert!(g.patients[0].devices_confirmed);
-    assert_eq!(g.patients[0].countdown, 5);
+    assert_eq!(g.patients[0].countdown, 15); // 20 + 10 rescue minutes - 15 for this order
+    assert!(g.patients[0].critical_rescue_extension_used);
     command(&mut g, "device").unwrap();
     assert_eq!(g.patients[0].status, "deceased");
+    assert_eq!(
+        g.notice_log.iter()
+            .filter(|n| n.patient == Some(0) && n.text.contains("抢救时间 +10"))
+            .count(),
+        1
+    );
     let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
     assert!(command(&mut g, "device").is_err());
     g.advance_patients_to(g.now + 10, None);
@@ -277,4 +300,56 @@ fn restored_stabilized_zero_countdown_is_not_an_expired_period() {
     assert!(restored.patients[0].stabilized);
     assert_eq!(restored.patients[0].countdown, 0);
     assert_eq!(restored.stats.deaths, 0);
+}
+
+#[test]
+fn only_fresh_critical_episode_resets_extension_after_wrong_surgery() {
+    for (stable, prior, remaining, used) in [
+        (true, 0, 40, false), // reviewed Hell base 55 minus the existing surgical penalty
+        (true, 4, 4, true), // stabilization alone is not proof the old clock stopped
+        (false, 40, 25, true),
+        (false, 4, 4, true),
+        (false, 0, 0, true),
+    ] {
+        let mut g = spawn(case_index(SHOCK), "hell");
+        command(&mut g, "diagnosis").unwrap();
+        command(&mut g, "device").unwrap();
+        if stable {
+            command(&mut g, "interview").unwrap();
+            command(&mut g, "drug").unwrap();
+        }
+        assert_eq!(g.patients[0].stabilized, stable);
+        assert!(g.patients[0].critical_rescue_extension_used);
+        g.apply(&json!({"i": 0, "kind": "surgery", "choices": ["rf_ablation"]}))
+            .unwrap();
+        // Include pending operations at a very short or already expired saved boundary.
+        g.patients[0].countdown = prior;
+        let due = g.patients[0].surgery_until;
+        g.process_events(due, false, false, false);
+        let p = &g.patients[0];
+        assert_eq!(g.stats.wrong_surgeries, 1);
+        assert!(!p.stabilized);
+        assert_eq!(
+            (p.countdown, p.critical_rescue_extension_used),
+            (remaining, used),
+            "stable={stable} prior={prior}"
+        );
+    }
+}
+
+#[test]
+fn monitored_return_without_a_free_critical_slot_does_not_refresh_extension() {
+    let mut g = spawn(case_index("psy_nms_01"), "normal");
+    command(&mut g, "diagnosis").unwrap();
+    command(&mut g, "drug").unwrap();
+    command(&mut g, "discharge").unwrap();
+    assert!(g.patients[0].critical_rescue_extension_used);
+    g.patients[0].monitor["returnRoll"] = json!(0.0);
+    g.spawn(case_index("psy_delirium_01")); // occupies the only normal psychiatry critical slot
+    let at = g.now + 5;
+    g.process_events(at, false, false, false);
+    let p = &g.patients[0];
+    assert_eq!((g.stats.returns, p.status.as_str()), (1, "active"));
+    assert!(!p.critical && p.countdown == 0 && p.critical_rescue_extension_used);
+    assert!(g.patients[1].critical && !g.patients[1].critical_rescue_extension_used);
 }

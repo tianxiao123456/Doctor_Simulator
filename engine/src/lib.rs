@@ -97,6 +97,8 @@ struct Patient {
     critical: bool,
     stabilized: bool,
     countdown: i32,
+    #[serde(default)]
+    critical_rescue_extension_used: bool,
     progression: f64,
     deterioration: f64,
     wait: i32,
@@ -547,10 +549,8 @@ impl Game {
                 }
                 self.finish(true);
             }
+            "standby_until_event" => self.standby_until_event()?,
             "standby" => {
-                if self.overtime {
-                    return Err("抢救加班期间不可待命".into());
-                }
                 match a["minutes"].as_i64() {
                     Some(n @ (15 | 30 | 60)) => self.advance(n as i32, true),
                     _ => return Err("无效的待命时长".into()),

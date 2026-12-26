@@ -82,7 +82,7 @@ async function run(browser,width,height){
             const due=away.pending_referral.due_at;
             await page.reload();await click('#btnContinue');await page.waitForSelector('[data-referring-patient]');
             assert.equal((await state()).pending_referral.due_at,due);
-            if(touch)await click('#btnMobileMore');await click('#btnStandby15');await settle();
+            if(touch)await click('#btnMobileMore');await click('#btnWait');await settle();
             assert.equal((await state()).status,'active');assert.equal(await row.count(),0);
             // Returning referral notices should reopen the correct patient's bed.
             const returnNotice=await page.evaluate(()=>gameState.notifications.find(n=>n.type==='referral'&&n.text.includes('已返回续诊'))?.id);

@@ -32,6 +32,7 @@ jobs:
         run: |
           node tests/cardiology-smoke.cjs
           node tests/medication-wasm.cjs
+          node tests/rescue-extension-wasm.cjs
           node tests/timing-wasm.cjs
           node tests/playtest-wasm.cjs
           node tests/catalog-treatment-feedback.cjs
@@ -57,8 +58,10 @@ jobs:
           NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
           NODE_PATH="$PWD/legacy/node_modules" node tests/medication.cjs
           NODE_PATH="$PWD/legacy/node_modules" node tests/clinical-feedback.cjs
+          NODE_PATH="$PWD/legacy/node_modules" node tests/rescue-extension-browser.cjs
           NODE_PATH="$PWD/legacy/node_modules" node tests/patient-status-browser.cjs
           NODE_PATH="$PWD/legacy/node_modules" node tests/tutorial.cjs
+          NODE_PATH="$PWD/legacy/node_modules" node tests/overtime-standby-browser.cjs
       - name: Run legacy browser end-to-end tests
         working-directory: legacy
         run: npm run test:e2e

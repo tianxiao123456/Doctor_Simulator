@@ -194,7 +194,7 @@ async function run(browser, width, height) {
         await settle();
         assert.equal((await state()).patient.status,'referring');
         if(touch)await click('#btnMobileMore');
-        await click('#btnStandby15');await settle();
+        await click('#btnWait');await settle();
         await click('[data-slot="'+(await state()).patient.slot+'"]');
         assert.equal((await state()).patient.treatment_tier,'referral');
 

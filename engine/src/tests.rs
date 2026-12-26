@@ -1184,7 +1184,10 @@ fn concurrent_exam_and_rescue_overtime_settle_independently() {
         .unwrap();
     g.advance(5, false); // 到达 1020，同时触发 exam_overtime 与 overtime
     assert!(g.exam_overtime && g.overtime);
-    assert!(g.apply(&json!({"kind":"standby","minutes":15})).is_err());
+    let before = g.patients[1].countdown;
+    g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
+    assert_eq!(g.now, 1035);
+    assert_eq!(g.patients[1].countdown, before - 15);
 
     // 检查完成后患者 0 返回并离院，此时不应提前交班，因患者 1 仍在抢救
     g.advance(20, false);
@@ -1209,7 +1212,7 @@ fn concurrent_exam_and_rescue_overtime_settle_independently() {
     g.apply(&json!({"kind":"exam","i":0,"choices":["tsh"]}))
         .unwrap();
     g.advance(5, false);
-    g.advance(60, false); // 到 1080 结算抢救加班
+    g.apply(&json!({"kind":"standby","minutes":60})).unwrap(); // 到 1080 结算抢救加班
     assert!(!g.overtime);
     assert!(g.overtime_settled);
     assert_eq!(g.stats.unstable_prognosis, 1);
@@ -1219,6 +1222,53 @@ fn concurrent_exam_and_rescue_overtime_settle_independently() {
     assert!(g.apply(&json!({"kind":"standby","minutes":15})).is_ok());
     // 检查患者离院后正常交班
     g.apply(&json!({"kind":"discharge","i":0})).unwrap();
+    assert_eq!(g.phase, "handoff");
+}
+
+#[test]
+fn rescue_overtime_standby_respects_countdown_and_cap() {
+    for minutes in [15, 30, 60] {
+        let mut g = Game {
+            phase: "game".into(),
+            now: 1015,
+            end: 1020,
+            critical_enabled: true,
+            next_arrival: 2000,
+            ..Game::default()
+        };
+        g.spawn(1);
+        g.patients[0].countdown = 200;
+        g.advance(5, false);
+        assert!(g.overtime);
+        let before = g.patients[0].countdown;
+        g.apply(&json!({"kind":"standby","minutes":minutes})).unwrap();
+        assert_eq!(g.now, 1020 + minutes);
+        assert_eq!(g.patients[0].countdown, before - minutes);
+        assert_eq!(g.patients.len(), 1);
+        if minutes < 60 {
+            assert!(g.overtime);
+            assert_eq!(g.phase, "game");
+            g.apply(&json!({"kind":"standby","minutes":60})).unwrap();
+            assert_eq!(g.now, 1080);
+        }
+        assert_eq!(g.phase, "handoff");
+        assert_eq!(g.stats.unstable_prognosis, 1);
+    }
+}
+
+#[test]
+fn rescue_overtime_standby_does_not_pause_critical_death() {
+    let mut g = Game {
+        phase: "game".into(), now: 1015, end: 1020,
+        critical_enabled: true, next_arrival: 2000, ..Game::default()
+    };
+    g.spawn(1);
+    g.patients[0].countdown = 10;
+    g.advance(5, false);
+    assert!(g.overtime);
+    g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
+    assert_eq!(g.patients[0].status, "deceased");
+    assert_eq!(g.stats.deaths, 1);
     assert_eq!(g.phase, "handoff");
 }
 

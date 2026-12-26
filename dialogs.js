@@ -750,9 +750,9 @@ function openDoctorModal() {
                 </div>`).join('')}
             </div>
             <div class="doctor-effects"><span>精力耗时 ×${(snapshot.effects.timeTenths/10).toFixed(1)}</span><span>经济 ×${(snapshot.effects.incomeTenths/10).toFixed(1)}</span><span>病历遮挡 ${snapshot.effects.mask}%</span></div>
-            <p class="doctor-note">压力达到 100 时本班失败。待命可缓解压力，恢复精力、专注和士气。</p>
+            <p class="doctor-note">压力达到 100 时本班失败。等待可缓解压力，恢复精力、专注和士气。</p>
             <details class="doctor-rules"><summary>状态变化</summary>
-                <p>正确诊断减压 2，专注与士气各恢复 2。误诊增加 3–5 点压力，精力、专注与士气各减少 1–3 点。每待命 15 分钟，压力减少 3，精力和专注各恢复 3，士气恢复 3；夜班工作每 10 分钟额外增加 1 点压力并消耗 1 点精力。</p>
+                <p>正确诊断减压 2，专注与士气各恢复 2。误诊增加 3–5 点压力，精力、专注与士气各减少 1–3 点。每实际等待满 5 分钟，压力减少 1，精力、专注和士气各恢复 1；夜班工作每 10 分钟额外增加 1 点压力并消耗 1 点精力。</p>
                 <p>专注低于 60 时病历开始模糊。精力和熟练只影响新开的检查。每 7 班（第 1、8 班开始）重置四项状态，同周内跨班保留。</p>
             </details>
             <section class="doctor-ledger">
