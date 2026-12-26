@@ -131,7 +131,7 @@ fn urgent_return_and_scheduled_followup_start_fresh_windows() {
         assert_eq!(p.status, "discharged");
         p.monitor["returnRoll"] = json!(if urgent { 0.0 } else { 1.0 });
         p.followup = at;
-        g.process_events(at, false, false);
+        g.process_events(at, false, false, false);
         let i = usize::from(!urgent);
         assert_eq!(g.stats.returns, i32::from(urgent));
         assert_eq!(g.patients.len(), 1 + i);

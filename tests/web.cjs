@@ -109,7 +109,7 @@ async function run(browser, width, height, errors) {
     };
     const standby = async () => {
         await more();
-        await click('#btnStandby30');
+        await click('#btnWait');
         await settle();
     };
     try {
@@ -368,7 +368,7 @@ async function checkCardiology(browser, errors) {
         assert.equal(pending.exams.length,0);
         for (let i=0; i<5 && await page.evaluate(() =>
             ['examining','waiting'].includes(snapshot.patients[0]?.status)); i++) {
-            await click('#btnStandby30');
+            await click('#btnWait');
             await settle();
         }
         const returned = await page.evaluate(() => snapshot.patients[0]);

@@ -547,6 +547,7 @@ impl Game {
                 }
                 self.finish(true);
             }
+            "standby_until_event" => self.standby_until_event()?,
             "standby" => {
                 match a["minutes"].as_i64() {
                     Some(n @ (15 | 30 | 60)) => self.advance(n as i32, true),

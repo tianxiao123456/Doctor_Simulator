@@ -51,6 +51,17 @@ fn referral_leaves_now_returns_at_deadline_and_awards_only_once_after_reload() {
     assert_eq!(g.stats.correct_treatments, 1);
 }
 #[test]
+fn smart_wait_returns_referral_at_actual_deadline() {
+    let mut g = game();
+    order(&mut g, "assessment").unwrap();
+    let due = g.patients[0].pending_referral.as_ref().unwrap().due_at;
+    g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+    assert_eq!(g.now, due);
+    assert_eq!(g.patients[0].status, "active");
+    assert_eq!(g.stats.correct_treatments, 1);
+}
+
+#[test]
 fn wrong_referral_waits_and_can_be_retried_after_return() {
     let mut g = game();
     order(&mut g, "choice_a").unwrap();

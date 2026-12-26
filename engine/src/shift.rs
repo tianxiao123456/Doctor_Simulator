@@ -494,7 +494,7 @@ impl Game {
         }
     }
 
-    fn process_events(&mut self, end: i32, standby: bool, work: bool) {
+    fn process_events(&mut self, end: i32, standby: bool, work: bool, interrupt_on_event: bool) {
         enum Event {
             Handoff,
             Rest,
@@ -527,7 +527,6 @@ impl Game {
         }
         if self.next_arrival > 0 && self.next_arrival <= end {
             events.push((self.next_arrival, Event::Arrival));
-            self.next_arrival = 0;
         }
         for (i, p) in self.patients.iter().enumerate() {
             let times: std::collections::BTreeSet<_> = p
@@ -569,13 +568,30 @@ impl Game {
         }
         events.sort_by_key(|e| e.0);
         let mut schedule = false;
+        let mut interrupted = false;
         for (due, event) in events {
             // Old saves can contain overdue events. Settle them in their original order
             // at the current clock, without rewinding or aging the same minutes twice.
             let at = due.max(self.now);
-            self.advance_patients_to(at, work_from);
+            // An interrupted wait must still settle every event at this minute.
+            // Later events remain pending, including a scheduled walk-in.
+            if !interrupted {
+                interrupted = self.advance_patients_to_inner(at, work_from, interrupt_on_event);
+            }
             if self.phase != "game" {
                 return;
+            }
+            if interrupted && at > self.now {
+                // The synthetic end-of-action monitoring event must use the
+                // shortened wait, not disappear with the unused tail of time.
+                // Each discharged patient has exactly one monitor event.
+                if let Event::Monitor(i) = event {
+                    if !self.exam_overtime {
+                        self.tick_discharged(i, self.now - start);
+                        self.try_followup(i);
+                    }
+                }
+                continue;
             }
             match event {
                 Event::Handoff => {
@@ -586,29 +602,66 @@ impl Game {
                 }
                 Event::Rest => self.doctor.elapse(5, doctor::Activity::Standby),
                 Event::Arrival => {
+                    self.next_arrival = 0;
                     if !self.overtime && at < self.end {
+                        let count = self.patients.len();
                         self.arrival();
+                        interrupted |= interrupt_on_event && self.patients.len() > count;
                         schedule = !self.exam_overtime;
                     }
                 }
-                Event::Surgery(i) => self.settle_surgery(i),
-                Event::WardPlan(i) => self.settle_ward_plan(i),
-                Event::Exams(i) => self.settle_exams(i, due),
-                Event::Referral(i) => self.settle_referral(i),
-                Event::Followup(i) => self.try_followup(i),
+                Event::Surgery(i) => {
+                    let pending = self.patients[i].status == "active" && self.patients[i].surgery_until > 0;
+                    self.settle_surgery(i);
+                    interrupted |= interrupt_on_event && pending;
+                }
+                Event::WardPlan(i) => {
+                    let pending = self.patients[i].status == "active" && self.patients[i].ward_plan_due_at > 0;
+                    self.settle_ward_plan(i);
+                    interrupted |= interrupt_on_event && pending;
+                }
+                Event::Exams(i) => {
+                    let examining = self.patients[i].status == "examining";
+                    self.settle_exams(i, due);
+                    let p = &self.patients[i];
+                    interrupted |= interrupt_on_event && examining && p.pending_exams.is_empty()
+                        && matches!(p.status.as_str(), "active" | "waiting");
+                }
+                Event::Referral(i) => {
+                    let referring = self.patients[i].status == "referring" && self.patients[i].pending_referral.is_some();
+                    self.settle_referral(i);
+                    let p = &self.patients[i];
+                    interrupted |= interrupt_on_event && referring && matches!(p.status.as_str(), "active" | "waiting");
+                }
+                Event::Followup(i) => {
+                    let count = self.patients.len();
+                    self.try_followup(i);
+                    interrupted |= interrupt_on_event && self.patients.len() > count;
+                }
                 Event::Monitor(i) if !self.exam_overtime => {
+                    let count = self.patients.len();
+                    let discharged = self.patients[i].status == "discharged";
                     self.tick_discharged(i, at - start);
                     self.try_followup(i);
+                    interrupted |= interrupt_on_event && (self.patients.len() > count
+                        || (discharged && matches!(self.patients[i].status.as_str(), "active" | "waiting")));
                 }
                 Event::Monitor(_) => {}
                 Event::PressureCheckpoint => {
                     if self.occupied_critical_slots() < 2 {
+                        let count = self.patients.len();
                         self.critical_arrival();
+                        interrupted |= interrupt_on_event && self.patients.len() > count;
                     }
                 }
             }
         }
-        self.advance_patients_to(end, work_from);
+        if !interrupted {
+            interrupted = self.advance_patients_to_inner(end, work_from, interrupt_on_event);
+        }
+        if interrupted && self.phase == "game" {
+            self.notify(format!("等待结束：已等待 {} 分钟，有新的接诊事件", self.now - start));
+        }
         if schedule && self.phase == "game" && self.now < self.end {
             self.schedule_arrival()
         }
@@ -780,7 +833,14 @@ impl Game {
     // The clinical clock runs in actual game minutes. A minute finishes before
     // any results due on its boundary. Surgery and newly opened critical windows
     // therefore never inherit time that elapsed in the preceding state.
+    #[cfg(test)]
     fn advance_patients_to(&mut self, end: i32, work_from: Option<i32>) {
+        self.advance_patients_to_inner(end, work_from, false);
+    }
+
+    // Stop only after completing the minute for every patient. A result or
+    // arrival later than that time must not be dispatched early by the caller.
+    fn advance_patients_to_inner(&mut self, end: i32, work_from: Option<i32>, interrupt: bool) -> bool {
         let rate = match self.difficulty.as_str() {
             "easy" => 0.5,
             "hard" => 1.5,
@@ -806,6 +866,8 @@ impl Game {
             // frees a place for the next minute, not retroactively for this one.
             let mut free = self.remaining_critical_slots();
             let mut freed_bed = false;
+            let mut newly_critical = false;
+            let mut critical_warning = false;
             for i in 0..self.patients.len() {
                 let p = &mut self.patients[i];
                 if self.now <= p.spawn {
@@ -825,12 +887,17 @@ impl Game {
                     continue;
                 }
                 let was_critical = p.critical;
+                let old_countdown = p.countdown;
                 let mut messages = Vec::new();
                 p.progress_minute(rate, &windows, free != Some(0), &mut messages);
                 if !was_critical && p.critical {
+                    newly_critical = true;
                     if let Some(slots) = &mut free {
                         *slots -= 1;
                     }
+                }
+                if was_critical && !p.stabilized && old_countdown > 20 && p.countdown <= 20 {
+                    critical_warning = true;
                 }
                 if p.status == "deceased" {
                     p.pending_exams.clear();
@@ -853,15 +920,19 @@ impl Game {
                 || (self.mode != "endless" && self.stats.deaths >= 2)
             {
                 self.phase = "fail".into();
-                return;
+                return false;
             }
             if self.check_stress() {
-                return;
+                return false;
             }
             if freed_bed {
                 self.assign_waiting();
             }
+            if interrupt && (newly_critical || critical_warning || freed_bed) {
+                return true;
+            }
         }
+        false
     }
 
     // The random chance to leave is per action. Waiting minutes are tracked
@@ -976,7 +1047,43 @@ impl Game {
         false
     }
 
+    // Wait to the next actual event, not a fixed duration. Normal shifts
+    // stop no later than handoff, rescue overtime at its existing cap, and
+    // extension-only followthrough has a finite horizon of outstanding work.
+    pub(super) fn standby_until_event(&mut self) -> Result<(), String> {
+        let target = if self.overtime {
+            self.end.saturating_add(60)
+        } else if self.exam_overtime {
+            let mut horizon = self.now;
+            for p in &self.patients {
+                for due in p.pending_exams.iter().map(|e| e.due_at)
+                    .chain(p.pending_referral.iter().map(|r| r.due_at))
+                    .chain([p.ward_plan_due_at, p.surgery_until]) {
+                    if due > 0 { horizon = horizon.max(due); }
+                }
+                if p.critical && !p.stabilized && p.countdown > 0
+                    && (matches!(p.status.as_str(), "active" | "examining" | "referring") || p.referral_returning) {
+                    horizon = horizon.max(self.now.saturating_add(p.countdown));
+                }
+            }
+            let pending = self.patients.iter().any(|p| !p.pending_exams.is_empty()
+                || p.pending_referral.is_some() || p.ward_plan_due_at > 0 || p.surgery_until > 0);
+            if horizon == self.now && !pending {
+                return Err("暂无可等待的事件，请先处理当前患者或腾出床位".into());
+            }
+            horizon
+        } else {
+            self.end
+        };
+        self.advance_to(target, doctor::Activity::Standby, true);
+        Ok(())
+    }
+
     pub(super) fn advance_for(&mut self, minutes: i32, activity: doctor::Activity) {
+        self.advance_to(self.now.saturating_add(self.minutes(minutes)), activity, false);
+    }
+
+    fn advance_to(&mut self, requested_target: i32, activity: doctor::Activity, interrupt_on_event: bool) {
         let standby = matches!(activity, doctor::Activity::Standby);
         if self.phase != "game" {
             return;
@@ -992,10 +1099,7 @@ impl Game {
         } else {
             self.end
         };
-        let target = old
-            .saturating_add(self.minutes(minutes))
-            .min(limit)
-            .max(old);
+        let target = requested_target.min(limit).max(old);
         let before = self.overtime;
         let work = matches!(activity, doctor::Activity::Work);
         // Diagnosis adjusts the doctor once when submitted. Work/rest, unlike
@@ -1004,10 +1108,10 @@ impl Game {
             self.doctor.elapse(target - old, activity);
         }
         if self.check_stress() {
-            self.now = target;
+            if !interrupt_on_event { self.now = target; }
             return;
         }
-        self.process_events(target, standby, work);
+        self.process_events(target, standby, work, interrupt_on_event);
         if self.phase != "game" {
             self.refresh_rating();
             return;
@@ -1245,6 +1349,189 @@ mod tests {
             })
             .collect();
         g
+    }
+
+    #[test]
+    fn smart_standby_waits_past_fifteen_for_final_report_not_intermediate() {
+        let mut g = examining(90, &[("cbc", 3), ("tsh", 27)]);
+        let mut second = g.patients[0].clone();
+        second.critical = false;
+        second.pending_exams = vec![PendingExam { id: "glu".into(), due_at: 509 }];
+        g.patients.push(second);
+        g.next_arrival = 508;
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 507, "pause at the first completed patient batch");
+        assert_eq!(g.patients[0].status, "active");
+        assert_eq!(g.patients[0].countdown, 63);
+        assert_eq!(g.patients[0].exams.len(), 2);
+        assert_eq!(g.patients[1].status, "examining");
+        assert_eq!(g.next_arrival, 508, "later arrival was not consumed");
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 508);
+        assert!(g.patients.len() > 2, "scheduled arrival interrupts smart wait");
+        assert_eq!(g.patients[1].status, "examining");
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 509);
+        assert_eq!(g.patients[1].status, "active");
+        assert_eq!(g.patients[0].countdown, 61);
+    }
+
+    #[test]
+    fn smart_standby_settles_all_same_minute_returns_and_death_still_wins() {
+        let mut g = examining(7, &[("tsh", 7)]);
+        let mut survivor = g.patients[0].clone();
+        survivor.critical = false;
+        survivor.countdown = 0;
+        let mut another = survivor.clone();
+        another.pending_exams[0].id = "cbc".into();
+        g.patients.extend([survivor, another]);
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 487);
+        assert_eq!(g.patients[0].status, "deceased");
+        assert!(g.patients[0].exams.is_empty());
+        assert_eq!(g.patients[1].status, "active");
+        assert_eq!(g.patients[2].status, "active");
+        assert_eq!(g.stats.deaths, 1);
+    }
+
+    #[test]
+    fn smart_standby_ages_discharge_monitor_only_for_elapsed_minutes() {
+        let mut g = examining(90, &[("tsh", 3)]);
+        g.patients[0].critical = false;
+        g.spawn(0);
+        let p = &mut g.patients[1];
+        p.status = "discharged".into();
+        p.slot.clear();
+        p.monitor = json!({"active":true,"dischargedAt":480,"windowMinutes":5,"shouldDeteriorate":false});
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 483);
+        assert_eq!(g.patients[1].monitor["elapsedMinutes"], 3);
+        g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
+        assert_eq!(g.patients[1].monitor["elapsedMinutes"], 5);
+    }
+
+    #[test]
+    fn smart_standby_stops_on_actual_death_without_consuming_future_report() {
+        let mut g = examining(3, &[("tsh", 7)]);
+        let mut survivor = g.patients[0].clone();
+        survivor.critical = false;
+        survivor.pending_exams[0].due_at = 491;
+        g.patients.push(survivor);
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 483);
+        assert_eq!(g.patients[0].status, "deceased");
+        assert_eq!(g.patients[1].status, "examining");
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 491);
+        assert_eq!(g.patients[1].status, "active");
+    }
+
+    #[test]
+    fn smart_standby_full_beds_stops_at_report_and_at_actual_return() {
+        let mut g = examining(90, &[("tsh", 3)]);
+        g.patients[0].critical = false;
+        g.patients[0].exam_from_ward = false;
+        let mut filler = g.patients[0].clone();
+        filler.pending_exams.clear();
+        filler.status = "active".into();
+        filler.stabilized = true;
+        for i in 1..=g.outpatient_capacity() {
+            filler.slot = format!("op-{i:02}");
+            g.patients.push(filler.clone());
+        }
+        g.patients[1].critical = true;
+        g.patients[1].stabilized = false;
+        g.patients[1].countdown = 7;
+        g.next_arrival = 488;
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 483);
+        assert_eq!(g.patients[0].status, "waiting");
+        assert!(g.patients[0].exam_returning);
+        assert!(g.patients[0].pending_exams.is_empty());
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 487);
+        assert_eq!(g.patients[0].status, "active");
+        assert_eq!(g.next_arrival, 488);
+    }
+
+    #[test]
+    fn smart_standby_stops_on_critical_warning_before_deadline() {
+        let mut g = day();
+        g.spawn(1);
+        g.patients[0].countdown = 25;
+        g.next_arrival = 510;
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 485);
+        assert_eq!(g.patients[0].countdown, 20);
+        assert_eq!(g.patients[0].status, "active");
+        assert_eq!(g.next_arrival, 510);
+    }
+
+    #[test]
+    fn smart_standby_stops_on_arrival_even_without_exams() {
+        let mut g = day();
+        g.next_arrival = 517;
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 517);
+        assert_eq!(g.patients.len(), 1);
+        assert!(g.next_arrival > 517);
+    }
+
+    #[test]
+    fn smart_standby_keeps_fixed_options_and_rescue_cap() {
+        let mut g = examining(100, &[("tsh", 7)]);
+        g.patients[0].critical = false;
+        g.apply(&json!({"kind":"standby","minutes":30})).unwrap();
+        assert_eq!(g.now, 510);
+        assert_eq!(g.patients[0].status, "active");
+        let mut g = day();
+        g.now = g.end;
+        g.overtime = true;
+        g.spawn(1);
+        g.patients[0].countdown = 200;
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 1080);
+        assert_eq!(g.patients[0].countdown, 140);
+        assert_eq!(g.phase, "handoff");
+    }
+
+    #[test]
+    fn smart_standby_stops_at_surgery_or_ward_plan_completion() {
+        let mut g = day();
+        g.spawn(1);
+        g.patients[0].countdown = 100;
+        g.patients[0].surgery_until = 523;
+        g.patients[0].surgery_id = "test_wrong_operation".into();
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 523);
+        assert_eq!(g.patients[0].surgery_until, 0);
+        assert_eq!(g.stats.wrong_surgeries, 1);
+        let mut g = day();
+        let case = cases().iter().position(|c| c["wardPlan"].is_object()).unwrap();
+        g.spawn(case);
+        let p = &mut g.patients[0];
+        p.slot = "wd-01".into();
+        p.critical = false;
+        p.ward_plan_due_at = 506;
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 506);
+        assert_eq!(g.patients[0].ward_plan_due_at, 0);
+        assert!(g.patients[0].ward_plan_result.is_object());
+    }
+
+    #[test]
+    fn smart_standby_handles_exam_overtime_and_no_actionable_event() {
+        let mut g = examining(90, &[("tsh", 25)]);
+        g.patients[0].critical = false;
+        g.end = g.now;
+        g.exam_overtime = true;
+        g.patients[0].exam_followthrough = true;
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+        assert_eq!(g.now, 505);
+        assert_eq!(g.patients[0].status, "active");
+        assert!(g.exam_overtime);
+        assert!(g.apply(&json!({"kind":"standby_until_event"})).is_err());
+        assert_eq!(g.now, 505);
     }
 
     #[test]

@@ -60,7 +60,7 @@ const TUTORIAL_STEPS = [
         selector:'.game-header', mobileDrawer:'close',
         bodyHtml:tutorialBullets(
             '白班 <strong>08:00–17:00</strong>，夜班 <strong>17:00–次日 08:00</strong>。危重患者尚未稳定时可能加班。',
-            '查体、诊断、治疗和待命都会推进时间。开检查或转介不跳时，到点完成，患者有空床后返回。')
+            '查体、诊断、治疗和等待都会推进时间。开检查或转介不跳时，到点完成，患者有空床后返回。')
     },
     {
         id:'select_patient', headline:'接诊患者', subtitle:'点亮床位卡片，查看第一位病人',
@@ -117,10 +117,10 @@ const TUTORIAL_STEPS = [
             '病情稳定后，门诊点「结束诊断」，病房点「办理出院」。离院后 5 分钟内仍可能恶化返院。')
     },
     {
-        id:'bottom_dock', headline:'当班评分与待命', subtitle:'盯紧评分条，空档点待命回状态',
+        id:'bottom_dock', headline:'当班评分与等待', subtitle:'盯紧评分条，空档等待下一事件',
         selector:'#hudBottomDock', mobileDrawer:'close',
         bodyHtml:tutorialBullets('当班评分条反映接诊表现与在院负荷，指针越靠左越好。',
-            '待命 15、30 或 60 分钟，等检查回报并恢复状态。窄屏点右下角 <code>⋯</code> 展开，留意危重倒计时。')
+            '点击「等待」推进至下一接诊事件（检查、转介、手术或新患者到来等），并按实际经过时间恢复状态。窄屏点右下角 <code>⋯</code> 展开。')
     },
     {
         id:'doctor_skills', headline:'技能升级', mobileDrawer:'close', selector:'#btnDoctor',
@@ -609,17 +609,15 @@ function tutorialStep() {
     }
     if (!['make_diagnosis','core_treatment'].includes(step.id)) return step;
     if (p && (p.status === 'referring' || p.status === 'examining' || p.ward_plan_due_at > 0 || p.status === 'waiting')) {
-        const due = Math.max(p.pending_referral?.due_at || 0, p.ward_plan_due_at, ...p.pending_exams.map(item => item.due_at));
-        const minutes = [15,30,60].find(n => Math.ceil(n * getDifficultyMultiplier(gameState.difficulty) / 5) * 5 >= due - snapshot.now) || 60;
         const waiting = p.status === 'waiting';
         step.mobileDrawer = 'close';
-        step.waitMinutes = !waiting ? minutes : 0;
-        step.selector = step.waitMinutes && !isCompactViewport() ? '#btnStandby' + minutes : '#hudBottomDock';
+        step.canWait = !waiting;
+        step.selector = step.canWait && !isCompactViewport() ? '#btnWait' : '#hudBottomDock';
         step.browse = true;
-        step.pointerLabel = step.waitMinutes && !isCompactViewport() ? '待命' : '';
-        step.interactive = Boolean(step.waitMinutes) && !isCompactViewport();
+        step.pointerLabel = step.canWait && !isCompactViewport() ? '等待' : '';
+        step.interactive = Boolean(step.canWait) && !isCompactViewport();
         step.taskPrompt = waiting ? '报告已回，患者在等空床。可点「下一步」跳过，腾出床位后再接诊。'
-            : `${p.name}正在${p.pending_referral ? '转介评估' : p.ward_plan_due_at ? '接受留观处置' : '检查'}。可先待命等回报，或点「下一步」跳过本步实操。`;
+            : `${p.name}正在${p.pending_referral ? '转介评估' : p.ward_plan_due_at ? '接受留观处置' : '检查'}。可先等待回报，或点「下一步」跳过本步实操。`;
     } else if (!p || p.status !== 'active' || p.inSurgery) {
         step.browse = true;
         step.selector = null;
@@ -648,7 +646,7 @@ function tutorialStep() {
             step.browse = true;
             step.selector = null;
             step.taskPrompt = p.outcome === 'improved' ? '已完成有效治疗，可点「下一步」。'
-                : '暂无可用药械。可先待命等检查回报，或点「下一步」跳过本步实操。';
+                : '暂无可用药械。可先等待检查回报，或点「下一步」跳过本步实操。';
         }
     }
     return step;
@@ -664,7 +662,7 @@ function tutorialActionComplete(action, before) {
         } else renderTutorialStep();
         return;
     }
-    if (step.id === 'make_diagnosis' && (action.kind === 'standby' || action.kind === 'diagnosis' && !p?.correct)) {
+    if (step.id === 'make_diagnosis' && (['standby','standby_until_event'].includes(action.kind) || action.kind === 'diagnosis' && !p?.correct)) {
         renderTutorialStep();
         return;
     }
@@ -957,7 +955,7 @@ function renderTutorialStep() {
             </div>
             <h3 class="tutorial-popover-title"><span class="tutorial-popover-headline">${escapeHtml(step.headline)}</span>
                 <span class="tutorial-popover-subtitle">${escapeHtml(step.subtitle)}</span></h3>
-            <div class="tutorial-popover-body">${taskBannerHtml}${step.waitMinutes ? `<button type="button" class="btn-secondary" id="btnTutorialWait">待命 ${step.waitMinutes} 分钟</button>` : ''}${bodyContent}</div>
+            <div class="tutorial-popover-body">${taskBannerHtml}${step.canWait ? `<button type="button" class="btn-secondary" id="btnTutorialWait">${t('hud.wait')}</button>` : ''}${bodyContent}</div>
             <div class="tutorial-popover-actions">
                 <button type="button" class="btn-ghost tutorial-skip-btn" id="btnTutorialSkip">跳过教程</button>
                 <div class="tutorial-nav-group">
@@ -967,7 +965,7 @@ function renderTutorialStep() {
             </div>
         </div>`;
 
-    document.getElementById('btnTutorialWait')?.addEventListener('click', () => dispatch({kind:'standby',minutes:step.waitMinutes}));
+    document.getElementById('btnTutorialWait')?.addEventListener('click', () => dispatch({kind:'standby_until_event'}));
     document.getElementById('btnTutorialSkip')?.addEventListener('click', () => closeTutorialOverlay());
     document.getElementById('btnTutorialPrev')?.addEventListener('click', () => {
         tutorialState.stepIndex = Math.max(0, tutorialState.stepIndex - 1);
@@ -2019,12 +2017,10 @@ function renderGameHUD() {
     </div>
     <div class="hud-more-control" id="hudMoreControl">
       <div class="hud-more-menu ${mobileUIState.moreMenuOpen ? 'open' : ''}" id="hudMoreMenu" role="menu">
-        <button class="btn-secondary hud-menu-item" id="btnStandby15" role="menuitem">${t('hud.standby15')}</button>
-        <button class="btn-secondary hud-menu-item" id="btnStandby30" role="menuitem">${t('hud.standby30')}</button>
-        <button class="btn-secondary hud-menu-item" id="btnStandby60" role="menuitem">${t('hud.standby60')}</button>
+        <button class="btn-secondary hud-menu-item" id="btnWait" role="menuitem">${t('hud.wait')}</button>
         <button class="btn-ghost hud-menu-item hud-menu-leave" id="btnMenuLeave" role="menuitem">${t('hud.leave')}</button>
       </div>
-      <button class="mobile-more-trigger ${mobileUIState.moreMenuOpen ? 'open' : ''}" id="btnMobileMore" type="button" aria-label="更多操作（待命与离开）" aria-haspopup="menu" aria-expanded="${mobileUIState.moreMenuOpen ? 'true' : 'false'}">
+      <button class="mobile-more-trigger ${mobileUIState.moreMenuOpen ? 'open' : ''}" id="btnMobileMore" type="button" aria-label="更多操作（等待与离开）" aria-haspopup="menu" aria-expanded="${mobileUIState.moreMenuOpen ? 'true' : 'false'}">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
           <circle cx="5" cy="12" r="2.2"></circle>
           <circle cx="12" cy="12" r="2.2"></circle>
@@ -2169,12 +2165,10 @@ function renderGameHUD() {
             setMobileMoreMenuOpen(!mobileUIState.moreMenuOpen);
         });
     }
-    for (const minutes of [15,30,60]) {
-        document.getElementById('btnStandby' + minutes).addEventListener('click', () => {
-            setMobileMoreMenuOpen(false);
-            dispatch({kind:'standby', minutes});
-        });
-    }
+    document.getElementById('btnWait').addEventListener('click', () => {
+        setMobileMoreMenuOpen(false);
+        dispatch({kind:'standby_until_event'});
+    });
     document.getElementById('btnMenuLeave').addEventListener('click', () => {
         setMobileMoreMenuOpen(false);
         showModal('离开值班', '返回主菜单后可以继续本班。提前离岗将直接结算，本班不计入通关。', [
