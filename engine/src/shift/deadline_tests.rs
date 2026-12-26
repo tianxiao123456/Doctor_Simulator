@@ -164,9 +164,16 @@ fn old_live_window_survives_reloads_reads_incorrect_corrections_and_pending_orde
     assert_eq!(g.patients[0].countdown, 20);
     command(&mut g, "device").unwrap();
     assert!(g.patients[0].devices_confirmed);
-    assert_eq!(g.patients[0].countdown, 5);
+    assert_eq!(g.patients[0].countdown, 15); // 20 + 10 rescue minutes - 15 for this order
+    assert!(g.patients[0].critical_rescue_extension_used);
     command(&mut g, "device").unwrap();
     assert_eq!(g.patients[0].status, "deceased");
+    assert_eq!(
+        g.notice_log.iter()
+            .filter(|n| n.patient == Some(0) && n.text.contains("抢救时间 +10"))
+            .count(),
+        1
+    );
     let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
     assert!(command(&mut g, "device").is_err());
     g.advance_patients_to(g.now + 10, None);

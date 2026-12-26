@@ -97,6 +97,8 @@ struct Patient {
     critical: bool,
     stabilized: bool,
     countdown: i32,
+    #[serde(default)]
+    critical_rescue_extension_used: bool,
     progression: f64,
     deterioration: f64,
     wait: i32,

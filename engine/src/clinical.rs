@@ -4,6 +4,63 @@ pub(super) const UNPLANNED_REFERRAL: &str = "unplanned_referral";
 pub(super) const WARD_DRUG_REDIRECT: &str = "普通用药不适用于本阶段，请通过「留观处置」开具用药。";
 pub(super) const UNPLANNED_OBSERVATION: &str = "unplanned_observation";
 const UNSUPPORTED_ORDER_POINTS: i32 = 25;
+const RESCUE_EXTENSION_MINUTES: i32 = 10;
+
+fn active_rescue_window(p: &Patient) -> bool {
+    p.status == "active" && !p.slot.is_empty() && p.critical && !p.stabilized && p.countdown > 0
+}
+
+fn qualifies_rescue_extension(p: &Patient, kind: &str) -> bool {
+    let c = p.data();
+    if !active_rescue_window(p)
+        || p.critical_rescue_extension_used
+        || p.correct != Some(true)
+        || c["correctDiagnosisId"] != p.diagnosis
+        || c["wardPlan"].is_object()
+        || !regimens::has_medication_route(c)
+        || harmful(p) != 0
+    {
+        return false;
+    }
+
+    let devices = ids(c, "correctDeviceIds");
+    if devices.is_empty() || p.devices.iter().any(|d| !devices.contains(d)) {
+        return false;
+    }
+    match kind {
+        "drug" if p.drugs_confirmed && !p.drugs.is_empty() => {
+            // A pending device selection may only be a clean subset of the required set.
+            if p.devices_confirmed && p.devices.len() >= devices.len() {
+                return false;
+            }
+        }
+        "device" if p.devices_confirmed && devices.iter().all(|id| p.devices.contains(id)) => {}
+        _ => return false,
+    }
+
+    // A device does not require the medication interview. For a device-only submission,
+    // inspect the route that would be available after review without unlocking drugs
+    // or using a projected plan to validate any already selected medication.
+    let device_before_review =
+        kind == "device" && !p.drugs_confirmed && p.drugs.is_empty() && !p.medication_ready();
+    let plans = if device_before_review {
+        let reviewed = Patient { interviewed: true, ..p.clone() };
+        regimens::scored_plans(&reviewed)
+    } else {
+        regimens::scored_plans(p)
+    };
+    plans.iter().any(|plan| {
+        !plan.drugs.is_empty()
+            && !plan.drugs.iter().any(|id| id == "no_drug")
+            && match kind {
+                "drug" => p.drugs.len() == plan.drugs.len()
+                    && plan.drugs.iter().all(|d| p.drugs.contains(d)),
+                _ if p.drugs_confirmed => !p.drugs.is_empty() && p.drugs.len() < plan.drugs.len()
+                    && p.drugs.iter().all(|d| plan.drugs.contains(d)),
+                _ => p.drugs.is_empty(),
+            }
+    })
+}
 
 fn diagnosis(p: &Patient) -> Option<&'static V> {
     p.data()["diagnosisOptions"]
@@ -594,7 +651,18 @@ impl Game {
                 }
                 p.referral.clear();
                 p.clear_feedback(ClinicalFeedbackKind::Treatment);
+                // Evaluation can consume the selections, stabilize the patient, or apply
+                // a correction. Capture eligibility first but keep ordinary settlement first.
+                let eligible = qualifies_rescue_extension(p, kind);
                 self.evaluate_orders(i);
+                let p = &mut self.patients[i];
+                if eligible && active_rescue_window(p) {
+                    p.critical_rescue_extension_used = true;
+                    p.countdown = p.countdown.saturating_add(RESCUE_EXTENSION_MINUTES);
+                    self.emit("change", Some(i), format!(
+                        "病情暂时稳定，抢救时间 +{RESCUE_EXTENSION_MINUTES} 分钟（仍需完成治疗）"
+                    ));
+                }
                 if kind == "drug" {
                     5
                 } else {
@@ -2375,3 +2443,6 @@ mod catalog_feedback_tests;
 
 #[cfg(test)]
 mod referral_timing_tests;
+
+#[cfg(test)]
+mod rescue_extension_tests;
