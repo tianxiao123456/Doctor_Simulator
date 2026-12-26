@@ -1862,6 +1862,9 @@ function renderGameHUD() {
                 ? `<div style="font-size:12px;color:var(--active-text);font-weight:700;">危重 · 手术中（倒计时已暂停，剩余约 ${Math.max(0, Math.ceil(p.deathCountdown || 0))} 分钟）</div>`
                 : `<div style="font-size:12px;color:var(--danger);font-weight:700;">危重 · 剩余约 ${Math.max(0, Math.ceil(p.deathCountdown || 0))} 分钟</div>`)
             : '';
+        const rescueExtensionHtml = criticalCountdownHtml && p.status === 'active' && p.deathCountdown > 0 && p.critical_rescue_extension_used
+            ? '<small style="display:block;color:var(--muted);">本次已争取 10 分钟 · 仍需完成处置</small>'
+            : '';
         const exitActionBtn = isOutpatientOrER
             ? `<button class="btn-exit-full btn-finish-diag${pendingClassFor('btnFinishDiagnosis')}" id="btnFinishDiagnosis" ${lockAttr}>${pointerTagFor('btnFinishDiagnosis')}${t('hud.finishDiag')}</button>`
             : `<button class="btn-exit-full btn-discharge-full${pendingClassFor('btnDischarge')}" id="btnDischarge" ${lockAttr}>${pointerTagFor('btnDischarge')}${t('hud.discharge')}</button>`;
@@ -1907,6 +1910,7 @@ function renderGameHUD() {
     ${surgeryHistoryHtml}
     <div class="complexity-display">复杂度 ${p.complexity}</div>
     ${criticalCountdownHtml}
+    ${rescueExtensionHtml}
   </div>
   <div class="patient-workbench" id="patientWorkbench">
   <div class="workbench-controls">
