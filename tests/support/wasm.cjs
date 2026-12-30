@@ -65,11 +65,12 @@ function emergencyCatalog() {
 function assertEmergencyCatalog(runtime, expected=emergencyCatalog()) {
     // Browser bridge values may originate in a distinct VM realm; normalize only the JSON boundary.
     runtime = JSON.parse(JSON.stringify(runtime));
-    assert.equal(runtime.length,2032);
+    assert.equal(runtime.length,2047);
+    assert.equal(runtime.filter(c=>c.department==="dept67").length,15);
     const actual=runtime.filter(c=>c.department==='emergency');
     assert.deepEqual(actual.map(c=>c.id),expected.cases.map(c=>c.id));
     assert(runtime.slice(0,1832).every(c=>c.department!=='emergency'));
-    assert(runtime.slice(1832).every(c=>c.department==='emergency'));
+    assert(runtime.slice(1832,2032).every(c=>c.department==='emergency'));
     for(let i=0;i<actual.length;i++) {
         for(const key of ['correctDiagnosisId','correctDrugIds','effectiveRegimens','effectiveDrugIds','secondaryDrugIds','requiresMedicationReview','medicationReview','medicationSelectionMode','carePlan','correctDeviceIds','deviceAlternatives','wardPlan','reassessment','surgeryPlan','critical','needsAdmission'])
             assert.deepEqual(actual[i][key],expected.cases[i][key],actual[i].id+' '+key);

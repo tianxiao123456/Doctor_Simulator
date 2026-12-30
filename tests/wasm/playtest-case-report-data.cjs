@@ -73,7 +73,7 @@ test('active and legacy records contain the two specific corrected charts, not a
     for (const source of [active,legacy,catalog.cases])
         assert.equal(source.find(c=>c.id==='gim_fever_01').exams.find(e=>e.id==='cxr').result,sourceChest);
     const slots=JSON.parse(fs.readFileSync(path.join(repoRoot,'database/manifests/case-index.json'),'utf8'));
-    assert.equal(catalog.cases.length,2032);
+    assert.equal(catalog.cases.length,2047);
     assert.deepEqual(catalog.cases.map(c=>c.id),slots.map(row=>row[0]));
 });
 test('ambiguous chest image is a no-value completed report; unchanged real CBC is not altered', () => {

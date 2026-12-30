@@ -260,6 +260,8 @@ pub struct Game {
     #[serde(default)]
     naiwa_progress_version: u32,
     #[serde(default)]
+    naiwa_legacy_stages: u8,
+    #[serde(default)]
     naiwa_completed: std::collections::BTreeMap<String, std::collections::BTreeSet<i32>>,
     #[serde(default)]
     naiwa_unlocked: bool,
@@ -326,7 +328,8 @@ impl Default for Game {
             stars: Default::default(),
             progress: Default::default(),
             unlocked: 1,
-            naiwa_progress_version: 1,
+            naiwa_progress_version: 2,
+            naiwa_legacy_stages: 0,
             naiwa_completed: Default::default(),
             naiwa_unlocked: false,
             naiwa_unlock_pending: false,

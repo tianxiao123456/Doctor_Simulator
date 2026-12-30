@@ -119,7 +119,7 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('#btnCampaign');
         assert.equal(await page.textContent('.title-main h1'), '值班医生模拟器');
         assert.equal((await page.textContent('.title-english')).trim(), 'doctor simulator');
-        assert.equal(await page.evaluate(() => snapshot.cases.length), 2032);
+        assert.equal(await page.evaluate(() => snapshot.cases.length), 2047);
         const tips = await page.evaluate(() => HOME_DUTY_TIPS);
         assert(tips.some(t => t.includes('精神科') && t.includes('同时最多') && t.includes('其余科室') && t.includes('不限危重人数')),
             'Home difficulty tip distinguishes psychiatry from other departments');
@@ -135,11 +135,13 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('[data-dept]');
         const limited = await page.evaluate(() => DUTY_DEPARTMENT_LOCK === 'psychiatry');
         const department = limited ? 'psychiatry' : 'general_surgery';
-        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 16 : 0);
+        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 17 : 0);
         const buttons = await page.locator('[data-dept]').evaluateAll(rows => rows.map(row=>row.dataset.dept));
-        assert.deepEqual(buttons.slice(0,16), ['nephrology','cardiology','neurology','neurosurgery','endocrinology','gastroenterology','oncology','immunology','pulmonology','ent','dermatology','general_internal','general_surgery','hematology','psychiatry','hepatobiliary']);
-        assert.equal(buttons.length,17);
-        assert.equal(buttons[16],'emergency');
+        assert.deepEqual(buttons.slice(1,17), ['nephrology','cardiology','neurology','neurosurgery','endocrinology','gastroenterology','oncology','immunology','pulmonology','ent','dermatology','general_internal','general_surgery','hematology','psychiatry','hepatobiliary']);
+        assert.equal(buttons.length,18);
+        assert.equal(buttons[0],'dept67');
+        assert(await page.locator('[data-dept=dept67]').evaluate(el=>el.classList.contains('dept-glitch')));
+        assert.equal(buttons[17],'emergency');
         assert.equal(await page.locator('[data-dept=emergency]').textContent(),'急诊科');
         if (limited) {
             assert.equal(await page.locator('[data-dept]:enabled').getAttribute('data-dept'), 'psychiatry');
@@ -290,7 +292,7 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('#btnNextAction');
         await click('#btnNextAction');
         await page.waitForSelector('[data-dept]');
-        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 16 : 0);
+        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 17 : 0);
         await click(limited ? '[data-dept=psychiatry]' : '[data-dept=cardiology]');
         await click('#btnDeptNext');
         await click('#btnStartShift');

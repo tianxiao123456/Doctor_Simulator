@@ -216,10 +216,10 @@ function renderDifficultyScreen(container, s) {
 function renderDepartmentScreen(container, s) {
         if (DUTY_DEPARTMENT_LOCK) gameState.department = DUTY_DEPARTMENT_LOCK;
         let deptHtml = '';
-        DEPARTMENTS.forEach(d => {
+        [...DEPARTMENTS].sort((a,b) => Number(b.id === "dept67") - Number(a.id === "dept67")).forEach(d => {
             const disabled = isDutyDepartmentOpen(d.id) ? '' : `disabled title="${t('menu.locked')}"`;
             const selected = gameState.department === d.id;
-            deptHtml += `<button class="dept-cell ${selected?'selected':''}" data-dept="${d.id}" aria-pressed="${selected}" ${disabled}>${d.name}</button>`;
+            deptHtml += `<button class="dept-cell ${d.id==='dept67'?'dept-glitch':''} ${selected?'selected':''}" data-dept="${d.id}" aria-pressed="${selected}" ${disabled}>${d.name}</button>`;
         });
         container.innerHTML = `
   <div class="menu-screen sub-screen">

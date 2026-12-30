@@ -24,7 +24,7 @@ const exclusions=['ext_general_surgery_perianal_fistula','ext_general_surgery_sb
 const levels=['easy','normal','hard','hell'];
 const cat=createWasmHarness({artifact,seed:81}).view(),cases=cat.cases;
 const selected=Object.keys(expected).map(id=>{const c=cases.find(c=>c.id===id);assert(c,id);return c;});
-assert.equal(cases.length,2032);assert.equal(new Set(cases.map(c=>c.id)).size,2032);assert.equal(selected.length,20);
+assert.equal(cases.length,2047);assert.equal(new Set(cases.map(c=>c.id)).size,2047);assert.equal(selected.length,20);
 const report={artifact:artifact.sha256,mode,legacy:[],routes:[],overlap:[],crossShift:[],metadata:[],failures:[]};
 function fixtureEngine(seed){return createWasmHarness({artifact,seed});}
 function snapshot(h,v,label){const p=v.patients[0];return {label,now:v.now,phase:v.phase,save:hash(h.saved),patient:[p.status,p.slot,p.critical,p.stabilized,p.countdown,p.settled_score,p.outcome,p.surgery_done],stats:v.stats,score:v.score,coins:v.coins};}

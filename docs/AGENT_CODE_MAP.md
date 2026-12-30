@@ -6,7 +6,7 @@
 > - **引擎版本**: `clinic-web` `0.1.2`（Rust Edition 2021，目标 `wasm32-unknown-unknown`）
 > - **活跃测试包版本**: `clinic-in-session-active-tests` `0.1.0`（Node.js `>=22`，Playwright `1.66.0`）
 > - **文件数量**: 源码基线 `308` 个 tracked 文件（文档 `48` 个）；本次文档整理按待提交文件集合核对为 `268` 个（`docs/` 共 `8` 个，含变更记录；数据库 JSON `55` 个）。以下符号导航沿用源码基线索引，未在本轮重跑完整 AST 扫描。
-> - **游戏数据规模**: `17` 个科室、`2,032` 个模拟病例（精神科 `220` 例 + 原 15 专科 `1,612` 例 + 急诊科 `200` 例）、`32` 种器械、`58` 种手术
+> - **游戏数据规模**: `18` 个科室、`2,047` 个模拟病例（精神科 `220` 例 + 原 15 专科 `1,612` 例 + 急诊科 `200` 例 + 67科 `15` 例）、`32` 种器械、`58` 种手术
 
 ---
 
@@ -42,7 +42,7 @@
 ## 1. 项目概览
 
 ### 1.1 项目目标与技术栈
-**值班医生模拟器（Doctor Simulator / Clinic in Session）** 是一款纯离线可运行的浏览器医院值班模拟游戏，支持闯关模式（8 班白/夜班）与无尽模式，覆盖 4 档难度、17 个科室、2,032 个病例，包含病史询问、体格检查、检查开单与异步回报、诊断、用药/器械/转介/留观/手术处置、危重倒计时与并发抢救、医生精力/压力/士气/经济与技能成长、12 步交互式新手教程及病例/药品图鉴。
+**值班医生模拟器（Doctor Simulator / Clinic in Session）** 是一款纯离线可运行的浏览器医院值班模拟游戏，支持闯关模式（8 班白/夜班）与无尽模式，覆盖 4 档难度、18 个科室、2,047 个病例，包含病史询问、体格检查、检查开单与异步回报、诊断、用药/器械/转介/留观/手术处置、危重倒计时与并发抢救、医生精力/压力/士气/经济与技能成长、12 步交互式新手教程及病例/药品图鉴。
 
 | 层次 | 技术栈 | 核心约束 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@
 | **工具与测试** | Python 3.11+（构建/校验/运行器）、Node.js 22+（WASM/VM/Playwright 1.66.0 真实 Chromium 测试）、WABT (`wasm-validate`, `wasm-objdump`) | 现役测试 (`tests/`) 与历史纯 JS 旧版 (`tests/legacy/`) 依赖锁和 CI 作业完全隔离。 |
 
 ### 1.2 整体架构与分层职责
-1. **数据层 (`database/`)**：编译时静态 JSON 源（17 科 `cases/drugs/exams.json`、共享目录 `shared/`、清单与冻结基线 `manifests/`、确定性生成的 `generated/simulated-labs.json`）。运行时不访问文件系统或网络。
+1. **数据层 (`database/`)**：编译时静态 JSON 源（18 科 `cases/drugs/exams.json`、共享目录 `shared/`、清单与冻结基线 `manifests/`、确定性生成的 `generated/simulated-labs.json`）。运行时不访问文件系统或网络。
 2. **Rust 引擎层 (`engine/`)**：
    - **构建与打包**：`build.rs` 校验清单并生成 `$OUT_DIR/specialty_index.rs`；`build.py` + `bundle.py` 编译 release WASM、嵌入 `.custom_section.clinic_build_input` 源码 SHA-256 并封装为 `web/generated/engine.js`。
    - **WASM ABI 事务层 (`web.rs`)**：暴露 `input`/`restore`/`action`，导入 `browser.{random_bytes,persist,reply}`；严格执行 **clone → apply → serialize → persist 成功 → replace** 原子提交。
@@ -972,3 +972,5 @@ node tests/browser/medication.cjs
 
 从 Clinic in Session 固定版本导入九个现役病例补丁（109 例），校验共同基线和衍生哈希；保留 2,032 槽、急诊与精神科全部现有内容。
 `engine/src/tests.rs::desktop_unverified_routes_remain_playable_without_retired_options` 对撤下未经核实方案的 50 例四难度走真实游戏处置/检查/结算/存档。具体来源、文件哈希及历史边界见 [同步记录](clinic-upstream-sync.md)。
+
+- 67科：database/departments/dept67/ 注册独立专科，旧索引追加15例；前端仅将该入口置顶。奶蛙旧存档迁移版本2使用历史关位图，保留新档同科条件。

@@ -85,6 +85,11 @@
       "id": "emergency",
       "directory": "departments/emergency",
       "profile": "specialty"
+    },
+    {
+      "id": "dept67",
+      "directory": "departments/dept67",
+      "profile": "specialty"
     }
   ]
 }

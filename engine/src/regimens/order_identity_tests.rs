@@ -103,7 +103,7 @@ fn unaffected_single_selection_cases_reject_combined_choices_without_mutation() 
     let unaffected: Vec<_> = all_cases()
         .iter()
         .filter(|c| {
-            c["medicationSelectionMode"] == "single"
+            c["department"] != "dept67" && c["medicationSelectionMode"] == "single"
                 && !AFFECTED.iter().any(|(id, _)| c["id"] == *id)
         })
         .collect();

@@ -51,18 +51,18 @@ function loadBrowserBridge(writeSave) {
                 assert.equal(o.treatment.canOrderDrug,o.drug.length>0,c.id);
                 assert.equal(o.treatment.canOrderDrug,o.treatment.drugBlockReason===null,c.id);
                 if(o.treatment.canOrderDrug) {
-                    available++;if(c.department!=='emergency') original.available++;
+                    available++;if(c.department!=='emergency'&&c.department!=='dept67') original.available++;
                     for(const d of c.correctDrugIds||[]) assert(o.drug.some(x=>x.id===d),c.id+':'+d);
                 } else {
-                    if(c.wardPlan) { ward++; if(c.department!=='emergency') original.ward++; assert.equal(o.treatment.drugBlockReason,'ward_plan',c.id); }
-                    else {blocked++; if(c.department!=='emergency') original.blocked++; assert.equal(o.treatment.drugBlockReason,'no_route',c.id);}
+                    if(c.wardPlan) { ward++; if(c.department!=='emergency'&&c.department!=='dept67') original.ward++; assert.equal(o.treatment.drugBlockReason,'ward_plan',c.id); }
+                    else {blocked++; if(c.department!=='emergency'&&c.department!=='dept67') original.blocked++; assert.equal(o.treatment.drugBlockReason,'no_route',c.id);}
                 }
             });
         }
     }
     assert.deepEqual(original,{available:1250,blocked:581,ward:1});
-    assert.equal(available,1250+emergency.ordinary); assert.equal(blocked,581+emergency.noRoute); assert.equal(ward,1+emergency.ward);
-    console.log('All 2032 authored cases without physical exam: '+available+' available, '+blocked+' without an ordinary route, '+ward+' ward');
+    assert.equal(available,1250+emergency.ordinary); assert.equal(blocked,581+emergency.noRoute+14); assert.equal(ward,1+emergency.ward+1);
+    console.log('All 2047 authored cases without physical exam: '+available+' available, '+blocked+' without an ordinary route, '+ward+' ward');
 
     const repairs=['ext_general_internal_hp_dyspepsia','ext_gastroenterology_hp_duodenal_ulcer',
         'ext_general_internal_asthma_cough_variant','ext_general_internal_abx_diarrhea'];

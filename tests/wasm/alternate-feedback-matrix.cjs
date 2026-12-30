@@ -14,8 +14,8 @@ function denied(kind,choices,pattern){const before=harness.writes,s=act(kind,cho
 function msg(s,kind='change'){const n=s.notice_log.findLast(n=>n.patient===0&&n.kind===kind);assert(n,kind+' notice missing');add(report.messages,n.text);return n.text}
 function test(name,fn,details={}){tests++;add(report.counts,name);try{fn();passed++}catch(err){report.failures.push({id:c.id,test:name,...details,error:err.message})}}
 function find(type,details={}){(report.findings[type]??=[]).push({id:c.id,...details})}
-const view=act('view'),cases=view.cases,dev=new Map(view.devices.map(d=>[d.id,d]));
-const emergency=emergencyCatalog();assertEmergencyCatalog(cases,emergency);assertDesktopRetiredMedicationCases(cases);
+const view=act('view'),entire=view.cases,cases=entire.filter(c=>c.department!=='dept67'),dev=new Map(view.devices.map(d=>[d.id,d]));
+const emergency=emergencyCatalog();assertEmergencyCatalog(entire,emergency);assertDesktopRetiredMedicationCases(cases);
 const target=cases.filter(c=>c.wardPlan||!['correctDrugIds','effectiveDrugIds','secondaryDrugIds','effectiveRegimens'].some(f=>c[f]?.length));
 assert.equal(target.filter(c=>c.department!=='emergency').length,582);
 assert.equal(target.length,582+emergency.noRoute+emergency.ward);

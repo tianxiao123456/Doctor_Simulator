@@ -3,6 +3,8 @@ use super::*;
 
 const LAST_CAMPAIGN_STAGE: i32 = 8;
 
+const fn legacy_bit(stage: i32) -> u8 { 1u8 << (stage - 1) }
+
 impl Game {
     pub(crate) fn record_naiwa_completion(&mut self, stage: i32) {
         if !(1..=LAST_CAMPAIGN_STAGE).contains(&stage) || !playable(&self.department) {
@@ -10,7 +12,7 @@ impl Game {
         }
         let stages = self.naiwa_completed.entry(self.department.clone()).or_default();
         stages.insert(stage);
-        if (1..=LAST_CAMPAIGN_STAGE).all(|level| stages.contains(&level)) {
+        if (1..=LAST_CAMPAIGN_STAGE).all(|n| stages.contains(&n) || self.naiwa_legacy_stages & legacy_bit(n) != 0) {
             self.grant_naiwa();
         }
     }
@@ -26,7 +28,6 @@ impl Game {
         // Older saves did not record department-specific campaign completions.
         // Grandfather confirmed global full completion exactly once, as agreed.
         if self.naiwa_progress_version == 0 {
-            self.naiwa_progress_version = 1;
             let current_finished = self.mode == "campaign" && self.phase == "handoff" && !self.early;
             if self.unlocked == LAST_CAMPAIGN_STAGE &&
                 (self.progress[(LAST_CAMPAIGN_STAGE - 1) as usize] > 0
@@ -41,6 +42,29 @@ impl Game {
             if current_finished {
                 self.record_naiwa_completion(self.level);
             }
+        }
+        if self.naiwa_progress_version < 2 {
+            // Only inherit stages proven cleared before per-department recording.
+            // Unlocking N proves clears of 1..N-1 even at zero stars. Fresh v1
+            // saves always have a department record for every such clear.
+            for n in 1..self.unlocked {
+                if !self.naiwa_completed.values().any(|stages| stages.contains(&n)) {
+                    self.naiwa_legacy_stages |= legacy_bit(n);
+                }
+            }
+            // A positive final-stage score without a v1 record also proves
+            // historical global completion. The v0 zero-star handoff is above.
+            if self.unlocked == LAST_CAMPAIGN_STAGE &&
+                self.progress[(LAST_CAMPAIGN_STAGE - 1) as usize] > 0 &&
+                !self.naiwa_completed.values().any(|stages| stages.contains(&LAST_CAMPAIGN_STAGE)) {
+                self.grant_naiwa();
+            }
+            self.naiwa_progress_version = 2;
+        }
+        if !self.naiwa_unlocked && self.naiwa_completed.iter().any(|(dept, stages)|
+            playable(dept) && (1..=LAST_CAMPAIGN_STAGE).all(|n|
+                stages.contains(&n) || self.naiwa_legacy_stages & legacy_bit(n) != 0)) {
+            self.grant_naiwa();
         }
         if !self.naiwa_unlocked {
             self.naiwa_unlock_pending = false;
@@ -120,6 +144,55 @@ mod tests {
         g.early = false;
         g.mode = "endless".into();
         assert!(!old_save(&g).naiwa_unlocked);
+    }
+
+    #[test]
+    fn old_save_finishing_after_upgrade_gets_legacy_gift() {
+        let mut g = Game::default();
+        g.unlocked = 8;
+        g.progress = [0; 8]; // zero-star clears are valid
+        let g = old_save(&g);
+        assert!(!g.naiwa_unlocked);
+        let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+        finish(&mut g,"psychiatry",8,"hard");
+        assert!(g.naiwa_unlocked && g.naiwa_unlock_pending);
+    }
+
+    #[test]
+    fn v1_legacy_history_repaired_but_new_mixed_departments_not_gifted() {
+        let mut g = Game::default();
+        for n in 1..=8 { finish(&mut g, if n == 8 {"nephrology"} else {"psychiatry"}, n, "easy"); }
+        g.naiwa_progress_version = 1;
+        let reload = |g: &Game| Game::load(&serde_json::to_string(g).unwrap()).unwrap();
+        assert!(!reload(&g).naiwa_unlocked);
+        g.naiwa_completed.get_mut("psychiatry").unwrap().remove(&3); // proves legacy provenance
+        assert!(!reload(&g).naiwa_unlocked); // stages 1, 2, 4..7 and 8 belong to different departments
+        g.naiwa_completed.remove("psychiatry"); // 1..7 are entirely legacy
+        let mut restored = reload(&g);
+        assert!(restored.naiwa_unlocked && restored.naiwa_unlock_pending);
+        restored.apply(&json!({"kind":"ack_naiwa_unlock"})).unwrap();
+        assert!(!reload(&restored).naiwa_unlock_pending);
+    }
+
+    #[test]
+    fn legacy_credit_never_turns_future_mixed_clears_into_one_department() {
+        let mut g = Game::default();
+        g.unlocked = 2;
+        let mut g = old_save(&g);
+        for n in 2..=8 { finish(&mut g, if n == 8 {"nephrology"} else {"psychiatry"}, n, "easy"); }
+        assert!(!g.naiwa_unlocked);
+        finish(&mut g, "psychiatry", 8, "hard");
+        assert!(g.naiwa_unlocked);
+    }
+
+    #[test]
+    fn durable_complete_department_reconciled_on_load() {
+        let mut g = Game::default();
+        for n in 1..=8 { finish(&mut g, "psychiatry", n, "normal"); }
+        g.naiwa_unlocked = false;
+        g.naiwa_unlock_pending = false;
+        let g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+        assert!(g.naiwa_unlocked && g.naiwa_unlock_pending);
     }
 
     #[test]
@@ -227,7 +300,8 @@ mod negative_tests {
         let mut g=Game{naiwa_unlocked:true,naiwa_unlock_pending:true, ..Game::default()};
         g.settings["patientFaceSkin"]="naiwa".into();
         g.apply(&json!({"kind":"reset"})).unwrap();
-        assert_eq!(g.naiwa_progress_version,1);
+        assert_eq!(g.naiwa_progress_version,2);
+        assert_eq!(g.naiwa_legacy_stages, 0);
         assert!(!g.naiwa_unlocked && !g.naiwa_unlock_pending);
         assert_eq!(g.settings["patientFaceSkin"],"zhapi");
     }

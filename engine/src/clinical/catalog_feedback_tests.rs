@@ -50,6 +50,7 @@ fn catalog_feedback_all_device_then_care_stages_describe_monitor_and_support() {
     let monitors = ["monitor_multi", "ecg_machine", "urine_monitor", "bp_monitor", "pulse_oximeter"];
     let mut counts = [0, 0, 0];
     let mut emergency_counts = [0, 0, 0];
+    let mut dept67_counts = [0, 0, 0];
     let mut mismatches = Vec::new();
     for c in all_cases() {
         let ds = ids(c, "correctDeviceIds");
@@ -66,7 +67,7 @@ fn catalog_feedback_all_device_then_care_stages_describe_monitor_and_support() {
         assert_eq!(score, 25, "{id}");
         let has_monitor = ds.iter().any(|d| monitors.contains(&d.as_str()));
         let has_other = ds.iter().any(|d| !monitors.contains(&d.as_str()));
-        let group_counts = if c["department"] == "emergency" { &mut emergency_counts } else { &mut counts };
+        let group_counts = if c["department"] == "emergency" { &mut emergency_counts } else if c["department"] == "dept67" { &mut dept67_counts } else { &mut counts };
         let expected = match (has_monitor, has_other) {
             (true, false) => { group_counts[0] += 1; "已完成监护稳定" },
             (true, true) => { group_counts[1] += 1; "已完成监护与其他仪器处置" },
@@ -79,6 +80,7 @@ fn catalog_feedback_all_device_then_care_stages_describe_monitor_and_support() {
         }
     }
     assert_eq!(counts, [123, 33, 12]);
+    assert_eq!(dept67_counts, [1,3,0]);
     let source: Vec<V> = serde_json::from_str(include_str!("../../../database/departments/emergency/cases.json")).unwrap();
     let mut expected_emergency = [0, 0, 0];
     for c in &source {
