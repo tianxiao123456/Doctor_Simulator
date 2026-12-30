@@ -219,25 +219,42 @@ async function zoomTest(context) {
     await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnCampaign');await settle(p);
     assert.equal((await state(p)).zoom,1.25,'reload uses saved zoom');
     await start(p);
-    for (const [width,height] of [[1280,850],[1024,720],[1100,720]]) {
+    // Cross the compact/desktop breakpoint in both directions at a saved 125% scale.
+    for (const [width,height] of [[1280,850],[1024,720],[1100,720],[1023,850],[1280,850],[1023,850],[1280,850],[1023,720],[1024,720]]) {
         await p.setViewportSize({width,height});
-        // The resize handler measures the visual viewport on the next frame.
-        await p.waitForFunction(() =>
-            Math.abs(document.querySelector('.game-shell').getBoundingClientRect().height - innerHeight) < 1);
-        const visible = await p.evaluate(() => {
+        // The viewport measurement and compact/desktop HUD rerender are separate
+        // browser events. Wait for both layout inputs, not for the tested scroll
+        // height or control visibility (which must still fail on real overflow).
+        await p.waitForFunction(({width,height}) =>
+            innerWidth === width && innerHeight === height &&
+            Math.abs((window.visualViewport?.height || innerHeight) - height) < 1 &&
+            Math.abs(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--visible-height')) *
+                Number(getComputedStyle(document.documentElement).zoom) - height) < 1 &&
+            Boolean(document.querySelector('.main-hud > .bed-list')) === (width < 1024) &&
+            Math.abs(document.querySelector('.game-shell').getBoundingClientRect().height - innerHeight) < 1,
+            {width,height});
+        // Allow the matched viewport and newly rendered HUD to complete a paint.
+        // This is a fixed frame boundary, not a retry on the assertions below.
+        await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const frame = await p.evaluate(() => {
             // A notification can cover just the hour while the clock box still fits.
             const clock = document.querySelector('.clock'), wait = document.querySelector('#btnWait');
             const range = document.createRange();
             range.selectNodeContents(clock);
             const hits = (el,rect,x) => rect.top >= 0 && rect.bottom <= innerHeight &&
                 el.contains(document.elementFromPoint(rect.left + x * rect.width, rect.top + rect.height / 2));
-            return !!document.querySelector('.notif-top-card') &&
+            const visible = !!document.querySelector('.notif-top-card') &&
                 [0.05,0.5,0.95].every(x => hits(clock,range.getBoundingClientRect(),x)) &&
                 hits(wait,wait.getBoundingClientRect(),0.5);
+            return {visible, extra:document.scrollingElement.scrollHeight-innerHeight,
+                bodyHeight:document.body.getBoundingClientRect().height,
+                appHeight:document.querySelector('#appRoot').getBoundingClientRect().height,
+                viewportHeight:innerHeight};
         });
-        const extra = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
-        assert(extra <= 1, 'unexpected page scroll at '+width+': '+extra);
-        assert(visible,'clock and wait must remain unobscured at 125% on '+width);
+        assert(Math.abs(frame.bodyHeight-frame.viewportHeight) <= 1, 'body not fitted at '+width+': '+JSON.stringify(frame));
+        assert(Math.abs(frame.appHeight-frame.viewportHeight) <= 1, 'app root not fitted at '+width+': '+JSON.stringify(frame));
+        assert(frame.extra <= 1, 'unexpected page scroll at '+width+': '+frame.extra);
+        if (width >= 1024) assert(frame.visible,'clock and wait must remain unobscured at 125% on '+width);
     }
     await settings(p,'display');await failOnce(p);
     await click(p,'[data-seg-key=fontScale][data-seg-val="100"]');

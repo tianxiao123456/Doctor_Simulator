@@ -144,12 +144,13 @@ fn desktop_unverified_routes_remain_playable_without_retired_options() {
         for &(index, c) in &selected {
             let mut g = Game { phase: "game".into(), now: 480, end: 1020,
                 difficulty: difficulty.into(), department: c["department"].as_str().unwrap().into(),
-                next_arrival: 2000, ..Game::default() };
+                next_arrival: 2000, isolate_case_route: true, ..Game::default() };
             g.settings["hintsEnabled"] = false.into();
             g.spawn(index);
             let run = |g: &mut Game, kind: &str, choices: V| {
                 g.apply(&care_action(kind, choices)).unwrap_or_else(|err|
                     panic!("{} / {difficulty} / {kind}: {err}", c["id"]));
+                assert_eq!(g.patients.len(), 1, "{} / {difficulty} / {kind}: unrelated arrival", c["id"]);
                 assert_ne!(g.phase, "fail", "{} / {difficulty} / {kind}", c["id"]);
                 assert_ne!(g.patients[0].status, "deceased", "{} / {difficulty} / {kind}", c["id"]);
             };
@@ -213,7 +214,7 @@ fn emergency_cases_complete_full_authored_routes() {
             let mut g = Game {
                 phase: "game".into(), now: 480, end: 1020,
                 difficulty: difficulty.into(), department: "emergency".into(),
-                critical_enabled: true, next_arrival: 2000, ..Game::default()
+                critical_enabled: true, next_arrival: 2000, isolate_case_route: true, ..Game::default()
             };
             g.settings["hintsEnabled"] = false.into();
             g.spawn(1832 + offset);
@@ -221,6 +222,7 @@ fn emergency_cases_complete_full_authored_routes() {
                 g.apply(&care_action(kind, choices)).unwrap_or_else(|err| {
                     panic!("{} / {difficulty} / {kind}: {err}", c["id"]);
                 });
+                assert_eq!(g.patients.len(), 1, "{} / {difficulty} / {kind}: unrelated arrival", c["id"]);
                 assert_ne!(g.phase, "fail", "{} / {difficulty} / {kind}", c["id"]);
                 assert_ne!(g.patients[0].status, "deceased", "{} / {difficulty} / {kind}", c["id"]);
             };
@@ -4330,7 +4332,7 @@ fn dept67_cases_complete_full_authored_routes() {
             let mut g = Game {
                 phase: "game".into(), now: 480, end: 1020,
                 difficulty: difficulty.into(), department: "dept67".into(),
-                critical_enabled: true, next_arrival: 2000, ..Game::default()
+                critical_enabled: true, next_arrival: 2000, isolate_case_route: true, ..Game::default()
             };
             g.settings["hintsEnabled"] = false.into();
             g.spawn(2032 + offset);
@@ -4338,6 +4340,7 @@ fn dept67_cases_complete_full_authored_routes() {
                 g.apply(&care_action(kind, choices)).unwrap_or_else(|err| {
                     panic!("{} / {difficulty} / {kind}: {err}", c["id"]);
                 });
+                assert_eq!(g.patients.len(), 1, "{} / {difficulty} / {kind}: unrelated arrival", c["id"]);
                 assert_ne!(g.phase, "fail", "{} / {difficulty} / {kind}", c["id"]);
                 assert_ne!(g.patients[0].status, "deceased", "{} / {difficulty} / {kind}", c["id"]);
             };

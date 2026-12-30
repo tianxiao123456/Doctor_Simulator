@@ -4422,16 +4422,19 @@
             display: none;
         }
 
+        /* The duty desk is viewport-bound on both sides of the desktop breakpoint.
+           100dvh on a zoomed outer container creates an extra 25% document height
+           even when the inner desk has already fitted the measured viewport. */
+        body.screen-game-active,
+        body.screen-game-active .app-root {
+            height: var(--visible-height, 100dvh);
+            min-height: var(--visible-height, 100dvh);
+        }
         /* Keep the notification stack between the department and the clock.
            A shared grid row prevents incoming messages from moving the controls. */
         @media (min-width: 1024px) {
-            /* A zoomed 100dvh body would still scroll past the fitted desk. */
-            body.screen-game-active {
-                min-height: var(--visible-height, 100dvh);
-            }
             body.screen-game-active .app-root {
                 width: 100%;
-                min-height: var(--visible-height, 100dvh);
                 max-width: 1200px;
             }
             .game-shell {

@@ -298,6 +298,11 @@ pub struct Game {
     #[serde(default)]
     next_notice_id: u64,
     next_arrival: i32,
+    // Single-patient route matrices must not acquire unrelated random patients.
+    // This fixture flag never exists in a production build or serialized save.
+    #[cfg(test)]
+    #[serde(skip)]
+    isolate_case_route: bool,
     #[serde(default)]
     critical_enabled: bool,
     tutorial: bool,
@@ -351,6 +356,8 @@ impl Default for Game {
             notice_log: Default::default(),
             next_notice_id: 0,
             next_arrival: Default::default(),
+            #[cfg(test)]
+            isolate_case_route: false,
             critical_enabled: false,
             tutorial: Default::default(),
         }
