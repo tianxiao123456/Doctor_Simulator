@@ -67,5 +67,6 @@ for(const c of cases)for(const hints of [false,true]){
     for(const name of names)assert(!feedback.text.includes(name),c.id+' generic feedback revealed answer');
     tested++;counts[kind]++;
 }
-assert.equal(tested,4064);
+assert.equal(tested,cases.length*2);
+assert.equal(tested,4094);
 console.log('Structured feedback coverage: '+tested+'/'+tested+' actions, 2047 cases, hints off/on '+JSON.stringify(counts));

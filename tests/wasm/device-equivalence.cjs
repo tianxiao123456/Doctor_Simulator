@@ -12,7 +12,10 @@ const special=new Set(['ext_general_internal_hypertension_home','ext_general_int
     'ext_endocrinology_ad_primary','ext_nephrology_gn_amyloid','card_vasovagal_syncope_01']);
 const eligible=c=>c.correctDeviceIds?.length===1&&c.correctDeviceIds[0]===bp&&!special.has(c.id);
 const approved=cases.filter(eligible), excluded=cases.filter(c=>c.correctDeviceIds?.includes(bp)&&!eligible(c));
-assert.equal(approved.length,46);assert.equal(excluded.length,19);
+assert.equal(approved.length,46);
+assert.equal(excluded.filter(c=>c.department!=='dept67').length,19);
+assert.deepEqual(excluded.filter(c=>c.department==='dept67').map(c=>c.id),['dept67_huang']);
+assert.equal(excluded.length,20);
 h.act({kind:'start',mode:'endless',department:'general_internal',difficulty:'hard',level:1});
 const initial=JSON.parse(h.saved), src=initial.patients.find(p=>p.status==='active');
 const act=(kind,choices=[])=>h.act({kind,i:0,choices});
@@ -24,7 +27,7 @@ function fixture(c,difficulty,critical=false){
  // scenarios to consume exactly the same seeded bytes across the pair.
  if(c.carePlan?.length && ['hard','hell'].includes(difficulty))
    h=createWasmHarness({artifact,randomBytes:bytes=>random(bytes)});
- const p={...src,case:cases.indexOf(c),variant:0,name:'测试患者',age:c.ageRange[0],slot:'wd-01',status:'active',
+ const p={...src,case:allCases.indexOf(c),variant:0,name:'测试患者',age:c.ageRange[0],slot:'wd-01',status:'active',
   critical,unstable:critical,stabilized:false,countdown:critical?55:0,complexity:c.initialComplexity,
   progression:1e6,deterioration:1e6,diagnosis:c.correctDiagnosisId,correct:true,physical:true,interviewed:true,
   needs_admission:true,admitted:true,outcome:'',drugs:[],devices:[],drugs_confirmed:false,devices_confirmed:false,
@@ -137,4 +140,4 @@ const exclusions=exclusionStates();
 assert.deepEqual(cases.filter(c=>c.deviceAlternatives).map(c=>c.id).sort(),approved.map(c=>c.id).sort());
 assert.equal(allCases.filter(c=>c.department==='emergency'&&c.deviceAlternatives).length,0,'emergency device equivalences must be explicitly authored and tested');
 const out=process.argv[2];if(out)fs.writeFileSync(out,JSON.stringify({sha:artifact.sha256,results,exclusions,criticalPairs},null,2));
-console.log('Device equivalence:',results.length,'same-route pairs,',criticalPairs,'critical pairs, 19 preserved exclusions, dual choice extras, reloaded actual IDs');
+console.log('Device equivalence:',results.length,'same-route pairs,',criticalPairs,'critical pairs,',exclusions.length,'preserved exclusions, dual choice extras, reloaded actual IDs');
