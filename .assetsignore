@@ -35,6 +35,7 @@ LICENSE
 *.zip
 值班医生模拟器-宣传片*
 值班医生模拟器-BilibiliToy*
+/假如你今天在67科上班-视频参考与剪辑标准.md
 # Repository documentation and local build/development configuration
 docs/
 .cargo/
