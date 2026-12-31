@@ -260,6 +260,8 @@ pub struct Game {
     #[serde(default)]
     naiwa_progress_version: u32,
     #[serde(default)]
+    naiwa_legacy_stages: u8,
+    #[serde(default)]
     naiwa_completed: std::collections::BTreeMap<String, std::collections::BTreeSet<i32>>,
     #[serde(default)]
     naiwa_unlocked: bool,
@@ -296,6 +298,11 @@ pub struct Game {
     #[serde(default)]
     next_notice_id: u64,
     next_arrival: i32,
+    // Single-patient route matrices must not acquire unrelated random patients.
+    // This fixture flag never exists in a production build or serialized save.
+    #[cfg(test)]
+    #[serde(skip)]
+    isolate_case_route: bool,
     #[serde(default)]
     critical_enabled: bool,
     tutorial: bool,
@@ -326,7 +333,8 @@ impl Default for Game {
             stars: Default::default(),
             progress: Default::default(),
             unlocked: 1,
-            naiwa_progress_version: 1,
+            naiwa_progress_version: 2,
+            naiwa_legacy_stages: 0,
             naiwa_completed: Default::default(),
             naiwa_unlocked: false,
             naiwa_unlock_pending: false,
@@ -348,6 +356,8 @@ impl Default for Game {
             notice_log: Default::default(),
             next_notice_id: 0,
             next_arrival: Default::default(),
+            #[cfg(test)]
+            isolate_case_route: false,
             critical_enabled: false,
             tutorial: Default::default(),
         }

@@ -397,6 +397,11 @@
       "id": "emergency",
       "name": "急诊科",
       "shortName": "急诊"
+    },
+    {
+      "id": "dept67",
+      "name": "67科",
+      "shortName": "67科"
     }
   ],
   "abbreviations": [

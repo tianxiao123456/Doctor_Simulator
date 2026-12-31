@@ -32,9 +32,10 @@ function makeEngine(seed) {
 const ok=(r,stage)=>{if(r.error)throw Error(stage+': '+r.error);return r;};
 const add=(o,k)=>{o[k]=(o[k]||0)+1;};
 const engine=makeEngine(0x62617365);
-const cases=ok(engine.act({kind:'view'}),'read catalogue').cases;
+const entire=ok(engine.act({kind:'view'}),'read catalogue').cases;
+const cases=entire.filter(c=>c.department!=='dept67');
 const emergency=emergencyCatalog();
-assertEmergencyCatalog(cases,emergency);assertDesktopRetiredMedicationCases(cases);
+assertEmergencyCatalog(entire,emergency);assertDesktopRetiredMedicationCases(cases);
 assert.equal(new Set(cases.map(c=>c.id)).size,2032,'case IDs must be unique');
 const review=c=>c.requiresMedicationReview ?? (typeof c.medicationReview==='string');
 const timingCases=cases.filter(c=>c.department==='cardiology' && review(c) && !c.wardPlan && c.correctDrugIds?.length && c.correctDeviceIds?.length);

@@ -116,8 +116,8 @@ class SpecialtyManifestTests(unittest.TestCase):
         frozen_sources.update(shared)
         self.assertEqual(set(baseline["fileSha256"]), frozen_sources)
         self.assertEqual(len(frozen_sources), 53)
-        self.assertEqual(len(expected_sources), 56)
-        self.assertEqual([e["id"] for e in manifest["departments"]], baseline["departmentOrder"] + ["emergency"])
+        self.assertEqual(len(expected_sources), 59)
+        self.assertEqual([e["id"] for e in manifest["departments"]], baseline["departmentOrder"] + ["emergency", "dept67"])
         expected_files = expected_sources | {"manifests/specialties.json", "manifests/release-baseline.json"}
         self.assertEqual({p.relative_to(self.db).as_posix() for p in self.db.rglob("*.json")}, expected_files)
         result = self.result()
@@ -130,8 +130,8 @@ class SpecialtyManifestTests(unittest.TestCase):
         emergency = self.read("departments/emergency/cases.json")
         emergency_exams = self.read("departments/emergency/exams.json")["checks"]
         self.assertEqual(len(emergency), 200)
-        self.assertIn("2032 case IDs", result.stdout)
-        self.assertIn(f"{124336 + 200 * len(emergency_exams)} specialty combinations", result.stdout)
+        self.assertIn("2047 case IDs", result.stdout)
+        self.assertIn(f"{124336 + 200 * len(emergency_exams) + 15 * len(self.read("departments/dept67/exams.json")["checks"])} specialty combinations", result.stdout)
         self.reject("release baseline counts differ", "--release-baseline")
 
     def test_emergency_has_unique_case_sources_and_diagnoses(self):
@@ -141,7 +141,7 @@ class SpecialtyManifestTests(unittest.TestCase):
             return normalize(next(o["label"] for o in c["diagnosisOptions"] if o["correct"]))
 
         manifest = self.read("manifests/specialties.json")
-        old = [c for entry in manifest["departments"] if entry["id"] != "emergency"
+        old = [c for entry in manifest["departments"] if entry["id"] not in {"emergency","dept67"}
                for c in self.read(f'{entry["directory"]}/cases.json')]
         self.assertEqual(len(old), 1832)
         existing_names = {correct_name(c) for c in old}
@@ -181,7 +181,7 @@ class SpecialtyManifestTests(unittest.TestCase):
         self.write("manifests/case-index.json", slots + [[new["id"], None]])
         result = self.result()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("2033 case IDs", result.stdout)
+        self.assertIn("2048 case IDs", result.stdout)
         self.reject("release baseline counts differ", "--release-baseline")
         self.verify_build()
 

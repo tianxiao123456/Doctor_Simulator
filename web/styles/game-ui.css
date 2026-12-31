@@ -870,3 +870,28 @@ html.reduce-motion .modal-panel--announcement.announcement-impact { animation:no
 }
 html[lang="en"] .announcement-title { font-size:calc(6.2 * var(--announcement-unit)); }
 html[lang="en"] .announcement-text p { font-size:calc(1.55 * var(--announcement-unit)); }
+
+/* 67科 uses the existing department selection semantics; only its artwork differs. */
+body[data-scene="select_dept"] .menu-screen .dept-grid .dept-glitch {
+    grid-column: 1 / -1; position:relative; isolation:isolate;
+    color:#e9ffff; background:linear-gradient(115deg,#151729,#27223d 55%,#13252d);
+    border-color:#5de8e8; box-shadow:-3px 1px #ed5aad,3px 4px #43cbdc,0 4px #14202a;
+    text-shadow:1px 0 #ff5bb0,-1px 0 #70f0ff; letter-spacing:.12em;
+}
+body[data-scene="select_dept"] .menu-screen .dept-grid .dept-glitch::after {
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(101,231,248,.12) 4px 5px);
+    opacity:.65; z-index:-1;
+}
+body[data-scene="select_dept"] .menu-screen .dept-grid .dept-glitch.selected {
+    outline:2px solid #fff; outline-offset:2px; border-color:#ff92d3;
+}
+body[data-scene="select_dept"] .menu-screen .dept-grid .dept-glitch:enabled:hover {
+    text-shadow:3px 0 #ff5bb0,-3px 0 #70f0ff; border-color:#fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+    body[data-scene="select_dept"] .menu-screen .dept-grid .dept-glitch:enabled:hover::after {
+        animation:dept67-scan 1.4s steps(4,end) 1;
+    }
+    @keyframes dept67-scan { 0%,100% { transform:translateX(0); } 28% { transform:translateX(2px); } 62% { transform:translateX(-2px); } }
+}

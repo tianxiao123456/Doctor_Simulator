@@ -2,12 +2,12 @@ use super::*;
 
 #[test]
 fn all_departments_start_resume_and_stay_in_their_own_pool() {
-    assert_eq!(departments().len(), 17);
-    assert_eq!(all_cases().len(), 2032);
-    assert_eq!(departments().last().unwrap()["id"], "emergency");
+    assert_eq!(departments().len(), 18);
+    assert_eq!(all_cases().len(), 2047);
+    assert_eq!(departments().last().unwrap()["id"], "dept67");
     assert_eq!(all_cases().iter().filter(|c| c["department"] == "emergency").count(), 200);
     assert!(all_cases()[..1832].iter().all(|c| c["department"] != "emergency"));
-    assert!(all_cases()[1832..].iter().all(|c| c["department"] == "emergency"));
+    assert!(all_cases()[1832..2032].iter().all(|c| c["department"] == "emergency"));
     assert_eq!(&all_cases()[..cases().len()], cases());
     for d in departments() {
         for mode in ["campaign", "endless"] {
@@ -40,6 +40,7 @@ fn all_departments_start_resume_and_stay_in_their_own_pool() {
 #[test]
 fn every_imported_case_has_playable_orders_and_surgery_choices() {
     for (index, c) in all_cases().iter().enumerate().skip(cases().len()) {
+        if c["department"] == "dept67" { continue; } // covered by the full 67科 route below
         for difficulty in ["easy", "hard"] {
             let mut g = Game {
                 phase: "game".into(),
@@ -143,12 +144,13 @@ fn desktop_unverified_routes_remain_playable_without_retired_options() {
         for &(index, c) in &selected {
             let mut g = Game { phase: "game".into(), now: 480, end: 1020,
                 difficulty: difficulty.into(), department: c["department"].as_str().unwrap().into(),
-                next_arrival: 2000, ..Game::default() };
+                next_arrival: 2000, isolate_case_route: true, ..Game::default() };
             g.settings["hintsEnabled"] = false.into();
             g.spawn(index);
             let run = |g: &mut Game, kind: &str, choices: V| {
                 g.apply(&care_action(kind, choices)).unwrap_or_else(|err|
                     panic!("{} / {difficulty} / {kind}: {err}", c["id"]));
+                assert_eq!(g.patients.len(), 1, "{} / {difficulty} / {kind}: unrelated arrival", c["id"]);
                 assert_ne!(g.phase, "fail", "{} / {difficulty} / {kind}", c["id"]);
                 assert_ne!(g.patients[0].status, "deceased", "{} / {difficulty} / {kind}", c["id"]);
             };
@@ -205,14 +207,14 @@ fn desktop_unverified_routes_remain_playable_without_retired_options() {
 fn emergency_cases_complete_full_authored_routes() {
     let source: Vec<V> = serde_json::from_str(include_str!("../../database/departments/emergency/cases.json")).unwrap();
     assert_eq!(source.len(), 200);
-    assert_eq!(&all_cases()[1832..], source.as_slice(), "emergency data or indices changed in runtime");
+    assert_eq!(&all_cases()[1832..2032], source.as_slice(), "emergency data or indices changed in runtime");
     let mut completed = 0;
     for difficulty in ["easy", "normal", "hard", "hell"] {
         for (offset, c) in source.iter().enumerate() {
             let mut g = Game {
                 phase: "game".into(), now: 480, end: 1020,
                 difficulty: difficulty.into(), department: "emergency".into(),
-                critical_enabled: true, next_arrival: 2000, ..Game::default()
+                critical_enabled: true, next_arrival: 2000, isolate_case_route: true, ..Game::default()
             };
             g.settings["hintsEnabled"] = false.into();
             g.spawn(1832 + offset);
@@ -220,6 +222,7 @@ fn emergency_cases_complete_full_authored_routes() {
                 g.apply(&care_action(kind, choices)).unwrap_or_else(|err| {
                     panic!("{} / {difficulty} / {kind}: {err}", c["id"]);
                 });
+                assert_eq!(g.patients.len(), 1, "{} / {difficulty} / {kind}: unrelated arrival", c["id"]);
                 assert_ne!(g.phase, "fail", "{} / {difficulty} / {kind}", c["id"]);
                 assert_ne!(g.patients[0].status, "deceased", "{} / {difficulty} / {kind}", c["id"]);
             };
@@ -340,7 +343,7 @@ fn migrate_unversioned_visits_and_history_only_once() {
     save.as_object_mut().unwrap().remove("recent_cases");
     save.as_object_mut().unwrap().remove("variants");
     assert!(Game::load(&save.to_string()).is_ok());
-    save["patients"][0]["case"] = 2032.into();
+    save["patients"][0]["case"] = 2047.into();
     assert!(Game::load(&save.to_string()).is_err());
     save["patients"][0]["case"] = 230.into();
     assert!(Game::load(&save.to_string()).is_err());
@@ -370,7 +373,7 @@ fn specialties_cover_entire_exam_catalog() {
         let exams = checks_for(dept);
         let relevant: Vec<_> = all_cases().iter().filter(|c| c["department"] == dept).collect();
         let original = raw_general.iter().filter(|c| c["department"] == dept).count();
-        assert_eq!(relevant.len(), original + if dept == "emergency" { 200 } else { 100 }, "{dept}");
+        assert_eq!(relevant.len(), original + if dept == "emergency" { 200 } else if dept == "dept67" { 15 } else { 100 }, "{dept}");
         assert!(exams.len() >= db["checks"].as_array().unwrap().len(), "{dept}");
         let mut ids = std::collections::HashSet::new();
         for exam in exams {
@@ -3599,7 +3602,7 @@ fn tutorial_hints_fund_a_skill_before_discharge_in_every_case() {
             }
         }
         if ward {
-            g.apply(&care_action("admit", json!([]))).unwrap();
+            if g.patients[0].slot.starts_with("op-") { g.apply(&care_action("admit", json!([]))).unwrap(); }
             let choices = hinted(&g.options(&g.patients[0])["wardPlan"]["choices"]);
             g.apply(&care_action("ward_plan", json!(choices))).unwrap();
             while g.patients[0].ward_plan_due_at > 0 {
@@ -4316,4 +4319,123 @@ fn resume_requires_consistent_live_orders_and_progress() {
     g.progress[0] = 3;
     g.settings["hintsEnabled"] = "false".into();
     assert!(load(&g).is_err());
+}
+
+#[test]
+fn dept67_cases_complete_full_authored_routes() {
+    let source: Vec<V> = serde_json::from_str(include_str!("../../database/departments/dept67/cases.json")).unwrap();
+    assert_eq!(source.len(), 15);
+    assert_eq!(&all_cases()[2032..], source.as_slice(), "emergency data or indices changed in runtime");
+    let mut completed = 0;
+    for difficulty in ["easy", "normal", "hard", "hell"] {
+        for (offset, c) in source.iter().enumerate() {
+            let mut g = Game {
+                phase: "game".into(), now: 480, end: 1020,
+                difficulty: difficulty.into(), department: "dept67".into(),
+                critical_enabled: true, next_arrival: 2000, isolate_case_route: true, ..Game::default()
+            };
+            g.settings["hintsEnabled"] = false.into();
+            g.spawn(2032 + offset);
+            let run = |g: &mut Game, kind: &str, choices: V| {
+                g.apply(&care_action(kind, choices)).unwrap_or_else(|err| {
+                    panic!("{} / {difficulty} / {kind}: {err}", c["id"]);
+                });
+                assert_eq!(g.patients.len(), 1, "{} / {difficulty} / {kind}: unrelated arrival", c["id"]);
+                assert_ne!(g.phase, "fail", "{} / {difficulty} / {kind}", c["id"]);
+                assert_ne!(g.patients[0].status, "deceased", "{} / {difficulty} / {kind}", c["id"]);
+            };
+            let wait = |g: &mut Game, until: fn(&Patient) -> bool| {
+                for _ in 0..150 {
+                    if !until(&g.patients[0]) { return; }
+                    let before = g.now;
+                    run(g, "standby_until_event", json!([]));
+                    assert!(before < g.now, "{} / {difficulty}: event wait did not advance", c["id"]);
+                }
+                panic!("{} / {difficulty}: event wait stalled", c["id"]);
+            };
+            let exam_ids = c["exams"].as_array().unwrap().iter().map(|e| e["id"].clone()).collect::<Vec<_>>();
+            let workup = |g: &mut Game| {
+                if !g.patients[0].physical { run(g, "physical", json!([])); }
+                let missing = exam_ids.iter().filter(|id| !g.patients[0].exams.iter().any(|e| e["id"] == **id)).cloned().collect::<Vec<_>>();
+                if !missing.is_empty() {
+                    run(g, "exam", json!(missing));
+                    wait(g, |p| p.status == "examining" || p.exam_returning || !p.pending_exams.is_empty());
+                }
+                assert!(exam_ids.iter().all(|id| g.patients[0].exams.iter().any(|e| e["id"] == *id)), "{} missing exam", c["id"]);
+            };
+            let admit = |g: &mut Game| {
+                if g.patients[0].slot.starts_with("op-") { run(g, "admit", json!([])); }
+                assert!(g.patients[0].slot.starts_with("wd-"), "{} missing admission", c["id"]);
+            };
+            // Noncritical cases complete evidence collection before diagnostics.
+            // A critical episode must stabilize without postponing it for slow
+            // off-bed workup; the remaining recommended exams follow stabilization.
+            let critical = g.patients[0].critical;
+            if !critical { workup(&mut g); }
+            run(&mut g, "diagnosis", json!([c["correctDiagnosisId"]]));
+            assert_eq!(g.patients[0].correct, Some(true));
+            let dx = c["diagnosisOptions"].as_array().unwrap().iter().find(|d| d["correct"] == true).unwrap();
+            if dx["primaryDept"] != c["department"] {
+                run(&mut g, "consult", json!([dx["primaryDept"]]));
+                assert!(g.patients[0].consulted);
+            }
+            if regimens::requires_review(c) {
+                run(&mut g, "interview", json!([]));
+            }
+            // Stabilize with both authored modules, or with support and the
+            // authored referral. Do not use a fallback unplanned treatment.
+            if !ids(c,"correctDeviceIds").is_empty() {
+                run(&mut g, "device", c["correctDeviceIds"].clone());
+            }
+            if c["wardPlan"].is_object() {
+                admit(&mut g);
+                workup(&mut g);
+                run(&mut g,"ward_plan",json!(["diazepam_iv","nicardipine_iv","supportive_care","icu","renal_support"]));
+                wait(&mut g,|p|p.ward_plan_due_at>0);
+                assert!(g.patients[0].ward_plan_complete());
+            } else if regimens::has_medication_route(c) {
+                assert!(!ids(c,"correctDrugIds").is_empty(), "{} missing primary medication", c["id"]);
+                run(&mut g, "drug", c["correctDrugIds"].clone());
+            } else if let Some(plan) = c["carePlan"].as_array().and_then(|v| v.iter().find(|r| r["correct"] == true)) {
+                // Referral must settle via its actual off-bed event, not a
+                // forced status edit or manual clock update.
+                run(&mut g, "care", json!([plan["id"]]));
+                assert!(g.patients[0].pending_referral.is_some());
+                wait(&mut g, |p| p.status == "referring" || p.referral_returning);
+            }
+            assert_eq!(g.patients[0].outcome, "improved", "{} / {difficulty}", c["id"]);
+            assert!(g.patients[0].stabilized);
+            assert_eq!(g.patients[0].settled_score, 45);
+            if critical { workup(&mut g); }
+            if c["needsAdmission"] == true || c["surgeryPlan"].is_object() || c["reassessment"].is_object() {
+                admit(&mut g);
+            }
+            if let Some(id) = c["surgeryPlan"]["correctId"].as_str() {
+                run(&mut g, "surgery", json!([id]));
+                assert!(g.patients[0].surgery_until > 0);
+                wait(&mut g, |p| p.surgery_until > 0);
+                assert!(g.patients[0].surgery_done);
+                assert_eq!(g.stats.successful_surgeries, 1);
+            }
+            if let Some(review) = c["reassessment"].as_object() {
+                if !g.patients[0].interviewed { run(&mut g, "interview", json!([])); }
+                assert!(g.patients[0].reassessment_requirements().is_empty(), "{} prerequisites {:?}", c["id"], review.keys());
+                let correct = c["reassessment"]["options"].as_array().unwrap().iter().find(|r| r["points"] == 10).unwrap();
+                run(&mut g, "reassess", json!([correct["id"]]));
+                assert_eq!(g.patients[0].reassessment_result["points"], 10);
+            }
+            run(&mut g, "discharge", json!([]));
+            assert_eq!(g.patients[0].status,"discharged", "{} / {difficulty}", c["id"]);
+            let report = &g.patients[0].report;
+            assert_eq!(report["totalScore"],100,"{} / {difficulty}: {report}",c["id"]);
+            assert_eq!(report["penaltyTotal"],0);
+            assert_eq!(g.stats.finished,1);
+            let saved = serde_json::to_string(&g).unwrap();
+            let restored = Game::load(&saved).unwrap();
+            assert_eq!(restored.patients[0].case,2032 + offset);
+            assert_eq!(restored.patients[0].report, *report);
+            completed += 1;
+        }
+    }
+    assert_eq!(completed, 60);
 }

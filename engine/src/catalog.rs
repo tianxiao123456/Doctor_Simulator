@@ -284,7 +284,7 @@ pub(crate) fn surgery_choices(c: &V) -> Vec<&'static V> {
 
 /// The additional serotonin assay is an authored, case-local optional workup.
 pub(crate) fn exam_available_for_case(c: &V, id: &str) -> bool {
-    id != "serotonin_assay" || c["id"] == "psy_acute_toxic_delirium_huang"
+    id != "serotonin_assay" || matches!(c["id"].as_str(), Some("psy_acute_toxic_delirium_huang" | "dept67_huang"))
 }
 
 pub(crate) fn checks_for(dept: &str) -> &'static Vec<V> {

@@ -70,7 +70,7 @@ function getDeptPrimaryName(deptId) {
         pulmonology: '呼吸内科', cardiology: '心内科', nephrology: '肾内科', neurology: '神经内科',
         neurosurgery: '神经外科', endocrinology: '内分泌科', gastroenterology: '消化内科', oncology: '肿瘤科',
         immunology: '免疫科', ent: '耳鼻喉科', dermatology: '皮肤科', hematology: '血液科', psychiatry: '精神科',
-        hepatobiliary: '肝胆内科', emergency: '急诊科'
+        hepatobiliary: '肝胆内科', emergency: '急诊科', dept67: '67科'
     };
     return map[deptId] || deptId;
 }

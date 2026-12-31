@@ -7,7 +7,7 @@ const harness = createWasmHarness({seed:0x66656564});
 const act = (kind,choices=[],more={}) => harness.act({kind,i:0,choices,...more});
 const restore = harness.restore;
 const view=act('view'), cases=view.cases;
-assert.equal(cases.length,2032);
+assert.equal(cases.length,2047);
 const rules=Object.fromEntries(view.departments.map(d=>[d.id,readDepartmentJson(d.id,'drugs.json').rules||[]]));
 const templates={};
 function fresh(c,hints){
@@ -67,5 +67,6 @@ for(const c of cases)for(const hints of [false,true]){
     for(const name of names)assert(!feedback.text.includes(name),c.id+' generic feedback revealed answer');
     tested++;counts[kind]++;
 }
-assert.equal(tested,4064);
-console.log('Structured feedback coverage: '+tested+'/'+tested+' actions, 2032 cases, hints off/on '+JSON.stringify(counts));
+assert.equal(tested,cases.length*2);
+assert.equal(tested,4094);
+console.log('Structured feedback coverage: '+tested+'/'+tested+' actions, 2047 cases, hints off/on '+JSON.stringify(counts));

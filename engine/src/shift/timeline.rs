@@ -60,7 +60,11 @@ impl Game {
             }
         }
         let checkpoint = if self.night() { 1380 } else { 696 };
-        if self.pressure_shift() && start < checkpoint && checkpoint <= end && checkpoint < self.end
+        #[cfg(test)]
+        let allow_unscheduled = !self.isolate_case_route;
+        #[cfg(not(test))]
+        let allow_unscheduled = true;
+        if allow_unscheduled && self.pressure_shift() && start < checkpoint && checkpoint <= end && checkpoint < self.end
         {
             events.push((checkpoint, Event::PressureCheckpoint));
         }
@@ -437,7 +441,11 @@ impl Game {
             self.refresh_rating();
             return;
         }
-        if standby
+        #[cfg(test)]
+        let allow_unscheduled = !self.isolate_case_route;
+        #[cfg(not(test))]
+        let allow_unscheduled = true;
+        if allow_unscheduled && standby
             && self.department != "psychiatry"
             && self.now < self.end
             && matches!(self.difficulty.as_str(), "hard" | "hell")
