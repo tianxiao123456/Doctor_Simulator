@@ -65,7 +65,6 @@ function bindHudPatientActions(root, p, medication) {
         find('btnCareJump')?.addEventListener('click', () => openCareReferralModal(p.uid));
         find('btnReassessment')?.addEventListener('click', () => openReassessmentModal(p.uid));
         find('btnInsight')?.addEventListener('click', () => clinical(p,'insight'));
-        find('btnFullChart').addEventListener('click', () => openFullChart(p.uid));
         const btnFinishDiag = find('btnFinishDiagnosis');
         if (btnFinishDiag) {
             btnFinishDiag.addEventListener('click', () => clinical(p, 'discharge'));

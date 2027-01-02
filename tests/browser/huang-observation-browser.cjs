@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Disposable unlocked campaign profile, otherwise real stage 8 spawn, UI and shipped WASM.
 // No injected diagnoses, completed reports, scoring, clock advances or server access.
 'use strict';
@@ -37,9 +37,8 @@ async function run(browser, difficulty, mobile, retry, extraDrug=false) {
     await page.goto(clinicUrl);await dismissStartupAnnouncement(page);
     await page.evaluate(({key,save})=>localStorage.setItem(key,JSON.stringify(save)),{key:SAVE_KEY,save});
     await page.reload();await dismissStartupAnnouncement(page);
-    for (const s of ['#btnCampaign','[data-diff="'+difficulty+'"]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext']) await tap(s);
-    if (await page.locator('#btnTutorialDecline').isVisible()) await tap('#btnTutorialDecline');
-    await tap('#btnStartShift'); await page.waitForSelector('#btnDoctor');
+    for (const s of ['#btnCampaign','[data-diff="'+difficulty+'"]','#btnDiffNext','[data-dept=psychiatry]']) await tap(s);
+    await enterSelectedShift(page, tap); await page.waitForSelector('#btnDoctor');
     const c = await page.evaluate(()=>snapshot.cases[snapshot.patients[0].case]);
     assert.equal(c.id,'psy_acute_toxic_delirium_huang');
     assert.equal(await page.evaluate(()=>snapshot.level),8);

@@ -21,6 +21,7 @@ function openMobileDrawerState() {
 }
 
 function resetMobileUIState() {
+    if (typeof closePatientPapers === 'function') closePatientPapers(false);
     mobileUIState.drawerOpen = false;
     mobileUIState.lastRenderedDrawerOpen = false;
     mobileUIState.lastRenderedPatientId = null;

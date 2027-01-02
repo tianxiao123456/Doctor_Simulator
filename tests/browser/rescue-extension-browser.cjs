@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Offline, fresh browser context per viewport. Only the initial synthetic
 // visit is seeded; every diagnosis and order below goes through a real modal.
 'use strict';
@@ -24,7 +24,8 @@ async function run(browser, width, height) {
         const chart = page.locator('#narrativeScroll');
         const marker = chart.getByText(message, {exact:true});
         const state = () => page.evaluate(() => snapshot.patients[0]);
-        const remaining = minutes => chart.getByText('危重 · 剩余约 ' + minutes + ' 分钟', {exact:true});
+        // Critical severity and exact countdown are separate adjacent labels, each unique.
+        const remaining = minutes => chart.locator('.narrative-meta').filter({has:page.locator('.pill-critical',{hasText:'危重'})}).getByText('剩余约 ' + minutes + ' 分钟', {exact:true});
         const resume = async () => {
             await page.reload();await dismissStartupAnnouncement(page);
             await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
@@ -60,8 +61,8 @@ async function run(browser, width, height) {
 
         await page.goto(url);await dismissStartupAnnouncement(page);
         assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
-        for (const sel of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]',
-            '#btnDeptNext','#btnTutorialDecline','#btnStartShift']) await click(sel);
+        for (const sel of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]']) await click(sel);
+        await enterSelectedShift(page, click);
         await page.waitForSelector('#btnDoctor'); await settle();
         const template = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
         const seed = async (diagnosed = false) => {
@@ -93,7 +94,7 @@ async function run(browser, width, height) {
         assert(treated.stabilized && treated.critical_rescue_extension_used);
         assert.equal(treated.settled_score, 45);
         assert.equal(await marker.count(), 0);
-        assert.equal(await chart.getByText(/危重 · 剩余约/).count(), 0);
+        assert.equal(await chart.locator('.narrative-meta').getByText(/^剩余约 \d+ 分钟$/).count(), 0);
         await resume(); assert.equal(await marker.count(), 0);
 
         // Reproduce a genuine second episode, not a synthetic countdown edit.
@@ -157,7 +158,7 @@ async function run(browser, width, height) {
         const inSurgery = await state();
         assert(inSurgery.surgery_until > 0 && inSurgery.critical_rescue_extension_used);
         assert.equal(await chart.getByText(
-            '危重 · 手术中（倒计时已暂停，剩余约 ' + inSurgery.countdown + ' 分钟）', {exact:true}).count(), 1);
+            '手术中（倒计时已暂停，剩余约 ' + inSurgery.countdown + ' 分钟）', {exact:true}).count(), 1);
         assert.equal(await marker.count(), 1);
         // Replay instead of resolving the operation: at real expiry the chart
         // must no longer present an active rescue, but keep its historical notice.

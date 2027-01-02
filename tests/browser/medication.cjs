@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 
 const {launchClinicBrowser,createClinicContext,settleAction} = require('../support/browser.cjs');
 const assert = require('node:assert/strict');
@@ -33,9 +33,18 @@ async function run(browser, width, height) {
                     .filter(a => a.effect.getComputedTiming().endTime !== Infinity)
                     .map(a => a.finished));
             });
-            const rect = await el.boundingBox(), exit = await page.locator('.btn-exit-full').boundingBox();
-            assert(rect && rect.y >= -1 && exit && exit.y + exit.height <= height + 1,
-                `patient workbench clipped at ${width}x${height}: ${JSON.stringify({rect,exit})}`);
+            await el.scrollIntoViewIfNeeded();
+            const rect = await el.boundingBox();
+            assert(rect && rect.y >= -1 && rect.y + rect.height <= height + 1,
+                `medication status clipped at ${width}x${height}: ${JSON.stringify(rect)}`);
+            // Discharge now shares the compact action grid. On short screens
+            // the workbench can scroll, but the final button must be reachable.
+            const exitBtn = page.locator('.btn-exit-action');
+            await exitBtn.scrollIntoViewIfNeeded();
+            const exit = await exitBtn.boundingBox();
+            assert(exit && exit.y >= -1 && exit.y + exit.height <= height + 1,
+                `exit action clipped at ${width}x${height}: ${JSON.stringify(exit)}`);
+            await el.scrollIntoViewIfNeeded();
         }
     };
     const next = page.locator('#medicationStatus #medicationNextAction');
@@ -109,9 +118,7 @@ async function run(browser, width, height) {
         await click('[data-diff=easy]');
         await click('#btnDiffNext');
         await click('[data-dept=cardiology]');
-        await click('#btnDeptNext');
-        await click('#btnTutorialDecline');
-        await click('#btnStartShift');
+        await enterSelectedShift(page, click);
         await page.waitForSelector('#btnDoctor');
         await settle();
         const template = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);

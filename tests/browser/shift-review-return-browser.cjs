@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Real game actions in isolated offline Chrome; seed only a single initial case
 // and the random value for the existing discharge recurrence.
 'use strict';
@@ -62,8 +62,8 @@ async function run(browser,width,height) {
             assert.deepEqual(await ledger(),before,'review must not settle or score a visit');
         };
         await page.goto(url);await dismissStartupAnnouncement(page);
-        for(const sel of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]',
-            '#btnDeptNext','#btnTutorialDecline','#btnStartShift']) await click(sel);
+        for(const sel of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]']) await click(sel);
+        await enterSelectedShift(page, click);
         await page.waitForSelector('#btnDoctor'); await settle();
         const initialSave=await page.evaluate(key=>localStorage.getItem(key),key);
         const c=await page.evaluate(key=>{

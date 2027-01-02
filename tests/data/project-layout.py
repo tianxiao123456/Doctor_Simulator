@@ -72,8 +72,12 @@ class ProjectLayoutTests(unittest.TestCase):
 
         parser = LinkedAssets()
         parser.feed((ROOT / "index.html").read_text(encoding="utf-8"))
-        for name in ("web/styles/styles.css", "web/styles/game-ui.css",
-                     "web/ui/dialogs.js", "web/ui/workflow.js"):
+        for name in ("web/styles/styles.css", "web/styles/game-ui.css", "web/styles/responsive.css",
+                     "web/ui/dialogs.js", "web/ui/workflow.js", "web/ui/i18n.js",
+                     "web/ui/presentation.js", "web/ui/patient-details.js", "web/ui/hud.js",
+                     "web/ui/hud-events.js", "web/ui/hud-layout.js", "web/ui/tutorial-content.js",
+                     "web/ui/tutorial-position.js", "web/ui/tutorial.js", "web/ui/mobile-ui.js", "web/features/skills.js",
+                     "web/features/notifications.js", "web/ui/screen-navigation.js", "web/ui/game-ui.js"):
             with self.subTest(asset=name):
                 matches = [urlsplit(url) for url in parser.urls if urlsplit(url).path == name]
                 self.assertEqual(len(matches), 1)

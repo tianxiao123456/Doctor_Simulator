@@ -27,9 +27,9 @@ const TUTORIAL_STEPS = [
     },
     {
         id:'read_chart', headline:'阅读病历', subtitle:'先看主诉自述，看不懂缩写就点它',
-        selector:'#narrativeScroll', mobileDrawer:'open',
-        bodyHtml:tutorialBullets('先找患者哪里不舒服、持续多久，再对照病历里的既往情况。',
-            '点击带虚线的医学缩写，如 <code>ECG</code> 或 <code>CT</code>，可以查看释义。')
+        selector:'#patientFolderTabsHost', mobileDrawer:'open',
+        bodyHtml:tutorialBullets('患者的主诉在<strong>病例</strong>页签里。点顶部的<strong>病史</strong>翻阅已知资料；检查回报后，这里会出现相应报告。',
+            '点击带虚线的医学缩写，如 <code>ECG</code> 或 <code>CT</code>，可以查看释义。看完点「下一步」。')
     },
     {
         id:'physical_exam', headline:'体格检查', subtitle:'查体耗时见按钮，获取体征与即时奖励',

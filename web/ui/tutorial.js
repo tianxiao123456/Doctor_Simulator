@@ -402,14 +402,19 @@ function openTutorialOverlay(startIndex = 0) {
     tutorialState.keyHandler = (event) => {
         if (!tutorialState.active || tutorialState.suspendedForModal) return;
         if (document.querySelector('.modal-backdrop')) return;
+        const folderTabs = tutorialStep().id === 'read_chart' && document.getElementById('patientFolderTabsHost');
+        // Roving focus belongs to the folder while tabs have focus, rather
+        // than advancing the lesson or reintroducing a chart-only close step.
+        if (folderTabs && folderTabs.contains(event.target) && ['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) return;
         if (['Tab','Enter',' '].includes(event.key)) {
             const layer = document.getElementById('tutorialLayer');
             const step = tutorialStep();
-            const target = step?.interactive && resolveTutorialTargetElement(step);
+            const target = (step?.interactive || step?.id === 'read_chart') && resolveTutorialTargetElement(step);
             // The highlighted control lives outside the overlay. Only it and lesson
             // navigation should be operable while the rest of the HUD is masked.
             const controls = [...(layer?.querySelectorAll('button') || [])];
-            if (target && target.tabIndex >= 0) controls.unshift(target);
+            if (folderTabs) controls.unshift(...folderTabs.querySelectorAll('[role="tab"][aria-selected="true"]'));
+            else if (target && target.tabIndex >= 0) controls.unshift(target);
             const visible = controls.filter(el => !el.disabled && el.getClientRects().length);
             const index = visible.indexOf(document.activeElement);
             if (event.key !== 'Tab' && index >= 0) return;
@@ -466,7 +471,7 @@ function openTutorialOverlay(startIndex = 0) {
     }
 }
 
-function promptFirstTimeTutorial() {
+function promptFirstTimeTutorial({startOnDecline = false} = {}) {
     showModalHTML(`
         <div class="modal-header">
             <h2>首次值班 · 新手教程</h2>
@@ -491,7 +496,8 @@ function promptFirstTimeTutorial() {
     const finishWithoutTutorial = () => {
         saveSettings({tutorialPromptSeen:true});
         closeModal();
-        transitionToScreen('briefing', 'forward');
+        if (startOnDecline) transitionToScreen(null, 'enter_game', () => startShift());
+        else transitionToScreen('briefing', 'forward');
     };
     document.getElementById('modalClose')?.addEventListener('click', finishWithoutTutorial);
     document.getElementById('btnTutorialDecline')?.addEventListener('click', finishWithoutTutorial);

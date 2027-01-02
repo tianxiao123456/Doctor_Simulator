@@ -144,7 +144,7 @@ async function unavailableLabDoesNotScrollOtherChart(browser) {
             if (target<0) throw Error('expected another active native patient');
             await dispatch({kind:'exam',i:target,choices:[snapshot.options[target].exam[0].id]});
             selectPatient('0',snapshot.patients[0].slot);
-            const exam=document.getElementById('patientExamResults');
+            const exam=document.querySelector('[role=tab][data-kind=lab],[role=tab][data-kind=imaging]');
             if (!exam || snapshot.patients[target].status!=='examining') throw Error('expected an open completed chart and another unavailable chart');
             window.reviewScrolled=0;
             exam.scrollIntoView=()=>{window.reviewScrolled++;};
@@ -156,8 +156,8 @@ async function unavailableLabDoesNotScrollOtherChart(browser) {
         assert(fixture.id);
         await page.locator(`[data-notif-id="${fixture.id}"]`).click();
         assert.deepEqual(await page.evaluate(()=>({
-            chart:getSelectedPatient()?.uid, scrolled:window.reviewScrolled
-        })),{chart:'0',scrolled:0});
+            chart:getSelectedPatient()?.uid, scrolled:window.reviewScrolled, folder:document.querySelector('#patientFolderTabsHost [role=tab][aria-selected=true]')?.dataset.kind
+        })),{chart:'0',scrolled:0,folder:'chart'});
     } finally { await context.close(); }
 }
 

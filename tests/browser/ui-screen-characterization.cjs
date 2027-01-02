@@ -35,6 +35,7 @@ async function characterize(browser,width,height){
     }
     async function capture(label){
         await page.evaluate(async()=>{await sequence;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+        if(process.env.DOCTOR_FOLDER_SCREENS) await page.screenshot({path:path.join(process.env.DOCTOR_FOLDER_SCREENS,width+'x'+height+'-'+label+'.png')});
         const record=await page.evaluate(()=>{
             const clean=s=>s.replace(/notif_\d+_[\d.]+/g,'notif_<id>');
             function dom(node){
@@ -93,14 +94,16 @@ async function characterize(browser,width,height){
         // chooser via its public Back action before selecting psychiatry.
         if(await page.locator('#btnTutorialDecline').count()) await click('#btnTutorialDecline');
         if(await page.locator('#btnBriefBack').count()) await click('#btnBriefBack');
-        await click('[data-dept=psychiatry]');await click('#btnDeptNext');
+        await click('[data-dept=psychiatry]');if(!touch) await click('#btnDeptNext');
         if(await page.locator('#btnTutorialDecline').count()) await click('#btnTutorialDecline');
         await capture('briefing');
-        await click('#btnStartShift');await page.waitForSelector('#btnDoctor');await capture('idle-hud');
+        await click('#btnStartShift');
+        if(await page.locator('#btnTutorialDecline').isVisible()) await click('#btnTutorialDecline');
+        await page.waitForSelector('#btnDoctor');await capture('idle-hud');
         assert.equal(await page.locator('.slot-cell').count(),await page.evaluate(()=>snapshot.outpatientCapacity+6));
         await click('.slot-cell:not(.empty-slot)');if(touch)await page.waitForSelector('#leftNarrative.drawer-open');
         await capture('patient-chart');
-        await click('#btnFullChart');await capture('full-chart');await click('#modalClose');await closeDrawer();
+        await click('[role=tab][data-kind=history]');await capture('history-folder');await click('[role=tab][data-kind=chart]');await closeDrawer();
         await click('#btnHudSettings');await capture('settings-display');
         await click('[data-settings-tab=general]');await capture('settings-general');
         await click('#settingsClose');

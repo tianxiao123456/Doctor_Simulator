@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // With Playwright installed: CHROMIUM=/path/to/chrome node tests/browser/web.cjs
 const {launchClinicBrowser,createClinicContext,settleAction} = require('../support/browser.cjs');
 const {readDepartmentJson} = require('../support/wasm.cjs');
@@ -10,9 +10,9 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
 
 async function checkPatientSheet(page) {
     await page.evaluate(async () => {
-        const sheet = document.querySelector('#leftNarrative');
-        const scroll = document.querySelector('#narrativeScroll');
-        const actions = document.querySelector('#patientWorkbench');
+        let sheet = document.querySelector('#leftNarrative');
+        const scroll = document.querySelector('#patientPaperHost .patient-folder-panel[role=tabpanel]');
+        let actions = document.querySelector('#patientWorkbench');
         const bar = document.querySelector('#test-browser-toolbar');
         const viewport = window.visualViewport;
         const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
@@ -23,22 +23,28 @@ async function checkPatientSheet(page) {
         const exam = rect('#btnExam');
         const care = rect('#btnCareJump');
         const review = rect('#btnReassessment, #btnWardPlan');
-        const finish = rect('.btn-exit-full');
+        const finish = rect('.btn-exit-action');
         check(Math.abs(exam.width-care.width)<1 && Math.abs(exam.width-review.width)<1 &&
             care.height===exam.height && review.height===exam.height, 'Care actions must be single cells');
-        check(care.top===review.top && review.top===finish.top && finish.width>=2*exam.width,
-            'Exit must occupy the right half of the third row');
-        const extra = document.createElement('div');
-        extra.style.height = '1200px';
-        scroll.append(extra);
-        const nameTop = rect('.drawer-bar-name').top;
-        scroll.scrollTop = 140;
-        actions.scrollTop = 140;
+        check(care.top===review.top && Math.abs(finish.width-exam.width)<1 && finish.height===exam.height,
+            'Care and reassessment pair stay together; discharge is a standard action cell');
+        // Scroll the real active patient page; its sheet moves independently
+        // of the tab rail, HUD and procedure buttons, including a HUD repaint.
+        const marker=scroll.querySelector('.folder-page-identity');
+        check(marker,'No identity inside the active page');
+        const identityTop=marker.getBoundingClientRect().top, railTop=rect('#patientFolderTabsHost').top;
+        const desired=Math.min(140,scroll.scrollHeight-scroll.clientHeight);
+        check(desired>=40,'Fixture must contain a genuinely scrollable patient record');
+        scroll.scrollTop=desired;
         await frame();
-        check(rect('.drawer-bar-name').top < nameTop && actions.scrollTop===0 &&
-            rect('.btn-exit-full').top===finish.top, 'Only the patient record should scroll');
-        scroll.scrollTop = 0;
-        extra.remove();
+        check(marker.getBoundingClientRect().top<identityTop-20 && rect('#patientFolderTabsHost').top===railTop &&
+            rect('.btn-exit-action').top===finish.top, 'Reading the case moved the tab rail or clinical controls');
+        renderHUD();
+        await frame();
+        const restored=document.querySelector('#patientPaperHost .patient-folder-panel[role=tabpanel]');
+        check(restored!==scroll && Math.abs(restored.scrollTop-desired)<2,'Same-patient refresh lost the page scroll position');
+        restored.scrollTop=0;
+        sheet=document.querySelector('#leftNarrative');actions=document.querySelector('#patientWorkbench');
 
         // Alternate between a native toolbar shrinking the visual viewport
         // and an overlay occupying the same pixels, including both at once.
@@ -54,11 +60,13 @@ async function checkPatientSheet(page) {
                 await frame();
                 const header = rect('.game-header');
                 const drawer = sheet.getBoundingClientRect();
-                const exit = rect('.btn-exit-full');
+                actions.scrollTop=actions.scrollHeight;
+                await frame();
+                const exit = rect('.btn-exit-action');
                 const edge = innerHeight - Math.max(bottom, overlay);
                 check(Math.abs(header.top-top)<1 && Math.abs(drawer.top-header.bottom)<1,
                     'The department and clock must stay above the sheet');
-                check(Math.abs(drawer.bottom-edge)<1 && exit.bottom<=edge && edge-exit.bottom<18,
+                check(Math.abs(drawer.bottom-edge)<1 && exit.bottom<=edge && exit.top>=actions.getBoundingClientRect().top-1,
                     `Expected bottom ${edge}, got drawer ${drawer.bottom}, exit ${exit.bottom} (toolbar ${overlay}, viewport inset ${bottom})`);
             }
         } finally {
@@ -92,6 +100,7 @@ async function run(browser, width, height, errors) {
         if (!touch) return;
         const el = page.locator(selector);
         await el.waitFor();
+        await el.scrollIntoViewIfNeeded();
         await page.waitForFunction(sel => {
             const rect = document.querySelector(sel)?.getBoundingClientRect();
             return rect && rect.height >= 44 && rect.top >= 0 &&
@@ -149,9 +158,7 @@ async function run(browser, width, height, errors) {
             assert.equal(await page.evaluate(()=>document.activeElement.dataset.dept),'psychiatry');
         }
         await click(`[data-dept=${department}]`);
-        await click('#btnDeptNext');
-        await click('#btnTutorialDecline');
-        await click('#btnStartShift');
+        await enterSelectedShift(page, click);
         await page.waitForSelector('#btnDoctor');
         await settle();
         assert.equal(await page.evaluate(() => snapshot.department), department);
@@ -294,7 +301,7 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('[data-dept]');
         assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 17 : 0);
         await click(limited ? '[data-dept=psychiatry]' : '[data-dept=cardiology]');
-        await click('#btnDeptNext');
+        if (!touch) await click('#btnDeptNext');
         await click('#btnStartShift');
         if (!limited) {
             assert.equal(await page.evaluate(()=>snapshot.phase),'handoff');
@@ -401,9 +408,11 @@ async function checkCardiology(browser, errors) {
         const done = await page.evaluate(() => Object.fromEntries(getSelectedPatient().examsDone.map(e=>[e.id,e.result])));
         assert.equal(done.echo,coreResult);
         assert.equal(done.nt_probnp,optionalResult);
-        const resultText = await page.locator('#patientExamResults, #leftNarrative .chart-results:not(.chart-operations)').first().innerText();
-        assert(resultText.includes(coreResult));
-        assert(resultText.includes(optionalResult));
+        await click('[role=tab][data-kind=lab],[role=tab][data-kind=imaging]');
+        const frontReport = page.locator('[role=tabpanel] .paper-results');
+        assert((await frontReport.innerText()).includes(optionalResult), 'returned NT-proBNP is readable on the lab sheet');
+        await click('[role=tab][data-kind=imaging]');
+        assert((await frontReport.innerText()).includes(coreResult), 'returned echo is readable on the imaging sheet');
         console.log('Cardiology: shift, saved case index, and scheduled core/optional reports OK');
     } finally {
         await context.close();

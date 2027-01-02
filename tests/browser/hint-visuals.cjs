@@ -37,7 +37,7 @@ test('exam hints show state and actionable options without disclosing counts', a
         for (const [i,r] of observations.rows.entries()) {
             assert.equal(r.label, i === 2 ? '✓ 检查' : '• 检查');
             assert.equal(r.done, i === 2);
-            assert.match(r.banner,i === 2 ? /^推荐检查已齐$/ : /^推荐检查待完成$/);
+            assert.match(r.banner,i === 2 ? /^检查已齐$/ : /^待查$/);
         }
         assert.doesNotMatch(observations.modal,/\d/);
         assert.ok(observations.marks > 0);

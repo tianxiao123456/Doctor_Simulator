@@ -31,6 +31,12 @@ function medicationTextIncludesLocal(text) {
     assert(!text.includes(GLOBAL), 'wrong global formulation in a local prescribing chart: '+text);
 }
 
+async function liveChartText(page, click) {
+    await click('[role=tab][data-kind=chart]');
+    const text = await page.locator('#fullChartBody [role=tabpanel] .chart-supplement').innerText();
+    return text;
+}
+
 async function neurologicalHistory(browser) {
     const f=nativeFixture('neurology','neuro_seizure_01');
     const {page,clickAndSettle:click,close} = await openFixture(browser,f);
@@ -50,7 +56,7 @@ async function neurologicalHistory(browser) {
         const pending=await page.evaluate(i=>({id:snapshot.cases[snapshot.patients[i].case].id,
             drugs:snapshot.patients[i].drugs, confirmed:snapshot.patients[i].drugs_confirmed}),f.i);
         assert.deepEqual(pending,{id:'neuro_seizure_01',drugs:['valproate','haloperidol'],confirmed:true});
-        const liveChart=await page.locator('#patientHistoryBody .chart-supplement').innerText();
+        const liveChart=await liveChartText(page,click);
         medicationTextIncludesLocal(liveChart);
         const pendingNote=await page.evaluate(i=>formatPendingOrderNote(gameState.patients[i]),f.i);
         medicationTextIncludesLocal(pendingNote);
@@ -61,7 +67,7 @@ async function neurologicalHistory(browser) {
         const settled=await page.evaluate(i=>({drugs:snapshot.patients[i].settled_drugs,
             harmful:snapshot.patients[i].harmful,score:snapshot.patients[i].settled_score}),f.i);
         assert(settled.drugs.includes('haloperidol')&&settled.harmful>0,'decoy remains the same scored game ID');
-        medicationTextIncludesLocal(await page.locator('#patientHistoryBody .chart-supplement').innerText());
+        medicationTextIncludesLocal(await liveChartText(page,click));
         const discharge=await page.evaluate(()=>getSelectedPatient()?.slotKey?.startsWith('op-')?'#btnFinishDiagnosis':'#btnDischarge');
         await click(discharge);
         const report=await page.evaluate(i=>snapshot.patients[i].report,f.i);
@@ -114,7 +120,7 @@ async function psychiatryPicker(browser) {
         await click('#btnDrug');
         assert.equal(await page.locator('[data-drug-choice=haloperidol] .choice-label-text').textContent(),GLOBAL);
         await click('[data-drug-choice=haloperidol]');await click('[data-drug-choice=lorazepam]');await click('#drugConfirm');
-        assert((await page.locator('#patientHistoryBody .chart-supplement').innerText()).includes(GLOBAL));
+        assert((await liveChartText(page,click)).includes(GLOBAL));
         console.log('independent psychiatry local picker and live history keep its original formulation PASS');
     } finally {await close();}
 }

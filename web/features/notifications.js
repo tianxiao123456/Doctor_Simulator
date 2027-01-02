@@ -613,9 +613,11 @@ function handleNotifClick(notifId) {
     if (notif.type === 'lab' || (notif.type === 'admit' && typeof notif.text === 'string' && notif.text.includes('检查结果已回'))) {
         const patientId = notif.patientId;
         const jumped = dismissClicked(true);
-        const examEl = jumped && document.getElementById('patientExamResults');
-        if (examEl) {
-            examEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // A returned report opens its patient's folder directly. For a patient
+        // who cannot occupy a bed, keep the pre-existing read-only fallback.
+        const folder = jumped && document.getElementById('patientFolderTabsHost');
+        if (folder && folder.dataset.patientId === String(patientId)) {
+            openFullChart(patientId, 'lab');
         } else if (patientId) {
             const p = gameState.patients.find(pp => pp.uid === patientId);
             if (p && Array.isArray(p.examsDone) && p.examsDone.length > 0 && typeof showModalHTML === 'function') {

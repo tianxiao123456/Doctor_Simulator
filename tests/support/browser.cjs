@@ -34,6 +34,20 @@ async function dismissStartupAnnouncement(page) {
     await page.locator('#announcementDone').click();
     await page.locator('#announcementDone').waitFor({state:'detached'});
 }
+// Drive the real department / first-time tutorial branches. The phone flow
+// reaches briefing immediately and waits for an explicit Start before prompting.
+async function enterSelectedShift(page, click, {tutorial=false}={}) {
+    const compact = await page.evaluate(()=>matchMedia('(max-width: 1023px)').matches);
+    if (compact) await click('#btnStartShift');
+    else await click('#btnDeptNext');
+    const prompt = page.locator('#btnTutorialAccept');
+    if (await prompt.isVisible()) {
+        await click(tutorial ? '#btnTutorialAccept' : '#btnTutorialDecline');
+        if (tutorial) return;
+    } else if (tutorial) throw Error('Expected first-time tutorial prompt');
+    if (!compact) await click('#btnStartShift');
+}
+
 async function openClinicPage({browser, context, contextOptions={}, fixture, url=clinicUrl}={}) {
     if (!browser && !context) throw Error('browser or explicit shared context required');
     const ownsContext = !context;
@@ -59,4 +73,4 @@ async function openClinicPage({browser, context, contextOptions={}, fixture, url
         throw error;
     }
 }
-module.exports = {dismissStartupAnnouncement,clinicUrl,launchClinicBrowser,createClinicContext,settleAction,clickAndSettle,openClinicPage};
+module.exports = {enterSelectedShift,dismissStartupAnnouncement,clinicUrl,launchClinicBrowser,createClinicContext,settleAction,clickAndSettle,openClinicPage};

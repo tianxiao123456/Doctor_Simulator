@@ -77,7 +77,7 @@ for (const width of [320,390,1280,1833]) test('transfer and reassessment fit the
     }finally{await app.close();}
 });
 
-test('live PANSS result, history and modal share the 2px text underline rather than the button border', async()=>{
+test('changing viewport preserves the real PANSS result and its 2px text underline', async()=>{
     const app=await openCase({width:1833,height:849},1.5625);
     try{
         async function check(selector){
@@ -93,11 +93,13 @@ test('live PANSS result, history and modal share the 2px text underline rather t
                 assert.ok(term.height<=term.lineHeight+1,'inline word exceeds the inherited line height');
             }
         }
-        await check('#patientExamResults');
-        await check('#patientHistory');
+        const report='[role=tabpanel][data-kind=lab]';
+        assert.equal(await app.page.locator('[role=tab] .abbrev-tip').count(),0,'closed overview must not display full results');
+        await app.clickAndSettle('[role=tab][data-kind=lab],[role=tab][data-kind=imaging]');
+        await check(report);
         await app.page.setViewportSize({width:1280,height:849});
-        await app.page.locator('#patientHistory').waitFor({state:'hidden'});
-        await app.clickAndSettle('#btnFullChart');
-        await check('#fullChartBody');
+        await app.clickAndSettle('[role=tab][data-kind=chart]');
+        await app.clickAndSettle('[role=tab][data-kind=lab]');
+        await check(report);
     }finally{await app.close();}
 });

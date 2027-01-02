@@ -974,3 +974,40 @@ node tests/browser/medication.cjs
 `engine/src/tests.rs::desktop_unverified_routes_remain_playable_without_retired_options` 对撤下未经核实方案的 50 例四难度走真实游戏处置/检查/结算/存档。具体来源、文件哈希及历史边界见 [同步记录](clinic-upstream-sync.md)。
 
 - 67科：database/departments/dept67/ 注册独立专科，旧索引追加15例；前端仅将该入口置顶。奶蛙旧存档迁移版本2使用历史关位图，保留新档同科条件。
+
+
+### 9.10 原位病例索引与纸质报告夹（2027-01-02）
+
+- `web/ui/patient-details.js::renderPatientDetails` 主诉和危重状态留在一级视图；`#btnFullChart`、`#patientExamResults` 分别进入病历和已回报检查，`#patientPaperHost` 原位展开。查体、知情人访谈合并进入动作网格，出院/诊毕使用单格按钮。临床提示由 `workflow.js::buildPatientClinicalHintBanner` 在底部简化呈现，转介必需条件仍由原引擎/转介弹窗裁决。
+- `web/ui/presentation.js::patientPaperDocuments/mountPatientPaperDesk/openFullChart/restorePatientPaperHost/closePatientPapers` 负责真实患者数据的纸叠映射、600ms 双阶段换层、忙时锁、键盘轮换、原位折叠和同患者视图重绘恢复。纸叠仅使用已取得的临床信息；病例、检查、影像、已实施床旁记录和病史便签按资料有无动态组成，既有 `renderPatientChart`、`renderLabResult` 和洞察遮挡规则继续复用。离开诊疗、切换患者会清理实例。样式由 `web/styles/game-ui.css` 与 `web/styles/responsive.css` 管理。
+- `hud.js/hud-events.js/hud-layout.js` 将桌面旧的常开历史病历改为目录入口，保留床位及队列操作；教学读病历步骤允许原位展开与收起。原位展示不派发引擎操作，不改时间、评分、病例库或存档结构。
+- 现役专项 `tests/browser/patient-paper-stack.cjs`（已登记 `tests/local-suites.json`）核验真实病例、短屏/桌面、动画换层、快速点击、原位展开与关闭、未回报结果隔离、患者切换和存档不变；既有 `patient-panel-layout.cjs`、`tutorial.cjs`、`medication.cjs`、`ui-screen-characterization.cjs` 等继续验证原业务语义。入口内容哈希由 `tests/data/project-layout.py` 验证，避免混载新旧前端。
+
+
+### 9.11 顶部拟物文件夹（2027-01-02，替代 9.10 的折叠纸叠）
+
+- `patient-details.js` 的 `#patientFolderTabsHost` 与原位 `#patientPaperHost` 为唯一文件夹；删除重复的“详细病例”入口及桌面历史侧栏。患者身份、危重倒计时和诊疗动作保持在稳定区域。游戏全局时间、通知、设置、音频、教程入口继续保留。
+- `presentation.js::patientPaperDocuments/mountPatientFolder/restorePatientPaperHost/closePatientPapers/openFullChart` 从现有患者投影构建病历、已回检验与影像、已完成床旁记录、病史分类；活动页始终与顶部页签同步。切页保留 600ms 两段纸张抽取/抬升、换层、归位，忙时锁和减少动态直接切换。CSS 使用拟物纸张、彩色分隔页签、边缘与阴影；`game-ui.css` 为阅读器，`responsive.css` 为独立可滚动的诊疗工作台及窄屏/缩放适配。
+- `notifications.js` 在可选患者报告回报时直接选中相应标签；不可选患者仍沿用原只读报告。教程及焦点目标随顶部标签更新。纯阅读不影响引擎操作、评分或存档。
+- `tests/browser/patient-paper-stack.cjs` 延续该入口的多尺寸、资料权限、动画状态、防连点、同患者/换患者恢复与缩放检查；原有主要界面与业务回归按实际新入口验收，不变更病例数据。
+
+
+### 9.12 整页纸叠与固定阅读视口（2027-01-02，替代 9.11 的局部报告运动）
+
+- `patient-details.js::renderPatientDetails` 将患者身份、危重及诊疗进度投影到 `#patientPaperHost`，顶部文件夹页签、收起按钮与下方临床操作栏固定，不参与翻动。
+- `presentation.js::mountPatientFolder` 创建各已开放分类的等尺寸 `.folder-sheet` 实体纸层；单一活动页拥有原身份/进度节点和完整正文，过渡桥接用不可交互的无 ID 副本。非活动层只保留纸面，仍不显示未取得的临床资料。纸层按真实深度保存层级及小幅偏转。
+- `select` 使用 WAAPI 总 600ms（270ms 抽出 75% 宽度、向上旋转至 7°、放大 1.03，再在顶点换层；330ms 前景归位/其余层补齐）；两段均非线性。忙时锁、防重入、减少动态、HUD 重绘和切患者取消处理。顶部页签为 44px 触控索引，方向键可轮询。
+- `hud.js` 与 `tutorial-position.js` 使用活动纸张自身滚动区域；`game-ui.css` / `responsive.css` 管理整个阅读视口及短屏、125% 缩放的可读布局。全局 HUD 和操作栏固定；时间、诊疗规则、评分、病例库和存档格式均不变。
+- `tests/browser/patient-paper-stack.cjs` 使用真实游戏投影和逐帧层级、位移及内容覆盖等断言，临床工作流与原有各尺寸用例继续覆盖其余界面。
+
+
+### 9.13 独立诊疗操作层折叠（2027-01-02）
+
+- `patient-details.js` 保留真实 `#patientWorkbench` 与 `#patientWorkbenchContents`，新增 `#patientWorkbenchHandle`；`responsive.css` 在全部布局保持独立实体堆叠与滚动边界，不再在短横屏以 `display:contents` 消失。
+- `presentation.js::mountPatientFolder` 在一次实际翻页正常完毕时发布 `patient-page-turned`；`hud.js::bindPatientWorkbenchDock` 按当前患者在内存保留展开状态，实测高度的 1/6（可点击至少 44px）作为折叠目标，280ms 非线性下沉与阅读区同步插值。切换患者恢复展开；同患者重绘保持；减少动态直接归位；隐藏动作 `inert`，切换与键盘焦点恢复不影响引擎。教程维持可用操作区，6秒动作提示在折叠时只标记可见把手。
+- 专项附加六尺寸折叠/展开、半程图层及连续宽高、键盘、缩放、重绘、实际命中与保存断言；没有改变病例库、临床时间、计分或引擎。
+
+### 9.14 移动科室选择直接进入班次（2027-01-02）
+
+- `screen-navigation.js::renderDepartmentScreen/renderBriefingScreen` 复用科室确认与屏幕过渡，在紧凑视口（<=1023 CSS px）点选可用科室即进入班次确认，防止结尾重复触点误启动；桌面仍按原下一步流程。`styles.css` 只在紧凑视口隐藏多余下一步，返回保留；`game-ui.js` 的方向键只移动科室选择焦点，Enter/Space 显式提交。
+- 移动端第一次教程移至主动开始值班时，`tutorial.js::promptFirstTimeTutorial` 可在明确开班后接受教程或跳过，桌面教程路径保留。新增 `tests/browser/mobile-department-advance.cjs` 于浏览器测试登记；既有导航夹具跟随实际两端流程，不触碰业务规则。

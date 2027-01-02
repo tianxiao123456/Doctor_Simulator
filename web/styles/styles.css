@@ -2550,6 +2550,10 @@
         .screen-footer-actions button {
             width: 100%;
         }
+        /* Compact department cards commit directly; leave only Back below the list. */
+        @media (max-width: 1023px) {
+            #btnDeptNext { display: none; }
+        }
 
         /* ===== 底部控制栏（桌面平铺 / 手机与 iPad 竖屏紧凑吸底 + 圆形展开按钮） ===== */
         .hud-bottom-dock {

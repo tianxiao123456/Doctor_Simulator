@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 'use strict';
 // Actual page controls in a new local isolated save; not an automated live game.
 const assert=require('node:assert/strict');
@@ -23,8 +23,8 @@ async function run(browser,width,height){
             if(touch)await page.waitForSelector('#leftNarrative.drawer-open');
         };
         await page.goto(clinicUrl);await dismissStartupAnnouncement(page);assert.equal(await readSave(),null);
-        for(const s of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=general_surgery]',
-            '#btnDeptNext','#btnTutorialDecline','#btnStartShift'])await click(s);
+        for(const s of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=general_surgery]'])await click(s);
+        await enterSelectedShift(page, click);
         await page.waitForSelector('#btnDoctor');await settle();
         const template=JSON.parse(await readSave());
         const seed=async(id,props={})=>{

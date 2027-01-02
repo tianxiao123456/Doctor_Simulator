@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Run in an isolated, offline browser with the same environment as tests/browser/web.cjs.
 const {launchClinicBrowser,settleAction} = require('../support/browser.cjs');
 const assert = require('node:assert/strict');
@@ -117,8 +117,8 @@ async function tutorial(browser, width, height, dept, fixture) {
     };
     try {
         await page.goto(url);await dismissStartupAnnouncement(page);
-        for (const sel of ['#btnCampaign','[data-diff=easy]','#btnDiffNext',`[data-dept=${dept}]`,
-            '#btnDeptNext','#btnTutorialAccept']) await click(sel);
+        for (const sel of ['#btnCampaign','[data-diff=easy]','#btnDiffNext',`[data-dept=${dept}]`]) await click(sel);
+        await enterSelectedShift(page, click, {tutorial:true});
         if (fixture) {
             await page.waitForSelector('[data-step="header_notif"]');
             await page.evaluate(async id => {
@@ -146,6 +146,18 @@ async function tutorial(browser, width, height, dept, fixture) {
         await click('.slot-cell.tutorial-target-bounce');
         await step('read_chart');
         const uid = await page.evaluate(() => getSelectedPatient().uid);
+        await page.waitForSelector('[role=tabpanel][data-kind=chart] .chart-section');
+        const history=page.locator('#patientFolderTabsHost [role=tab][data-kind=history]');
+        if(await history.count()){
+            await click('#patientFolderTabsHost [role=tab][data-kind=history]');
+            await page.waitForSelector('[role=tabpanel][data-kind=history]:visible');
+            await page.waitForFunction(()=>document.querySelector('#fullChartBody').dataset.busy==='false');
+        }
+        await click('#patientFolderTabsHost [role=tab][data-kind=chart]');
+        await page.waitForSelector('[role=tabpanel][data-kind=chart]:visible');
+        await page.waitForFunction(()=>document.querySelector('#fullChartBody').dataset.busy==='false');
+        assert.equal(await page.locator('.modal-backdrop').count(),0,'reading stays inline during the lesson');
+        await step('read_chart');
         await next();
         await step('physical_exam');
         await click('#btnPhysicalExam');
@@ -164,7 +176,7 @@ async function tutorial(browser, width, height, dept, fixture) {
         await click('#btnTutorialWait');
         for (let i=0; i<3 && await page.locator('#btnTutorialWait').count(); i++) await click('#btnTutorialWait');
         assert.equal(await page.evaluate(() => getSelectedPatient()?.uid),uid);
-        await page.waitForSelector('#patientExamResults .lab-plain-note');
+        await page.waitForSelector('[role=tab][data-kind=lab],[role=tab][data-kind=imaging]');
         await click('#btnDiag');
         await click('[data-diag-id].hint-highlight');
         await click('#diagConfirm');
@@ -268,12 +280,17 @@ async function feedback(browser) {
             await act('exam',0,'ecg');
             await dispatch({kind:'standby',minutes:15});
             selectPatient('0',snapshot.patients[0].slot);
-            const guide = Boolean(document.querySelector('#patientExamResults .lab-plain-note'));
+            document.querySelector('[role=tab][data-kind=lab],[role=tab][data-kind=imaging]').click();
+            const guide = Boolean(document.querySelector('[role=tabpanel] .lab-plain-note'));
+            document.querySelector('[role=tab][data-kind=chart]').click();
             openSettingsModal('general');
             document.querySelector('[data-seg-key=plainLabGuide][data-seg-val=off]').click();
             await sequence;
             closeModal();
-            const disabled = !document.querySelector('.lab-plain-note');
+            document.querySelector('[role=tab][data-kind=lab],[role=tab][data-kind=imaging]').click();
+            const disabled = Boolean(document.querySelector('[role=tabpanel] .paper-results :is(dd,td)'))
+                && !document.querySelector('[role=tabpanel] .lab-plain-note');
+            document.querySelector('[role=tab][data-kind=chart]').click();
             for (let i=0;i<3;i++) await act('diagnosis',i,'anxiety');
             const pending = snapshot.doctor.pending_diagnosis;
             const diagnosis = document.querySelector('.streak-banner')?.textContent;

@@ -131,6 +131,13 @@ document.addEventListener('keydown', event => {
         // A focus ring is not a selection. On a new choice, let the native
         // button select it first; Enter on the chosen one keeps the advance shortcut.
         if (current>=0 && !items[current].matches('.selected,[aria-pressed="true"]')) return;
+        if (screen==='select_dept' && isCompactViewport()) {
+            // Native Enter selects an unselected focused card (handled above).
+            // On the body or the already chosen card, confirm the enabled selection.
+            event.preventDefault();
+            (items[current] || items.find(b=>b.matches('[aria-pressed="true"]')))?.click();
+            return;
+        }
         const next={menu:'.title-choice.lead',select_difficulty:'#btnDiffNext',select_dept:'#btnDeptNext',briefing:'#btnStartShift'};
         if (next[screen]) { event.preventDefault(); document.querySelector(next[screen])?.click(); }
     }
@@ -142,6 +149,8 @@ document.addEventListener('keydown', event => {
     const index=current>=0?current:active;
     const item=items[index<0?0:(index+step+items.length)%items.length];
     item.focus();
+    // On compact department cards activation advances: arrows only explore the list.
+    if (screen === 'select_dept' && isCompactViewport()) return;
     if (['select_difficulty','select_dept','briefing'].includes(screen)) item.click();
 });
 
