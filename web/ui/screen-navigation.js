@@ -39,7 +39,9 @@ function formatActiveRunSummary(run) {
 
 const screenTransitionState = {
     exitTimer: null,
-    enterDirection: null
+    enterDirection: null,
+    departmentGesture: null,
+    tutorialOnStart: false
 };
 
 function cancelPendingScreenTransition() {
@@ -230,22 +232,33 @@ function renderDepartmentScreen(container, s) {
       <button class="btn-secondary" id="btnDeptBack">${t('wizard.back')}</button>
     </div>
   </div>`;
-        container.querySelectorAll('[data-dept]:enabled').forEach(btn => {
-            btn.addEventListener('click', () => {
-                gameState.department = btn.dataset.dept;
-                container.querySelectorAll('[data-dept]').forEach(b => {
-                    b.classList.toggle('selected', b === btn);
-                    b.setAttribute('aria-pressed', String(b === btn));
-                });
-            });
-        });
-        document.getElementById('btnDeptNext').addEventListener('click', () => {
-            if (!gameState.choosingNext && !gameState.tutorialPromptSeen) {
+        const choices = container.querySelectorAll('[data-dept]:enabled');
+        const active = () => gameState.screen === 'select_dept' && !screenTransitionState.exitTimer &&
+            !document.getElementById('modalBackdrop');
+        const advance = (event) => {
+            if (!active() || !isDutyDepartmentOpen(gameState.department)) return;
+            const compact = isCompactViewport();
+            screenTransitionState.tutorialOnStart = compact && !gameState.choosingNext && !gameState.tutorialPromptSeen;
+            // Only discard a rapid repeat tap at the same point on the incoming page,
+            // not keyboard activation or the player's next deliberate, distinct tap.
+            screenTransitionState.departmentGesture = compact && event.detail > 0
+                ? {at:performance.now(), x:event.clientX, y:event.clientY} : null;
+            if (!compact && !gameState.choosingNext && !gameState.tutorialPromptSeen) {
                 promptFirstTimeTutorial();
                 return;
             }
             transitionToScreen('briefing', 'forward');
-        });
+        };
+        choices.forEach(btn => btn.addEventListener('click', event => {
+            if (!btn.isConnected || btn.disabled || !active() || !isDutyDepartmentOpen(btn.dataset.dept)) return;
+            gameState.department = btn.dataset.dept;
+            choices.forEach(b => {
+                b.classList.toggle('selected', b === btn);
+                b.setAttribute('aria-pressed', String(b === btn));
+            });
+            if (isCompactViewport()) advance(event);
+        }));
+        document.getElementById('btnDeptNext').addEventListener('click', advance);
         document.getElementById('btnDeptBack').addEventListener('click', () => {
             if (gameState.choosingNext) {
                 gameState.choosingNext = false;
@@ -276,6 +289,17 @@ function renderBriefingScreen(container, s) {
       <button class="btn-secondary" id="btnBriefBack">${t('wizard.back')}</button>
     </div>
   </div>`;
+        const gesture = screenTransitionState.departmentGesture;
+        screenTransitionState.departmentGesture = null;
+        if (gesture) {
+            container.firstElementChild.addEventListener('click', event => {
+                if (event.detail > 0 && performance.now() - gesture.at < 400 &&
+                    Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) <= 12) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+            }, true);
+        }
         container.querySelectorAll('[data-stage]:enabled').forEach(btn => btn.addEventListener('click', () => {
             // Keep the origin of this wizard. startShift checks adjacency at commit time.
             gameState.shiftNumber = Number(btn.dataset.stage);
@@ -283,6 +307,10 @@ function renderBriefingScreen(container, s) {
             container.querySelector(`[data-stage="${gameState.shiftNumber}"]`).focus();
         }));
         document.getElementById('btnStartShift').addEventListener('click', () => {
+            if (screenTransitionState.tutorialOnStart && !gameState.tutorialPromptSeen && !gameState.choosingNext) {
+                promptFirstTimeTutorial({startOnDecline:true});
+                return;
+            }
             startShift();
         });
         document.getElementById('btnBriefBack').addEventListener('click', () => {

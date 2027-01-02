@@ -5,7 +5,7 @@ function renderPatientDetails(p, {medication,workflowGuidance,isFreshOpen,isPati
         const isOutpatientOrER = !!(p.slotKey && p.slotKey.startsWith('op-'));
         const inSurgery = Boolean(p.inSurgery && p.surgeryState);
         const preparing = inSurgery && p.surgeryState.phase === 'preparing';
-        const examName = examLabeler(p.options.exam);
+        const pendingExams = p.options.exam.filter(e => Number.isFinite(e.dueAt));
         const inWardTreatment = Boolean(p.options.wardPlan?.until);
         const lockAttr = access.actionLocked ? 'disabled' : '';
         const actionAttr = kind => clinicalActionAttr(p, kind, lockAttr);
@@ -31,7 +31,6 @@ function renderPatientDetails(p, {medication,workflowGuidance,isFreshOpen,isPati
         const surgeryEligibility = clinicalSurgeryView(p, access);
         const surgerySoftDisabled = !inSurgery && surgeryEligibility.reason === 'needs_admission';
         const surgeryUnavailable = surgeryEligibility.reason === 'no_options';
-        const careRequirementsPending = access.canOpenCare && access.careRequirements.pending;
         const surgeryBtnClass = `btn-secondary${surgerySoftDisabled ? ' btn-soft-disabled' : ''}${pendingClassFor('btnSurgery')}`;
         const surgeryBtnAttr = access.actionLocked || surgeryUnavailable || clinicalActionBlock(p, "surgery")
             ? 'disabled'
@@ -53,49 +52,58 @@ function renderPatientDetails(p, {medication,workflowGuidance,isFreshOpen,isPati
                 return `<p>· ${escapeHtml(item.displayName)}${outcomeTag}</p>`;
             }).join('')}</div>`
             : '';
+        // Do not repeat the same first 14 characters of the chief complaint as a
+        // separate yellow header. Preserve distinct stage / variant / practice labels.
+        const chief = String(p.caseData.chiefComplaint || '').replace(/[「」]/g, '').trim();
+        const caseStage = p.label && !(chief && chief.startsWith(p.label.replace(/…$/, ''))) ? p.label : '';
         const criticalCountdownHtml = p.critical && !p.stabilized
             ? (inSurgery && !preparing
-                ? `<div style="font-size:12px;color:var(--active-text);font-weight:700;">危重 · 手术中（倒计时已暂停，剩余约 ${Math.max(0, Math.ceil(p.deathCountdown || 0))} 分钟）</div>`
-                : `<div style="font-size:12px;color:var(--danger);font-weight:700;">危重 · 剩余约 ${Math.max(0, Math.ceil(p.deathCountdown || 0))} 分钟</div>`)
+                ? `<div style="font-size:12px;color:var(--active-text);font-weight:700;">手术中（倒计时已暂停，剩余约 ${Math.max(0, Math.ceil(p.deathCountdown || 0))} 分钟）</div>`
+                : `<div style="font-size:12px;color:var(--danger);font-weight:700;">剩余约 ${Math.max(0, Math.ceil(p.deathCountdown || 0))} 分钟</div>`)
             : '';
         const rescueExtensionHtml = criticalCountdownHtml && p.status === 'active' && p.deathCountdown > 0 && p.critical_rescue_extension_used
             ? `<small style="display:block;color:var(--muted);">本次已争取 ${Number(p.critical_rescue_extension_minutes) || 10} 分钟 · 仍需完成处置</small>`
             : '';
         const exitActionBtn = isOutpatientOrER
-            ? `<button class="btn-exit-full btn-finish-diag${pendingClassFor('btnFinishDiagnosis')}" id="btnFinishDiagnosis" ${actionAttr("discharge")}>${pointerTagFor('btnFinishDiagnosis')}${t('hud.finishDiag')}</button>`
-            : `<button class="btn-exit-full btn-discharge-full${pendingClassFor('btnDischarge')}" id="btnDischarge" ${actionAttr("discharge")}>${pointerTagFor('btnDischarge')}${t('hud.discharge')}</button>`;
+            ? `<button class="btn-exit-action btn-finish-diag${pendingClassFor('btnFinishDiagnosis')}" id="btnFinishDiagnosis" ${actionAttr("discharge")}>${pointerTagFor('btnFinishDiagnosis')}${t('hud.finishDiag')}</button>`
+            : `<button class="btn-exit-action btn-discharge${pendingClassFor('btnDischarge')}" id="btnDischarge" ${actionAttr("discharge")}>${pointerTagFor('btnDischarge')}${t('hud.discharge')}</button>`;
         return `
   <div class="narrative-scroll ${isPatientSwitch ? 'patient-switching' : ''}" id="narrativeScroll">
+    <div class="folder-masthead">
+      <div class="drawer-handle-area folder-grip" aria-hidden="true"><span class="drawer-grabber"></span></div>
+      <div class="folder-navigation">
+        <div id="patientFolderTabsHost" data-patient-id="${escapeHtml(String(p.uid))}"></div>
+        <button class="drawer-close-btn folder-close" id="btnCloseDrawer" type="button" aria-label="收起患者详情">×</button>
+      </div>
+    </div>
+    <div id="patientPaperHost" data-patient-id="${escapeHtml(String(p.uid))}">
+    <div class="folder-page-identity">
     <div class="drawer-chrome" id="drawerChrome">
-      <div class="drawer-handle-area" aria-hidden="true"><span class="drawer-grabber"></span></div>
       <div class="drawer-bar">
         <span class="drawer-slot-badge">${escapeHtml(getSlotLabel(p.slotKey))}</span>
         <span class="drawer-bar-name">${escapeHtml(p.name)} · ${p.age}岁${p.sex==='male'?'男':'女'}</span>
-        <button class="drawer-close-btn" id="btnCloseDrawer" type="button" aria-label="收起患者详情">×</button>
       </div>
     </div>
+    <div class="narrative-title patient-name">${portrait(p)}<span>${escapeHtml(p.name)} · ${p.age}岁${p.sex==='male'?'男':'女'}</span><small>${escapeHtml(getSlotLabel(p.slotKey))}</small></div>
     <div class="narrative-meta">
       ${inSurgery ? `<span class="narrative-pill pill-surgery">${surgeryStageName(p.surgeryState.phase)}</span>` : ''}
       ${p.critical ? (p.stabilized ? '<span class="narrative-pill pill-stable">危重 · 已稳定</span>' : '<span class="narrative-pill pill-critical">危重</span>') : ''}
       ${p.severityTier>=4&&!p.critical?'<span class="narrative-pill pill-severe">病重</span>':''}
       ${p.isReturned?'<span class="narrative-pill pill-returned">恶化返院</span>':''}
-      <span class="narrative-pill pill-info">${escapeHtml(p.label)}</span>
+      ${criticalCountdownHtml}
+      ${caseStage ? `<span class="narrative-pill pill-info">${escapeHtml(caseStage)}</span>` : ''}
     </div>
-    <div class="narrative-title patient-name">${portrait(p)}${escapeHtml(p.name)} · ${p.age}岁${p.sex==='male'?'男':'女'}</div>
+    ${rescueExtensionHtml}
     ${surgeryBannerHtml}
     ${clinicalCorrection(p)}
-    ${clinicalHintHtml}
     ${p.practiceDiagnosis ? `<details class="practice-diagnosis">
       <summary>处置练习 · 展开查看题设病名</summary>
       <p>本题已给出病名，重点练习后续处置。题设病名为 <strong>${escapeHtml(p.practiceDiagnosis)}</strong>。</p>
     </details>` : ''}
-    <div class="narrative-quote">${escapeHtml(p.caseData.patientStatement || p.caseData.chiefComplaint)}</div>
-    ${renderChartActions(p, lockAttr)}
-    ${insightBlock(p)}
-
-
-    ${p.options.exam.some(e => Number.isFinite(e.dueAt)) ? '<div class="info-block"><h4>待回报检查</h4>' + p.options.exam.filter(e => Number.isFinite(e.dueAt)).sort((a,b) => a.dueAt - b.dueAt).map(e => '<p>· ' + escapeHtml(examName(e)) + ' · 预计 ' + formatTime(e.dueAt) + '</p>').join('') + '</div>' : ''}
-    ${p.examsDone.length>0?'<div class="info-block" id="patientExamResults"><h4>检查结果</h4>' + p.examsDone.map(e => renderLabRow({...e, displayName:examName(e)})).join('') + '</div>':''}
+    </div>
+    <div class="folder-page-updates">
+    ${insightAction(p)}
+    ${pendingExams.length ? `<div class="case-index-meta">待回报 ${pendingExams.length} 项 · 最早 ${formatTime(Math.min(...pendingExams.map(e=>e.dueAt)))}</div>` : ''}
     ${p.diagnosisId?'<div class="info-block"><h4>诊断</h4><p>' + escapeHtml(diagnosisDisplayText(p.caseData.diagnosisOptions.find(d=>d.id===p.diagnosisId)?.label||p.diagnosisId)) + (p.diagnosisCorrect===true?'（已确认）':'（有误）') + '</p></div>':''}
     ${(() => {
         const pending = typeof formatPendingOrderNote === 'function' ? formatPendingOrderNote(p) : '';
@@ -109,16 +117,16 @@ function renderPatientDetails(p, {medication,workflowGuidance,isFreshOpen,isPati
     ${inWardTreatment ? '' : renderWardPlanResult(p)}
     ${surgeryHistoryHtml}
     <div class="complexity-display">复杂度 ${p.complexity}</div>
-    ${criticalCountdownHtml}
-    ${rescueExtensionHtml}
+    </div></div>
   </div>
-  <div class="patient-workbench" id="patientWorkbench">
-  <div class="workbench-controls">
+  <div class="patient-workbench" id="patientWorkbench" data-dock-state="expanded" tabindex="-1">
+  <button id="patientWorkbenchHandle" class="workbench-handle" type="button" aria-expanded="true" aria-controls="patientWorkbenchContents" aria-label="展开诊疗操作" hidden><span aria-hidden="true"></span>诊疗操作 <b aria-hidden="true">⌃</b></button>
+  <div class="workbench-controls" id="patientWorkbenchContents">
   ${overtimeNote}
   ${workflowProgressHtml}
   ${medication.text ? `<p id="medicationStatus" class="medication-status" role="status">${escapeHtml(medication.text)}
     ${medication.actionId ? `<button type="button" id="medicationNextAction" aria-controls="${escapeHtml(medication.focusOnly ? medication.actionId : 'modalContainer')}" ${medication.focusOnly ? '' : 'aria-haspopup="dialog"'}>${escapeHtml(medication.label)} ›</button>` : ''}</p>` : ''}
-  ${careRequirementsPending ? '<p id="carePrerequisiteStatus" class="medication-status" role="status">转介前：' + escapeHtml(access.careRequirements.labels.join('；')) + '</p>' : ''}
+  ${clinicalHintHtml}
   <div class="action-buttons ${isFreshOpen ? 'actions-entering' : ''}" id="patientActionButtons">
     <button class="btn-secondary${pendingClassFor('btnExam')}" id="btnExam" ${actionAttr("exam")}>${pointerTagFor('btnExam')}${t('hud.exam')}</button>
     <button class="btn-secondary${pendingClassFor('btnDiag')}" id="btnDiag" ${p.carried ? 'disabled title="已交接首诊诊断"' : actionAttr("diagnosis")}>${pointerTagFor('btnDiag')}${t('hud.diag')}</button>
@@ -126,9 +134,9 @@ function renderPatientDetails(p, {medication,workflowGuidance,isFreshOpen,isPati
     <button class="btn-secondary${pendingClassFor('btnDevice')}" id="btnDevice" ${clinicalActionAttr(p, 'device', !access.canOrderDevice ? "disabled" : lockAttr)}>${pointerTagFor('btnDevice')}${t('hud.device')}</button>
     <button class="btn-secondary${pendingClassFor('btnConsult')}" id="btnConsult" disabled>${pointerTagFor('btnConsult')}${t('hud.consult')}</button>
     <button class="${surgeryBtnClass}" id="btnSurgery" ${surgeryBtnAttr} title="${surgeryBtnTitle}">${pointerTagFor('btnSurgery')}${t(surgeryUnavailable ? 'hud.surgeryUnavailable' : 'hud.surgery')}</button>
-    <button class="btn-ghost" id="btnFullChart">${t('hud.fullChart')}</button>
+    ${renderChartActions(p, lockAttr)}
     <button class="btn-ghost${pendingClassFor('btnTransfer')}" id="btnTransfer" ${actionAttr("admit")}>${pointerTagFor('btnTransfer')}收治入院/转床</button>
-    ${p.options.care ? `<button class="btn-secondary" id="btnCareJump" aria-haspopup="dialog" ${careRequirementsPending ? 'aria-describedby="carePrerequisiteStatus"' : ''}
+    ${p.options.care ? `<button class="btn-secondary" id="btnCareJump" aria-haspopup="dialog"
         ${p.outcome === 'improved' && !p.options.careFallback ? 'disabled title="本次处置已完成"' : actionAttr("care")}>评估转介 ›</button>` : ''}
     ${inWardTreatment ? `<button type="button" class="btn-secondary" id="btnWardWait" aria-describedby="medicationStatus">等待下一事件</button>`
         : p.options.wardPlan ? `<button class="btn-secondary" id="btnWardPlan" aria-haspopup="dialog" ${actionAttr("ward_plan")}>留观处置${p.options.wardPlan.complete ? '（已完成）' : ' ›'}</button>` : ''}
@@ -160,12 +168,7 @@ function renderChartActions(p, lockAttr) {
         interview && !p.interviewed ? chartAction('btnInterview', '知情人访谈', p.options.interviewMinutes, clinicalActionAttr(p, 'interview', lockAttr)) : '',
         !p.hasSeenPhysicalExam ? chartAction('btnPhysicalExam', '查体', p.options.physicalExamMinutes, clinicalActionAttr(p, 'physical', lockAttr)) : ''
     ].filter(Boolean);
-    const interviewResult = interview && p.interviewed
-        ? `<div class="info-block"><h4>知情人访谈</h4><p>${escapeHtml(chartText(p, `${interview.speaker}：${interview.text}`))}</p></div>` : '';
-    const physicalResult = p.hasSeenPhysicalExam
-        ? `<div class="info-block"><h4>查体</h4><p>${escapeHtml(chartText(p, p.caseData.physicalExam))}</p></div>` : '';
-    return `${actions.length ? `<div class="chart-actions" role="group" aria-label="病历操作">${actions.join('')}</div>` : ''}
-        ${interviewResult}${physicalResult}`;
+    return actions.join('');
 }
 
 function renderReassessmentResult(p) {

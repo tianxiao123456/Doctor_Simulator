@@ -88,7 +88,7 @@ const I18N_MESSAGES = {
         'surgery.operatingTime': '剩余 {minutes} 分钟 · 预计 {time} 回床',
         'surgery.preparingNote': '准备期间危重倒计时继续，暂不能办理转床或重复预约。',
         'surgery.operatingNote': '手术期间暂停危重倒计时并锁定常规操作。',
-        'hud.fullChart': '查看完整病历',
+        'hud.fullChart': '详细病例',
         'hud.finishDiag': '结束诊断',
         'hud.discharge': '办理出院'
     },
@@ -180,7 +180,7 @@ const I18N_MESSAGES = {
         'surgery.operatingTime': '{minutes} min left · return to bed at {time}',
         'surgery.preparingNote': 'The critical countdown continues during preparation. Transfer and rebooking are unavailable.',
         'surgery.operatingNote': 'The critical countdown and routine actions are paused during surgery.',
-        'hud.fullChart': 'Full Chart',
+        'hud.fullChart': 'Case details',
         'hud.finishDiag': 'Finish Visit',
         'hud.discharge': 'Discharge'
     }

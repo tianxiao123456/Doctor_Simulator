@@ -137,37 +137,37 @@ function buildPatientClinicalHintBanner(p) {
     const recExamIds = p.options.exam.filter(item => item.hint).map(item => item.id);
     if (recExamIds.length > 0) {
         const matched = recExamIds.filter(id => (p.examsDone || []).some(e => e.id === id)).length;
-        tags.push(matched >= recExamIds.length ? '推荐检查已齐' : (
-            clinicalActionBlock(p, 'exam') ? '推荐检查待完成 · 当前不能新增检查'
-                : '推荐检查待完成'));
+        tags.push(matched >= recExamIds.length ? '检查已齐' : (
+            clinicalActionBlock(p, 'exam') ? '待查·暂不可开'
+                : '待查'));
     }
 
     if (p.diagnosisCorrect === true) {
-        tags.push('诊断已确认');
+        tags.push('诊断已定');
     } else {
-        tags.push('待确认诊断');
+        tags.push('待确诊');
     }
 
     const deferred = typeof isDeferredCareCase === 'function' && isDeferredCareCase(caseData);
     const needDrug = (caseData.correctDrugIds || []).length > 0;
     const needDev = (caseData.correctDeviceIds || []).length > 0;
     if (p.outcome === 'improved') {
-        tags.push('治疗已完成');
+        tags.push('治疗完成');
     } else if (p.options.care?.length && !p.options.careFallback) {
-        tags.push(clinicalActionBlock(p, 'care') ? '当前不能新增转介'
-            : (p.options.treatment?.hasDrugRoute ? '用药或评估转介' : '评估转介'));
+        tags.push(clinicalActionBlock(p, 'care') ? '暂缓转介'
+            : (p.options.treatment?.hasDrugRoute ? '用药或转介' : '评估转介'));
     } else if (deferred) {
-        tags.push('建议暂不开药并评估');
+        tags.push('暂缓用药');
     } else if (needDrug && needDev) {
-        tags.push('需用药 + 仪器');
+        tags.push('用药＋仪器');
     } else if (needDrug) {
-        tags.push('需用药治疗');
+        tags.push('需用药');
     } else if (needDev) {
-        tags.push('需仪器治疗');
+        tags.push('需仪器');
     }
 
     if (p.needsAdmission && isOutpatientOrER) {
-        tags.push('建议收治入院');
+        tags.push('建议入院');
     }
 
     const surgeryPlan = p.options.surgery
@@ -175,22 +175,22 @@ function buildPatientClinicalHintBanner(p) {
         : { hasSurgicalIndication: false };
     if (surgeryPlan.hasSurgicalIndication) {
         if (p.surgeryResolved) {
-            tags.push('对症手术已完成');
+            tags.push('手术完成');
         } else {
-            tags.push(isOutpatientOrER && !p.critical ? '有手术指征（需先入院）' : '有手术指征');
+            tags.push(isOutpatientOrER && !p.critical ? '术前需入院' : '有手术指征');
         }
     } else if (caseData.surgeryReviewStatus === 'unverified') {
-        tags.push('手术配置待审（当前未开放）');
+        tags.push('手术待审');
     } else {
         tags.push('无手术指征');
     }
 
     const correctDiag = (caseData.diagnosisOptions || []).find(o => o.correct);
     if (correctDiag && correctDiag.primaryDept && correctDiag.primaryDept !== gameState.department && !p.consultCompleted) {
-        tags.push(`需请${getDeptName(correctDiag.primaryDept)}会诊`);
+        tags.push(`${getDeptName(correctDiag.primaryDept)}会诊`);
     }
 
-    return `<div class="clinical-hint-banner" id="clinicalHintBanner">
+    return `<div class="clinical-hint-banner" id="clinicalHintBanner" role="group" aria-label="临床提示">
         <span class="clinical-hint-title">临床提示</span>
         <div class="clinical-hint-tags">${tags.map(t => `<span class="clinical-hint-chip">${escapeHtml(t)}</span>`).join('')}</div>
     </div>`;

@@ -134,9 +134,43 @@ async function testAnnouncementResizes(browser) {
           }});
           naiWaSfx.startAnnouncement();
           const done=document.getElementById('announcementDone');
-          done.addEventListener('click',()=>{window.stampStart=performance.now()},{once:true,capture:true});
-          new MutationObserver(()=>{if(!document.getElementById('announcementDone'))window.stampDismiss=performance.now();})
-            .observe(document.getElementById('modalContainer'),{childList:true});
+          const panel=done.closest('.modal-panel--announcement');
+          const stamp=panel.querySelector('.announcement-stamp');
+          const observed=window.stampObservation={clicks:0,trustedClick:false,flight:null,impact:null,repeat:null};
+          done.addEventListener('click',event=>{
+            observed.clicks++;
+            if(observed.clicks===1){window.stampStart=performance.now();observed.trustedClick=event.isTrusted;}
+          },true);
+          // Capture the short-lived flight/impact phases in the page when the
+          // classes actually change. Separate Playwright round trips can miss
+          // the whole 100ms shake on busy CI runners, even on a correct UI.
+          const phases=new MutationObserver(()=>{
+            if(panel.classList.contains('announcement-stamping')&&!observed.flight){
+              const box=panel.getBoundingClientRect();
+              const animation=stamp.getAnimations().find(a=>['announcement-stamp-flight','announcement-stamp-reduced'].includes(a.animationName));
+              observed.flight={disabled:done.isConnected&&done.disabled,
+                visible:panel.isConnected&&box.width>0&&box.height>0&&getComputedStyle(panel).visibility==='visible',
+                duration:animation?.effect.getTiming().duration,
+                offsets:animation?.effect.getKeyframes().map(frame=>frame.offset)};
+            }
+            if(panel.classList.contains('announcement-impact')&&!observed.impact){
+              const animation=panel.getAnimations().find(a=>a.animationName==='announcement-impact-shake');
+              observed.impact={duration:animation?.effect.getTiming().duration,
+                transforms:animation?.effect.getKeyframes().map(f=>f.transform)};
+              // Attempt the same second activation on the real button while
+              // the modal is still stamping, before it is automatically removed.
+              const repeat={connected:done.isConnected,disabled:done.disabled,clicksBefore:observed.clicks};
+              done.click();
+              observed.repeat={...repeat,clicksAfter:observed.clicks};
+            }
+          });
+          phases.observe(panel,{attributes:true,attributeFilter:['class']});
+          const dismissal=new MutationObserver(()=>{
+            if(!document.getElementById('announcementDone')){
+              window.stampDismiss=performance.now();phases.disconnect();dismissal.disconnect();
+            }
+          });
+          dismissal.observe(document.getElementById('modalContainer'),{childList:true});
         });
         await page.waitForFunction(()=>window.stampEvents.some(e=>e[0]==='autoplay-blocked') && !naiWaSfx.announcementAttempt);
         // Genuine trusted pointer gesture, outside the dialog; may retry audio
@@ -145,25 +179,21 @@ async function testAnnouncementResizes(browser) {
         await page.waitForFunction(()=>window.stampEvents.some(e=>e[0]==='play'&&e[1]==='test-laugh.wav'));
         assert(await page.locator('#announcementDone').isVisible());
         await page.locator('#announcementDone').click();
-        assert(await page.locator('#announcementDone').isDisabled());
-        assert(await page.locator('.announcement-stamping').isVisible());
+        await page.waitForSelector('#announcementDone',{state:'detached'});
+        assert.equal(await page.locator('.modal-panel--announcement').count(),0,'the announcement panel is removed');
+        const observed=await page.evaluate(()=>window.stampObservation);
+        assert(observed.trustedClick,'acknowledgment uses a real trusted click');
+        assert(observed.flight?.disabled,'acknowledgment is disabled during stamping');
+        assert(observed.flight?.visible,'the stamping panel is visible');
+        assert(observed.impact,'impact occurred while the panel was connected');
+        assert.deepEqual(observed.repeat,{connected:true,disabled:true,clicksBefore:1,clicksAfter:1},'repeat activation is ignored during stamping');
         if(width>=400) {
-          const flight=await page.locator('.announcement-stamp').evaluate(stamp=>{
-            const animation=stamp.getAnimations()[0];
-            return {duration:animation.effect.getTiming().duration,
-              offsets:animation.effect.getKeyframes().map(frame=>frame.offset)};
-          });
+          const flight=observed.flight;
           assert.equal(flight.duration,150);
           assert(Math.abs(flight.offsets[1]*150-87.5)<0.01,'80% travel occurs at 87.5ms');
-          await page.waitForSelector('.modal-panel--announcement.announcement-impact');
-          const shake=await page.locator('.modal-panel--announcement.announcement-impact').evaluate(panel=>{
-            const animation=panel.getAnimations().find(a=>a.animationName==='announcement-impact-shake');
-            return {duration:animation?.effect.getTiming().duration,transforms:animation?.effect.getKeyframes().map(f=>f.transform)};
-          });
+          const shake=observed.impact;
           assert.equal(shake.duration,100);assert(shake.transforms.some(v=>v.includes('3px')),'entire popup incl. border shakes by 3px');
         }
-        await page.evaluate(()=>document.querySelector('#announcementDone').click());
-        await page.waitForSelector('#announcementDone',{state:'detached'});
         const stampEvents=await page.evaluate(()=>window.stampEvents);
         if(width>=400) {
           const track=await page.evaluate(()=>({start:window.stampStart,dismiss:window.stampDismiss,

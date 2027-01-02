@@ -636,8 +636,20 @@ function renderPatientChart(p, body, type = p.slotKey?.startsWith('wd-') ? 'admi
         ['recordSignedBy', '医师签名']
     ];
 
+    // Some authored forms repeat the live bedside examination verbatim.
+    // Keep distinct pre-arrival observations, but not copies of an unperformed
+    // action (including a specialist excerpt pasted into the physical section).
+    const tidyFinding=v=>String(v||'').replace(/[\s，。；、：,.;:]/g,'').toLowerCase();
+    const withheld=p.hasSeenPhysicalExam || gameState.screen==='shift_review'?'':tidyFinding(caseData.physicalExam);
+    const withheldSection=v=>{
+        const text=tidyFinding(v);
+        return text && withheld && (text===withheld ||
+            (Math.min(text.length,withheld.length)>=10 && (text.includes(withheld)||withheld.includes(text))));
+    };
+    const inFolder = !!body.closest?.('.patient-folder');
     const fields = [];
-    fields.push(['__visitTime', '就诊时间'], ['__deptLabel', '科别']);
+    // Folder mast already carries these two facts. Outside the folder keep the traditional form.
+    if (!inFolder) fields.push(['__visitTime', '就诊时间'], ['__deptLabel', '科别']);
     if (type === 'admission') fields.push(['demographics', '一般项目']);
     fields.push(...commonFields);
     if (p.interviewed && caseData.interview) {
@@ -667,11 +679,19 @@ function renderPatientChart(p, body, type = p.slotKey?.startsWith('wd-') ? 'admi
             value = `${p.sex === 'female' ? '女' : '男'}，年龄 ${p.age} 岁；病史由本人或家属陈述。`;
         }
         if (!value) return;
+        if (['physicalExam','specialtyExam','mentalStateExam'].includes(key) && withheldSection(value)) return;
         if (key === 'demographics') value = syncDemographicsAge(value, p.age);
         else if (key === 'presentIllness' || key === 'chiefComplaintFormal') value = syncLeadingAge(value, p.age);
         if (!['__visitTime','__deptLabel','demographics','recordSignedBy'].includes(key)) value=chartText(p,value);
         html += `<section class="chart-section"><h3>${label}</h3><p>${escapeHtml(stripCaseNotes(value))}</p></section>`;
     });
+    if (inFolder) {
+        const narrative=syncLeadingAge(caseData.medicalRecord || '',p.age);
+        if (narrative && narrative!==syncLeadingAge(chart.presentIllness || '',p.age)) {
+            html += '<section class="chart-section"><h3>病历原文</h3><p>'+escapeHtml(chartText(p,narrative))+'</p></section>';
+        }
+        if (typeof renderEarnedInsightNotes==='function') html+=renderEarnedInsightNotes(p);
+    }
     if (gameState.screen === 'shift_review') html += renderCaseAnswer(p);
     const source = chart.sourceNote || caseData.sourceNote;
     html += `${renderVisitSupplement(p)}
@@ -694,25 +714,408 @@ function renderPatientChart(p, body, type = p.slotKey?.startsWith('wd-') ? 'admi
     if (animate) applyStaggerEntrance(body, '.chart-section', 8);
 }
 
-function openFullChart(patientId) {
-    const p = gameState.patients.find(pp => pp.uid === patientId);
-    if (!p) return;
-    const sidebar = document.getElementById('patientHistory');
-    if (sidebar?.dataset.patientId === p.uid && sidebar.getClientRects().length) {
-        sidebar.focus({ preventScroll: true });
-        sidebar.scrollIntoView({ block: 'nearest' });
+// The desk reads the current patient projection only. No simulated example values or new orders.
+function patientPaperDocuments(p) {
+    const esc = escapeHtml;
+    const f = p.caseData.formalChart || {};
+    const excerpt = value => String(value || '').replace(/\s+/g,' ').trim();
+    const field = (label,value) => value ? '<section class="chart-section"><h3>'+esc(label)+'</h3><p>'+esc(value)+'</p></section>' : '';
+    const masked = value => value ? chartText(p,value) : '';
+    const nameOf = examLabeler(p.options.exam);
+    const reports = (p.examsDone || []).map(e => ({...e, displayName:nameOf(e)}));
+    const imaging = e => /超声|(?:^|[^a-z])(?:ct|mri|cxr|dr|x[- ]?ray)(?:[^a-z]|$)|磁共振|核磁|造影|摄片|[胸骨]片|影像|X线/i.test(e.displayName+' '+e.id.replace(/_/g,' '));
+    function reportSheet(kind, label, rows) {
+        // Use only explicit direction marks on returned values. Do not infer disease
+        // from a number, truncate a negation or promote uncertain phrases to alerts.
+        let flagged='';
+        for (const e of rows) {
+            if (completedReportState(e)!=='reported') continue;
+            const clause=String(e.result || '').split(/[；;，,。\n]/).find(s => /[↑↓]/.test(s) && s.trim().length<=28);
+            if (clause) { flagged=clause.trim(); break; }
+        }
+        const completed = rows.filter(e => completedReportState(e)==='reported');
+        const measured = completed.find(e => e.observation?.value != null);
+        const singleImaging=kind==='imaging' && rows.length===1;
+        const shortFinding = kind==='imaging' && rows.length>1 && completed.map(e=>excerpt(e.result))
+            .find(text=>text && text.length<=24);
+        const summary=flagged || (measured ? measured.displayName+' '+measured.observation.value+
+            (measured.observation.unit?' '+measured.observation.unit:'') : '') || shortFinding ||
+            (rows.length>1?rows.length+' 项已回报':'');
+        const timestamps=rows.map(e=>e.completedAt).filter(Number.isFinite);
+        const time=timestamps.length ? formatTime(Math.max(...timestamps)) : '';
+        return {kind,label,summary,time,tone:flagged?'warning':'neutral',
+            title:singleImaging?rows[0].displayName:kind==='imaging'?'影像检查报告':'检验与检查报告',
+            singleImaging, render:body=>{
+                const isTable=kind==='lab', table=document.createElement(isTable?'table':'dl');
+                table.className='chart-results paper-results';
+                let rowsEl=table;
+                if(isTable) {
+                    table.setAttribute('aria-label','已回报的检验与检查');
+                    table.innerHTML='<thead><tr><th scope="col">项目</th><th scope="col">报告结果</th></tr></thead>';
+                    rowsEl=table.createTBody();
+                }
+                for (const e of rows) {
+                    const row=document.createElement(isTable?'tr':'div');
+                    const name=document.createElement(isTable?'th':'dt'), result=document.createElement(isTable?'td':'dd');
+                    if(isTable)name.scope='row';
+                    name.textContent=e.displayName;
+                    // A single imaging result already names the modality in the
+                    // page heading. Keep the DL label accessible but do not print it again.
+                    if (singleImaging) name.classList.add('folder-report-duplicate-label');
+                    if (e.result==='检查结果已回报（示例）') result.textContent='已回报（示例）';
+                    else result.innerHTML=renderLabResult(e);
+                    if (gameState.settings.abbrevTipsEnabled) {
+                        if(!singleImaging)markAbbreviations(name); markAbbreviations(result);
+                    }
+                    result.querySelectorAll('.lab-abnormal-text').forEach(sign=>{
+                        if(/^↓+$/.test(sign.textContent))sign.classList.add('paper-low');
+                    });
+                    if (e.observation && e.observation.value != null) {
+                        const value=document.createElement('span');value.className='paper-measured';
+                        value.textContent=String(e.observation.value)+(e.observation.unit?' '+e.observation.unit:'');
+                        name.append(' ',value);
+                    }
+                    row.append(name,result); rowsEl.append(row);
+                }
+                body.append(table);
+            }};
+    }
+    const lab=reports.filter(e=>!imaging(e)), image=reports.filter(imaging);
+    const note = (k,label)=>field(label,masked(f[k]));
+    const history=note('pastHistory','既往病史')+note('allergyHistory','过敏史')+note('medicationHistory','用药史');
+    const physical=p.hasSeenPhysicalExam ? masked(p.caseData.physicalExam) : '';
+    const interview=p.interviewed && p.caseData.interview ? masked(p.caseData.interview.speaker+'：'+p.caseData.interview.text) : '';
+    const vitalReading=String(physical).match(/(?:体温|血压|心率)\s*[：:]?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\s*(?:℃|°C|mmHg|次\s*\/\s*分(?:钟)?|bpm)/i);
+    const nursing=field('本次查体',physical)+field('已完成知情人访谈',interview);
+    const docs=[{kind:'chart',label:'病历',identity:[getSlotLabel(p.slotKey),p.name].filter(Boolean).join(' · '),summary:excerpt(masked(p.caseData.chiefComplaint))||'接诊记录',title:'接诊病历',
+        time:Number.isFinite(p.visitMinutes)?formatTime(p.visitMinutes):'',
+        render:body=>renderPatientChart(p,body,undefined,false)}];
+    if (lab.length) docs.push(reportSheet('lab','检验单',lab));
+    if (image.length) docs.push(reportSheet('imaging','影像单',image));
+    if (nursing) docs.push({kind:'vitals',label:'床旁记录',title:'查体与床旁记录',summary:vitalReading?.[0] || (physical?'查体已完成':'访谈已完成'),html:nursing});
+    if (history) docs.push({kind:'history',label:'病史便签',title:'既往史与过敏史',summary:excerpt(masked(f.allergyHistory)) || '既往病史',html:history});
+    return docs;
+}
+
+// Two HUD slots, one patient-scoped reader. Tabs are pinned above the narrative;
+// each available document has a real, viewport-size sheet. Only the current and
+// travelling documents carry content; inactive planes are inert paper stock.
+const FOLDER_TITLES = Object.freeze({chart:'病历',lab:'检验',imaging:'影像',vitals:'床旁',history:'病史'});
+let inlinePapers = null;
+function paperPatientKey(p) { return p && [p.uid,p.caseData.id,p.visitMinutes].join(':'); }
+
+function mountPatientFolder(p, tabsHost, bodyHost, state) {
+    const docs = patientPaperDocuments(p);
+    const tabs = document.createElement('div');
+    tabs.className = 'patient-folder-tabs';
+    tabs.setAttribute('role','tablist'); tabs.setAttribute('aria-label','患者档案分类');
+    const folder = document.createElement('section');
+    folder.id = 'fullChartBody'; folder.className = 'patient-folder';
+    const archive = !bodyHost.closest('#narrativeScroll');
+    const prefix = archive ? 'archived-file' : 'patient-file';
+    // These original DOM nodes own live clinical / disclosure controls. Moving them
+    // at the apex preserves their listeners and guarantees one live ID per control.
+    const identity = bodyHost.querySelector('.folder-page-identity') || document.createElement('div');
+    if (archive) { identity.className='folder-page-identity archived-identity'; identity.textContent=p.name+' · '+getSlotLabel(p.slotKey); }
+    const updates = bodyHost.querySelector('.folder-page-updates');
+    const liveContext=[identity,updates].filter(Boolean);
+    function inertCopy(source) {
+        const clone=source.cloneNode(true);
+        clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+        clone.setAttribute('aria-hidden','true');clone.inert=true;
+        clone.dataset.paperCopy='';return clone;
+    }
+    const nodes = new Map();
+    for (const doc of docs) {
+        const tab = document.createElement('button');
+        tab.type = 'button'; tab.className = 'patient-folder-tab'; tab.dataset.kind = doc.kind;
+        tab.id = prefix+'-tab-'+doc.kind; tab.setAttribute('role','tab');
+        tab.setAttribute('aria-controls',prefix+'-page-'+doc.kind);
+        tab.setAttribute('aria-label',doc.label);tab.title=doc.label+'（← 上一张，→ 下一张）';
+        tab.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Home End');
+        const label = document.createElement('span');
+        label.className = 'folder-tab-label'; label.textContent = FOLDER_TITLES[doc.kind];
+        tab.append(label); tabs.append(tab);
+        // Each tab has a stable, uniquely referenced panel; inactive panels contain no report data.
+        const pane = document.createElement('div');
+        pane.id = prefix+'-page-'+doc.kind; pane.className='folder-sheet folder-backing-sheet'; pane.dataset.kind = doc.kind;
+        pane.inert=true;pane.setAttribute('aria-hidden','true');
+        pane.setAttribute('role','tabpanel'); pane.setAttribute('aria-labelledby',tab.id); pane.tabIndex = 0;
+        folder.append(pane);
+        nodes.set(doc.kind,{tab,pane,doc});
+    }
+    tabsHost.replaceChildren(tabs); bodyHost.replaceChildren(folder);
+    state.tabs=tabs; state.folder=folder;
+    const order=[...nodes.values()];
+    if (state.order) order.sort((a,b)=>{
+        const idx=k=>state.order.includes(k)?state.order.indexOf(k):docs.length;
+        return idx(a.doc.kind)-idx(b.doc.kind);
+    });
+    folder.style.setProperty('--sheet-count',order.length);
+    function pose(node,depth) {
+        // Geometry is in local CSS pixels (not zoomed screen pixels). Differently
+        // coloured top edges remain visible, without displacing mobile text by five rows.
+        const sign={chart:-1,lab:1,imaging:-1,vitals:1,history:-1}[node.doc.kind]||1;
+        const tilt=depth?sign*(.17+depth*.10):sign*.09;
+        return {x:depth*(sign*.55),y:-depth*3.3,angle:tilt,scale:1};
+    }
+    function matrix(a) {return 'translate3d('+a.x+'px,'+a.y+'px,0) rotate('+a.angle+'deg) scale('+a.scale+')';}
+    function stack() {
+        order.forEach((node,depth)=>{
+            node.pane.dataset.depth=String(depth);
+            node.pane.style.zIndex=String(order.length-depth);
+            node.pane.style.transform=matrix(pose(node,depth));
+        });
+        state.order=order.map(n=>n.doc.kind);
+    }
+    stack();
+    const motions=new Set();
+    function cancelMotions(){ for(const a of motions)a.cancel();motions.clear(); }
+    let current = null, busy=false, disposed=false, flight=null;
+    function phase(name) {
+        busy=name!=='idle';
+        folder.dataset.phase=name; folder.dataset.busy=String(busy); tabs.dataset.busy=String(busy);
+        folder.setAttribute('aria-busy',String(busy));
+        if (current) current.pane.inert=busy;
+    }
+    function show(item,preserveOld=false) {
+        const old=current;
+        if(old && old.doc.kind==='chart')state.chartType=old.pane.querySelector('.paper-entry')?.dataset.chartType;
+        if(!item.pane.querySelector('.paper-entry')) populate(item);
+        // Keep the old printed sheet visible during landing, without duplicating
+        // IDs, listeners or accessible status announcements while both papers cross.
+        if(preserveOld && old)for(const el of liveContext)if(old.pane.contains(el))el.replaceWith(inertCopy(el));
+        item.pane.querySelectorAll('[data-paper-copy]').forEach(n=>n.remove());
+        item.pane.prepend(identity);
+        if(updates)item.pane.append(updates);
+        if(old && old!==item && !preserveOld)old.pane.replaceChildren();
+        current=item; state.kind=item.doc.kind;
+        order.splice(order.indexOf(item),1);order.unshift(item);stack();
+        tabs.dataset.kind=item.doc.kind; folder.dataset.kind=item.doc.kind;
+        for (const node of nodes.values()) {
+            const active=node===item;
+            node.tab.setAttribute('aria-selected',String(active)); node.tab.tabIndex=active?0:-1;
+            node.pane.className='folder-sheet '+(active?'patient-folder-panel':'folder-backing-sheet');
+            node.pane.inert=!active||busy;
+            node.pane.setAttribute('aria-hidden',String(!active));
+            node.pane.tabIndex=active?0:-1;
+        }
+    }
+    function populate({doc,pane}) {
+        // Keep the report title clear of time/metadata on thin screens. textContent
+        // is also used for every untrusted clinical string outside the established renderers.
+        const header=document.createElement('header'); header.className='folder-page-head';
+        const title=document.createElement('h3'); title.textContent=doc.title;
+        if(doc.singleImaging && gameState.settings.abbrevTipsEnabled)markAbbreviations(title);
+        const meta=document.createElement('small');
+        meta.className='folder-page-meta';
+        const dept=getDeptName(p.caseData.department || gameState.department);
+        meta.textContent=[dept,doc.time].filter(Boolean).join(' · ');
+        meta.setAttribute('aria-label',[dept?'科别：'+dept:'',doc.time?(doc.kind==='chart'?'就诊时间：':'回报时间：')+doc.time:''].filter(Boolean).join('，'));
+        header.append(title,meta); pane.append(header);
+        if (doc.kind==='chart') {
+            const statement = p.caseData.patientStatement || p.caseData.chiefComplaint;
+            if (statement) {
+                const quote=document.createElement('blockquote'); quote.className='folder-quote';
+                const who=document.createElement('strong'); who.textContent='患者自述';
+                const words=document.createElement('p'); words.textContent=statement;
+                quote.append(who,words); pane.append(quote);
+            }
+        } else if (doc.summary) {
+            const brief=document.createElement('p'); brief.className='folder-brief';
+            if(doc.tone==='warning') brief.classList.add('folder-alert');
+            brief.textContent=doc.summary; pane.append(brief);
+        }
+        const entry=document.createElement('div'); entry.className='paper-entry'; pane.append(entry);
+        if(doc.kind==='chart') renderPatientChart(p,entry,state.chartType,false);
+        else if(doc.render) doc.render(entry);
+        else if(doc.html) entry.innerHTML=doc.html;
+    }
+
+    // Publish after both motion stages (or the immediate reduced-motion
+    // equivalent). Initial mounting, selecting the same sheet and a cancelled
+    // transition never collapse another patient's clinical controls.
+    const turned=()=>{if(!archive&&!disposed&&folder.isConnected)
+        bodyHost.dispatchEvent(new CustomEvent('patient-page-turned',{bubbles:true}));};
+    function animate(pane,frames,timing) {
+        const a=pane.animate(frames,{...timing,fill:'both'});
+        motions.add(a);return a;
+    }
+    async function select(requested,{focus=false,switched=false}={}) {
+        const target=nodes.get(requested) || (requested==='lab'&&nodes.get('imaging')) || nodes.get('chart');
+        if (busy || disposed) return;
+        function focusTarget(){if(focus||tabs.contains(document.activeElement))target.tab.focus({preventScroll:true});}
+        if(current===target){if(switched)target.pane.scrollTop=0;focusTarget();return;}
+        if(current&&switched)closeAbbrevPopover();
+        if(!current||!switched||prefersReducedMotion()||!target.pane.animate){
+            const changed=!!current&&switched;show(target);target.pane.scrollTop=0;focusTarget();if(changed)turned();return;
+        }
+        const old=current,base=new Map(order.map((node,i)=>[node,pose(node,i)]));
+        const width=Math.max(1,target.pane.offsetWidth), height=Math.max(1,target.pane.offsetHeight);
+        const lift=Math.min(30,Math.max(13,height*.09)), distance=width*.75;
+        const apex={x:distance,y:-lift,angle:7,scale:1.03};
+        const rest='0 3px 5px rgba(32,45,38,.15),0 1px 0 rgba(32,45,38,.22)';
+        const air='0 18px 25px rgba(28,40,34,.28),0 5px 8px rgba(28,40,34,.20)';
+        const frame=(pos,shadow)=>({transform:matrix(pos),...(shadow?{boxShadow:shadow}:{})});
+        const value=getComputedStyle(folder).getPropertyValue('--flip-duration').trim();
+        const total=Math.max(550,Math.min(650,(value.endsWith('ms')?parseFloat(value):1000*parseFloat(value))||600));
+        // In the clipped reading surface a sheet pulled right from behind a
+        // stationary, opaque foreground would be invisible. Fan the remaining
+        // real stack left in counter-motion so the extraction is visibly continuous.
+        const displaced=node=>{const start=base.get(node);return {...start,x:start.x-width*.27,y:start.y+3,angle:start.angle-.8};};
+        phase('lift');state.pendingKind=target.doc.kind;target.tab.classList.add('folder-picked');
+        target.pane.className='folder-sheet folder-transit-sheet';target.pane.inert=true;
+        try {
+            populate(target);target.pane.prepend(inertCopy(identity));
+            if(updates)target.pane.append(inertCopy(updates));target.pane.scrollTop=0;
+            const timing={duration:total*.45,easing:'cubic-bezier(.40,.02,.65,1)'};
+            for(const node of order)if(node!==target)
+                animate(node.pane,[frame(base.get(node)),frame(displaced(node))],timing);
+            flight=animate(target.pane,[
+                frame(base.get(target),rest),
+                {offset:.52,...frame({x:distance*.44,y:-lift*1.38,angle:3.8,scale:1.018},air)},
+                frame(apex,air)
+            ],timing);
+            await flight.finished;
+            if(disposed||!folder.isConnected)return;
+            // All writes occur in one rendering step at the apex. Only now is
+            // this same physical leaf promoted. Others keep their pixels and
+            // settle to *new* depth offsets rather than disappearing / jumping.
+            cancelMotions();show(target,true);phase('land');focusTarget();
+            const settle={duration:total*.55,easing:'cubic-bezier(.22,1,.36,1)'};
+            for(const [i,node] of order.entries())if(node!==target)
+                animate(node.pane,[frame(displaced(node)),frame(pose(node,i))],
+                    {...settle,easing:'cubic-bezier(.21,1.08,.36,1)'});
+            flight=animate(target.pane,[
+                frame(apex,air),
+                {offset:.59,...frame({x:distance*.30,y:-lift*.88,angle:2.3,scale:1.012},air)},
+                frame(pose(target,0),rest)
+            ],settle);
+            await flight.finished;
+        } catch(error) {
+            if(!disposed&&folder.isConnected&&current!==target)show(target);
+            if(error.name!=='AbortError')console.warn('Folder transition unavailable:',error.name);
+        } finally {
+            cancelMotions();flight=null;
+            if(!disposed&&folder.isConnected){
+                for(const node of order)if(node!==current){node.pane.replaceChildren();node.pane.scrollTop=0;}
+                phase('idle');state.pendingKind=null;target.tab.classList.remove('folder-picked');
+                if(current===target)turned();
+                if(tabs.contains(document.activeElement)&&document.activeElement!==current.tab)current.tab.focus({preventScroll:true});
+            }
+        }
+    }
+    for (const [kind,{tab}] of nodes) tab.addEventListener('click',()=>select(kind,{switched:true}));
+    // The narrow exposed edges are an optional pointer target in addition to
+    // the full-size labelled tabs. Back sheets stay inert; never make hidden
+    // report controls clickable or rely on a 3px strip as the only hit target.
+    function exposedAt(px,py){
+        if(busy||disposed||document.elementFromPoint(px,py)!==folder)return null;
+        for(const [i,node] of order.entries()){
+            if(!i)continue;
+            const r=node.pane.getBoundingClientRect(),w=node.pane.offsetWidth,h=node.pane.offsetHeight;
+            if(!w||!h||px<r.left||px>r.right||py<r.top||py>r.bottom)continue;
+            // Hit the rotated stock rectangle rather than its AABB. Scale from
+            // its projected width so the same physical sheet works at UI zoom.
+            const a=pose(node,i).angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+            const zoom=r.width/(Math.abs(w*c)+Math.abs(h*s));
+            const x=(px-r.left-r.width/2)/zoom,y=(py-r.top-r.height/2)/zoom;
+            if(Math.abs(c*x+s*y)<=w/2 && Math.abs(-s*x+c*y)<=h/2)return node.doc.kind;
+        }
+        return null;
+    }
+    folder.addEventListener('click',e=>{
+        const kind=exposedAt(e.clientX,e.clientY);
+        if(kind)select(kind,{switched:true});
+    });
+    // Chromium can retarget a finger tap to the neighbouring foreground
+    // panel and shift the synthetic click by several pixels. Use the original
+    // pointer coordinate, but only commit on an actual tap (never a drag).
+    // Listeners live on this mount's folder + tabs parent and are discarded
+    // with the HUD/modal DOM; they cannot affect another patient or viewport.
+    const surface=bodyHost.closest('#narrativeScroll,.paper-modal')||folder;
+    let edgeTap=null,consumed=null;
+    surface.addEventListener('pointerdown',e=>{
+        consumed=null;edgeTap=null;
+        if(e.pointerType!=='touch'||!e.isPrimary)return;
+        const kind=exposedAt(e.clientX,e.clientY);
+        if(kind)edgeTap={id:e.pointerId,x:e.clientX,y:e.clientY,kind};
+    },true);
+    surface.addEventListener('pointermove',e=>{
+        if(edgeTap?.id===e.pointerId && Math.hypot(e.clientX-edgeTap.x,e.clientY-edgeTap.y)>8)edgeTap=null;
+    },true);
+    surface.addEventListener('pointercancel',()=>{edgeTap=null;},true);
+    surface.addEventListener('pointerup',e=>{
+        const tap=edgeTap;edgeTap=null;
+        if(!tap||tap.id!==e.pointerId||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8||exposedAt(tap.x,tap.y)!==tap.kind)return;
+        consumed={x:e.clientX,y:e.clientY,until:performance.now()+450};select(tap.kind,{switched:true});
+    },true);
+    surface.addEventListener('click',e=>{
+        if(consumed && e.detail>0 && performance.now()<consumed.until && Math.hypot(e.clientX-consumed.x,e.clientY-consumed.y)<25){
+            consumed=null;e.preventDefault();e.stopPropagation();
+        }
+    },true);
+    tabs.addEventListener('keydown',e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
+        const index=docs.findIndex(d=>d.kind===current.doc.kind), count=docs.length;
+        let target;
+        switch(e.key) {
+        case 'ArrowRight': target=(index+1)%count;break;
+        case 'ArrowLeft': target=(index+count-1)%count;break;
+        case 'Home': target=0;break;
+        case 'End': target=count-1;break;
+        default:return;
+        }
+        e.preventDefault(); select(docs[target].kind,{focus:true,switched:true});
+    });
+    phase('idle');select(state.kind);
+    state.dispose=()=>{disposed=true;cancelMotions();};
+    return select;
+}
+
+function closePatientPapers() {
+    // Called when the HUD loses its patient or is disposed. Never mutate the save.
+    if (inlinePapers) {
+        inlinePapers.dispose?.();
+        inlinePapers.tabs?.remove(); inlinePapers.folder?.remove();
+        inlinePapers=null;
+    }
+}
+function restorePatientPaperHost(p) {
+    const host=document.getElementById('patientPaperHost'), tabsHost=document.getElementById('patientFolderTabsHost');
+    if (!p || !host || !tabsHost || host.dataset.patientId!==String(p.uid)) {closePatientPapers();return;}
+    const key=paperPatientKey(p);
+    if (inlinePapers?.key!==key) {
+        closePatientPapers();
+        inlinePapers={key,kind:'chart'};
+    }
+    const state=inlinePapers;
+    if (state.folder?.parentNode===host && state.tabs?.parentNode===tabsHost) return;
+    if (state.kind==='chart') state.chartType=state.folder?.querySelector('.patient-folder-panel .paper-entry')?.dataset.chartType;
+    // A clinical HUD refresh during a flight restores the intended tab rather
+    // than replaying animation against detached patient nodes.
+    state.kind=state.pendingKind||state.kind;state.pendingKind=null;state.dispose?.();
+    state.select=mountPatientFolder(p,tabsHost,host,state);
+}
+function openFullChart(patientId,initialKind='chart') {
+    const p=gameState.patients.find(pp=>pp.uid===patientId);
+    if(!p) return;
+    const host=document.getElementById('patientPaperHost');
+    if(host?.dataset.patientId===String(p.uid)) {
+        restorePatientPaperHost(p);
+        inlinePapers?.select(initialKind,{focus:true,switched:true});
         return;
     }
-    const title = `完整病历 · ${p.name} · ${getSlotLabel(p.slotKey)}`;
-    showModalHTML(`
-        <div class="modal-header"><h2>${escapeHtml(title)}</h2>
-          <button class="modal-close" id="modalClose" aria-label="关闭病历">×</button></div>
-        <div class="modal-body" id="fullChartBody"></div>
-        <div class="modal-actions"><button class="btn-secondary" id="fullChartClose">关闭</button></div>
-    `);
-    renderPatientChart(p, document.getElementById('fullChartBody'), undefined, true);
-    document.getElementById('fullChartClose').addEventListener('click', closeModal);
-    document.getElementById('modalClose').addEventListener('click', closeModal);
+    // A historical, non-HUD reader must not switch the live patient's record.
+    if(gameState.screen==='game')return;
+    const title='病例 · '+p.name+' · '+getSlotLabel(p.slotKey);
+    showModalHTML('<div class="modal-header"><h2>'+escapeHtml(title)+'</h2><button class="modal-close" id="modalClose" aria-label="关闭病历">×</button></div>'+
+        '<div class="archived-folder-tabs"></div><div class="modal-body archived-folder-pages"></div>'+
+        '<div class="modal-actions"><button class="btn-secondary" id="fullChartClose">关闭</button></div>',{panelClass:'paper-modal'});
+    const modal=document.querySelector('#modalBackdrop .paper-modal');
+    mountPatientFolder(p,modal.querySelector('.archived-folder-tabs'),modal.querySelector('.archived-folder-pages'),{kind:initialKind});
+    document.getElementById('fullChartClose').addEventListener('click',closeModal);
+    document.getElementById('modalClose').addEventListener('click',closeModal);
 }
 
 // Interpret only the returned report. Never use the case answer or unreleased results.

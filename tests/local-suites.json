@@ -67,7 +67,9 @@
     ["browser/idle-clinical-hint.cjs"],
     ["browser/hint-visuals.cjs"],
     ["browser/patient-panel-layout.cjs"],
+    ["browser/patient-paper-stack.cjs"],
     ["browser/naiwa-browser.cjs"],
+    ["browser/mobile-department-advance.cjs"],
     ["browser/dept67-browser.cjs"]
   ],
   "observations": [

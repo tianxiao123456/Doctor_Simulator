@@ -895,3 +895,147 @@ body[data-scene="select_dept"] .menu-screen .dept-grid .dept-glitch:enabled:hove
     }
     @keyframes dept67-scan { 0%,100% { transform:translateX(0); } 28% { transform:translateX(2px); } 62% { transform:translateX(-2px); } }
 }
+/* Chart index modeled on physical dividers: the rectangular hit rectangles
+   never overlap. Only the decorative layers have angled shoulders. */
+#patientFolderTabsHost,.archived-folder-tabs { container:folder-tabs / inline-size;min-width:0;width:100%; }
+.patient-folder-tabs {
+    --outline:#38534e;--tab-width:84px;
+    display:flex;align-items:end;position:relative;isolation:isolate;min-width:0;width:100%;
+    padding:0 4px 2px;box-sizing:border-box;overflow-x:auto;overscroll-behavior-x:contain;
+    scrollbar-width:thin;color:#18302d;
+}
+.patient-folder-tabs::before {
+    content:"";position:absolute;inset:auto 0 0;height:5px;pointer-events:none;
+    border:solid var(--outline);border-width:1.5px 1.5px 0;border-radius:5px 5px 0 0;
+    background:linear-gradient(0deg,#20382f24,transparent 60%),var(--stock);z-index:-1;
+}
+.patient-folder-tabs,.patient-folder-tab,.patient-folder,.folder-sheet {
+    --stock:#afd9cc;--accent:#21554b;--paper-ink:#213431;--hint:#def0e8;--leaf-paper:#fffef7;
+}
+:is(.patient-folder-tabs,.patient-folder-tab,.patient-folder,.folder-sheet)[data-kind="lab"] {--stock:#b6cce7;--accent:#2c506c;--hint:#e6edf7;--leaf-paper:#f9fcff;}
+:is(.patient-folder-tabs,.patient-folder-tab,.patient-folder,.folder-sheet)[data-kind="imaging"] {--stock:#d3c1df;--accent:#654777;--hint:#efe8f3;--leaf-paper:#fcfaff;}
+:is(.patient-folder-tabs,.patient-folder-tab,.patient-folder,.folder-sheet)[data-kind="vitals"] {--stock:#e9ca96;--accent:#775125;--hint:#f5ead2;--leaf-paper:#fffbee;}
+:is(.patient-folder-tabs,.patient-folder-tab,.patient-folder,.folder-sheet)[data-kind="history"] {--stock:#e4b7ab;--accent:#7a493e;--hint:#f7e9e2;--leaf-paper:#fff9ed;}
+.patient-folder-tabs button.patient-folder-tab,
+.patient-folder-tabs button.patient-folder-tab:is(:hover,:active,:focus-visible) {
+    all:unset;box-sizing:border-box;position:relative;isolation:isolate;flex:0 1 var(--tab-width);
+    display:grid;place-items:end center;min-width:44px;min-height:44px;cursor:pointer;
+    font:700 14px/1.3 system-ui,sans-serif;color:#233631;touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+}
+.patient-folder-tab::before,.patient-folder-tab::after {
+    content:"";position:absolute;pointer-events:none;z-index:-1;inset:8px -2px 0 0;
+    clip-path:polygon(11% 0,82% 0,88% 8%,100% 100%,0 100%,5% 16%);
+    background:var(--outline);
+}
+.patient-folder-tab::after {
+    inset:10px 0 1.5px 2px;
+    background:linear-gradient(180deg,#fff6,transparent 24%,#27423817 88%,#27423830),
+        repeating-linear-gradient(93deg,transparent 0 2px,#2c423808 2px 3px),var(--stock);
+}
+.patient-folder-tab .folder-tab-label {
+    display:block;box-sizing:border-box;border:1.5px solid transparent;border-radius:4px;
+    margin:0 3px 5px;padding:2px 5px;white-space:nowrap;
+}
+.patient-folder-tabs .patient-folder-tab[aria-selected="true"] {z-index:1;}
+.patient-folder-tab[aria-selected="true"]::before {top:2px;bottom:-2px;}
+.patient-folder-tab[aria-selected="true"]::after {top:4px;bottom:-3px;}
+.patient-folder-tab[aria-selected="true"] .folder-tab-label {
+    margin-bottom:6px;background:linear-gradient(#fff,#f8f6ed);border-color:var(--outline);font-weight:800;
+    box-shadow:0 1px 0 #58635942,inset 0 1px 0 #fff;
+}
+.patient-folder-tab:focus-visible .folder-tab-label {outline:2px solid #163b72;outline-offset:1px;}
+@media(hover:hover) {
+    .patient-folder-tab:hover .folder-tab-label {text-decoration:underline;text-underline-offset:3px;}
+}
+@container folder-tabs (max-width:350px) {
+    .patient-folder-tabs {padding-inline:1px;}
+    .patient-folder-tabs button.patient-folder-tab {font-size:13px;}
+    .patient-folder-tab .folder-tab-label {padding-inline:3px;}
+}
+/* The tray is the entire available reading viewport; long records scroll on
+   their own paper, not on the table. Its constant size keeps clinical actions
+   still when switching between an admission history and a two-line result. */
+#patientPaperHost {min-width:0;min-height:0;width:100%;flex:1 1 0;position:relative;}
+#fullChartBody.patient-folder {
+    --flip-duration:600ms;--folder-gutter:5px;--sheet-count:1;
+    position:absolute;inset:0;isolation:isolate;box-sizing:border-box;min-width:0;min-height:0;
+    overflow:hidden;overflow:clip;border:1px solid #6a7f75;border-radius:5px;color:var(--paper-ink);
+    background:linear-gradient(108deg,#ffffff20,transparent 48%,#263c301d),
+        repeating-linear-gradient(92deg,transparent 0 3px,#283d3309 3px 4px),#879e94;
+    box-shadow:inset 0 1px 2px #ffffff6b,inset 0 -2px 3px #24473b36;
+}
+.folder-sheet {
+    box-sizing:border-box;position:absolute;
+    inset:calc(4px + (var(--sheet-count) - 1)*3.3px) var(--folder-gutter) 4px;
+    min-width:0;min-height:0;margin:0;padding:clamp(8px,1.8%,15px);
+    overflow:auto;scrollbar-width:thin;scrollbar-color:#84958c83 transparent;overscroll-behavior:contain;
+    overflow-wrap:anywhere;border:1px solid #929e90;border-top:3px solid var(--stock);border-radius:2px 3px 3px 3px;
+    background:linear-gradient(110deg,#fff9,transparent 77%,#635b3a05),
+      repeating-linear-gradient(to bottom,transparent 0 27px,rgba(67,94,84,.052) 27px 28px),
+      repeating-linear-gradient(101deg,#86795305 0 1px,transparent 1px 5px),var(--leaf-paper);
+    box-shadow:0 3px 5px rgba(32,45,38,.15),0 1px 0 rgba(32,45,38,.22);
+    transform-origin:46% 18%;line-height:1.65;text-align:start;
+}
+.folder-sheet.folder-backing-sheet,.folder-sheet.folder-transit-sheet {pointer-events:none;scrollbar-width:none;}
+.folder-page-updates #btnInsight {min-height:44px;margin-block:4px;}
+.folder-page-identity .drawer-bar {min-height:24px;}
+.folder-page-identity .patient-name {margin-top:0;}
+.folder-navigation {display:flex;align-items:end;gap:3px;}
+.folder-navigation #patientFolderTabsHost {flex:1 1 auto;}
+.folder-navigation>.folder-close {display:none;}
+.archived-folder-pages {height:min(64dvh,580px);position:relative;min-height:120px;}
+.archived-identity {font-weight:700;color:var(--accent);}
+.patient-folder-tab.folder-picked::after {
+    background:linear-gradient(180deg,#fff9,transparent 35%,#30453822),var(--stock);
+}
+.patient-folder-tab.folder-picked .folder-tab-label {
+    text-decoration:underline;text-underline-offset:4px;
+}
+.patient-folder[data-busy="true"] .patient-folder-panel,.folder-transit-sheet {pointer-events:none;}
+.patient-folder-panel:focus-visible {outline:2px solid var(--accent);outline-offset:-3px;}
+.folder-page-head {
+    display:flex;align-items:baseline;justify-content:space-between;gap:3px 8px;flex-wrap:wrap;
+    padding:0 0 6px;margin-bottom:8px;border-bottom:1px solid #9ca9a0;
+}
+.folder-page-head h3 {margin:0;font:750 18px/1.35 system-ui,sans-serif;color:var(--accent);letter-spacing:.035em;}
+.folder-page-meta {color:#4d5d55;font:600 12px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+.folder-quote {margin:0 0 12px;padding:0 0 0 9px;border:0;border-inline-start:3px solid var(--stock);}
+.folder-quote strong {display:block;color:var(--accent);font:700 12px/1.6 system-ui,sans-serif;}
+.folder-quote p {margin:1px 0 0;color:var(--paper-ink);font:400 16px/1.65 system-ui,sans-serif;white-space:pre-line;}
+.folder-brief {margin:0 0 10px;padding:4px 8px;background:var(--hint);border-left:3px solid var(--accent);color:var(--accent);font-size:14px;font-weight:600;white-space:normal;}
+.folder-alert {background:#f9e5dc;border-color:#a1412d;color:#803627;}
+.patient-folder .paper-entry {font:400 15px/1.65 system-ui,sans-serif;color:var(--paper-ink);overflow-wrap:anywhere;}
+.patient-folder .chart-section {margin:0 0 12px;padding:0;border:0;}
+.patient-folder .chart-section h3,.patient-folder .chart-supplement h3 {margin:0 0 2px;color:var(--accent);font-size:14px;line-height:1.5;}
+.patient-folder .chart-section p,.patient-folder .chart-supplement p,.patient-folder .chart-results dd {color:var(--paper-ink);font:inherit;white-space:pre-line;}
+.patient-folder .chart-supplement {font-size:15px;line-height:1.65;}
+.patient-folder .chart-type-switch {display:inline-flex;flex-wrap:wrap;gap:2px;margin:0 0 10px;border:0;background:none;}
+.patient-folder .chart-type-switch button {min-height:44px;padding:4px 12px;border-radius:4px;font:600 13px/1.35 system-ui,sans-serif;}
+.patient-folder .chart-footnote {border-top:1px dashed #a9b2a9;margin-top:12px;padding-top:7px;color:#46584d;font-size:14px;line-height:1.6;}
+.patient-folder .paper-results {margin:0;}
+.patient-folder dl.paper-results>div {display:block;margin:0 0 12px;border:0;border-bottom:1px solid #a9b2a9;padding:0 0 9px;}
+.patient-folder .paper-results dt {margin:0;color:var(--accent);font-weight:700;}
+.patient-folder .paper-results dd {margin:3px 0 0;font-size:15px;}
+.patient-folder .folder-report-duplicate-label {
+    position:absolute;inline-size:1px;block-size:1px;padding:0;margin:0;
+    overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.patient-folder table.paper-results {width:100%;table-layout:fixed;border-collapse:collapse;text-align:start;font-variant-numeric:tabular-nums;}
+.patient-folder table.paper-results :is(th,td) {
+    padding:7px 6px;border:0;border-bottom:1px solid #97a99f;vertical-align:top;text-align:start;
+    color:var(--paper-ink);font:400 14px/1.6 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+.patient-folder table.paper-results th {color:var(--accent);font-weight:700;}
+.patient-folder table.paper-results th:first-child {width:28%;}
+.patient-folder table.paper-results thead {background:var(--hint);}
+.patient-folder .paper-measured {display:block;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;}
+.patient-folder .paper-results .paper-low {color:#245a91;}
+.patient-folder .paper-entry button.abbrev-tip {min-height:0;padding:0;}
+#modalBackdrop>.paper-modal {width:min(690px,96vw);max-height:94dvh;overflow:auto;}
+.archived-folder-pages {min-height:0;overflow:auto;}
+@media(forced-colors:active) {
+    .patient-folder-tab::before,.patient-folder-tab::after {display:none;}
+    .patient-folder-tab[aria-selected="true"] .folder-tab-label {border-color:Highlight;}
+    .patient-folder .patient-folder-panel {border-color:CanvasText;}
+}

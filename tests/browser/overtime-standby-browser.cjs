@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // User-facing single smart wait button and actual shipped WASM, isolated saves.
 'use strict';
 const assert=require('node:assert/strict');
@@ -15,7 +15,8 @@ async function run(browser,width,height){
   const click=s=>page.locator(s).first()[touch?'tap':'click']();
   const settle=()=>settleAction(page);
   const wait=async()=>{if(touch)await click('#btnMobileMore'); const b=page.locator('#btnWait');await b.waitFor({state:'visible'});assert(await b.isEnabled());assert.equal((await b.textContent()).trim(),'等待');assert.equal(await page.locator('#btnStandby15,#btnStandby30,#btnStandby60').count(),0);await click('#btnWait');await settle();};
-  await page.goto(url);await dismissStartupAnnouncement(page);for(const s of ['#btnCampaign','[data-diff=normal]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext','#btnTutorialDecline','#btnStartShift'])await click(s);
+  await page.goto(url);await dismissStartupAnnouncement(page);for(const s of ['#btnCampaign','[data-diff=normal]','#btnDiffNext','[data-dept=psychiatry]'])await click(s);
+        await enterSelectedShift(page, click);
   await page.waitForSelector('#btnDoctor');await settle();
   const template=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
   const seed=async mode=>{

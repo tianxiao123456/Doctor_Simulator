@@ -3,6 +3,7 @@ function resolveTutorialTargetElement(step) {
     if (step.centered || typeof document === 'undefined') return null;
     if (step.selector) {
         const el = document.querySelector(step.selector);
+        if(el && tutorialState.active && el.closest?.('#patientWorkbench[data-dock-state=collapsed]'))patientDockView?.open();
         if (el) return el;
     }
     if (step.fallbackSelector) {
@@ -55,7 +56,7 @@ function positionTutorialElements(step, layer) {
             // The mobile chart scrolls independently above the workbench.
             // An in-viewport button can still be clipped by the workbench.
             // Use the scroll container bounds, not just the screen/drawer.
-            const scrollParent = targetEl.closest('#narrativeScroll, .bed-list');
+            const scrollParent = targetEl.closest('.patient-folder-panel, #narrativeScroll, #patientWorkbench, .bed-list');
             const scrollRect = bounds(scrollParent);
             const visibleTop = Math.max(8, scrollRect ? scrollRect.top + 8 : 8);
             const visibleBottom = Math.min(vh - 8, scrollRect ? scrollRect.bottom - 8 : vh - 8);
@@ -68,7 +69,7 @@ function positionTutorialElements(step, layer) {
                 }
             }
         } else {
-            const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
+            const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('.patient-folder-panel, #narrativeScroll, #patientWorkbench, .bed-list') : null;
             if (scrollParent && scrollParent !== targetEl && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
                 const pRect = bounds(scrollParent);
                 const tRect = bounds(targetEl);

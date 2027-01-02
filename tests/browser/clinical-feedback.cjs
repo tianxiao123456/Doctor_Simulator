@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Real offline browser regression: isolated contexts and synthetic save fixtures only.
 'use strict';
 const {launchClinicBrowser,createClinicContext,settleAction} = require('../support/browser.cjs');
@@ -17,7 +17,7 @@ async function run(browser,width,height){
     const state=()=>page.evaluate(()=>snapshot.patients[0]);
     const readCorrection=async re=>{assert(await correction.isVisible(),'latest correction must be visible: '+re);assert.match(await correction.innerText(),re)};
     const reload=async()=>{await page.reload();await dismissStartupAnnouncement(page);await click('#btnContinue');await page.waitForSelector('#btnDoctor');await click('[data-slot="wd-01"]');if(touch)await page.waitForSelector('#leftNarrative.drawer-open');await page.waitForSelector('#btnDrug')};
-    await page.goto(url);await dismissStartupAnnouncement(page);await click('#btnCampaign');await click('[data-diff=hard]');await click('#btnDiffNext');await click('[data-dept=general_surgery]');await click('#btnDeptNext');await click('#btnTutorialDecline');await click('#btnStartShift');await page.waitForSelector('#btnDoctor');await settle();
+    await page.goto(url);await dismissStartupAnnouncement(page);await click('#btnCampaign');await click('[data-diff=hard]');await click('#btnDiffNext');await click('[data-dept=general_surgery]');await enterSelectedShift(page, click);await page.waitForSelector('#btnDoctor');await settle();
     const template=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     async function seed(id,hints=false,extras={}){
         const c=await page.evaluate(({key,template,id,hints,extras})=>{

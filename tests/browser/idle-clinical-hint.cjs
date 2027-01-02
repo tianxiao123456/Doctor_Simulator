@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Real offline file:// browser + shipped WASM; wall-clock is controlled only
 // after game boot, not simulation minutes. No clinical state is forged.
 'use strict';
@@ -46,13 +46,10 @@ async function run(browser, mobile, reducedMotion) {
         await page.goto(clinicUrl);await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnCampaign');
         // Use real controls before freezing the clock to preserve transitions.
-        for(const s of ['#btnEndless','[data-diff=easy]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext']) {
+        for(const s of ['#btnEndless','[data-diff=easy]','#btnDiffNext','[data-dept=psychiatry]']) {
             await page.locator(s).click(); await settleAction(page);
         }
-        if(await page.locator('#btnTutorialDecline').isVisible()){
-            await page.locator('#btnTutorialDecline').click();await settleAction(page);
-        }
-        await page.locator('#btnStartShift').click();await settleAction(page);
+        await enterSelectedShift(page, async s=>{await page.locator(s).click();await settleAction(page);});
         await page.waitForSelector('#btnDoctor');
         await page.waitForSelector('#loadingOverlay.is-active,#loadingOverlay.is-fading',{state:'detached'});
         await page.clock.install();

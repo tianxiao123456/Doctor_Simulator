@@ -1,4 +1,4 @@
-const {dismissStartupAnnouncement} = require('../support/browser.cjs');
+const {enterSelectedShift,dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Regression for the reported case. Offline context uses a synthetic game save only.
 'use strict';
 const assert=require('node:assert/strict');
@@ -15,7 +15,8 @@ async function run(browser,width,height){
         const click=s=>page.locator(s).first()[mobile?'tap':'click']();
         const settle=()=>settleAction(page);
         const check=async expected=>{
-            assert.equal(await page.locator('.narrative-meta .pill-info').innerText(),expected);
+            const label=await page.locator('.narrative-meta .pill-info').allTextContents();
+            assert.deepEqual(label,[expected],JSON.stringify(await page.evaluate(()=>({stage:getSelectedPatient()?.label,meta:document.querySelector('.narrative-meta')?.textContent,bed:document.querySelector('[data-slot="wd-01"] .slot-label')?.textContent}))));
             assert.equal(await page.locator('[data-slot="wd-01"] .slot-label').textContent(),expected);
         };
         const resume=async()=>{
@@ -23,7 +24,8 @@ async function run(browser,width,height){
             await click('[data-slot="wd-01"]'); await page.waitForSelector('#btnReassessment');
         };
         await page.goto(url);await dismissStartupAnnouncement(page);
-        for(const s of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext','#btnTutorialDecline','#btnStartShift'])await click(s);
+        for(const s of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]'])await click(s);
+        await enterSelectedShift(page, click);
         await page.waitForSelector('#btnDoctor'); await settle();
         const choice=await page.evaluate(key=>{
             const g=JSON.parse(localStorage.getItem(key)),i=snapshot.cases.findIndex(c=>c.id==='exp_psy_old_carpenter'),c=snapshot.cases[i];
@@ -59,7 +61,7 @@ async function run(browser,width,height){
             assert.equal(await page.locator('[data-slot="wd-01"] .bed-alert').count(),preparing?1:0);
             for (const sel of ['#btnSurgery','#btnTransfer','#btnDrug','#btnDischarge'])
                 assert(await page.locator(sel).isDisabled(),sel);
-            assert(await page.locator('#btnFullChart').isEnabled());
+            assert(await page.locator('[role=tab][data-kind=chart]').isEnabled());
         }
         console.log(width+'x'+height+': drawer and bed label track reassessment before, after, and on reload.');
     }finally{await context.close();}

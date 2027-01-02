@@ -17,22 +17,19 @@ function chartText(p, value) {
     return chars.join('');
 }
 
-function insightBlock(p) {
+function insightAction(p) {
     const level = snapshot.skills.insight;
     const active = level > p.insight;
-    const clues = p.clues.map(id => p.caseData.exams.find(row => row.id === id)).filter(Boolean);
-    const action = level ? `<button type="button" id="btnInsight" ${clinicalActionAttr(p, 'insight', !active || p.inSurgery ? 'disabled' : '')}>
+    return level ? `<button type="button" id="btnInsight" ${clinicalActionAttr(p, 'insight', !active || p.inSurgery ? 'disabled' : '')}>
         ${pixel('lamp')} ${active ? '使用洞察' : '已洞察'} · Lv.${level}</button>` : '';
-    return `<div class="info-block patient-record">
-        <div class="record-heading"><h4>病历</h4>${action}</div>
-        <p class="record-text">${escapeHtml(chartText(p, typeof syncLeadingAge === 'function' ? syncLeadingAge(p.caseData.medicalRecord, p.age) : p.caseData.medicalRecord))}</p>
-        ${p.insight ? `<div class="insight-notes">
-          <strong>洞察 · 原病历摘录</strong>
-          ${clues.map(item => `<p>${escapeHtml(item.displayName)} · ${escapeHtml(item.result)}</p>`).join('') ||
-            '<p>暂无其他检查记录。</p>'}
-          <small>仅供参考，未计入本次检查。</small>
-        </div>` : ''}
-    </div>`;
+}
+
+function renderEarnedInsightNotes(p) {
+    if (!p.insight) return '';
+    const clues = p.clues.map(id => p.caseData.exams.find(row => row.id === id)).filter(Boolean);
+    return `<div class="insight-notes"><strong>洞察 · 原病历摘录</strong>
+      ${clues.map(item => `<p>${escapeHtml(item.displayName)} · ${escapeHtml(item.result)}</p>`).join('') || '<p>暂无其他检查记录。</p>'}
+      <small>仅供参考，未计入本次检查。</small></div>`;
 }
 
 function skillEffect(key, level) {

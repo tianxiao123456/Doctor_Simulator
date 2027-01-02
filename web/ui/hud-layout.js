@@ -8,7 +8,7 @@ function renderHudShell({view,state,mobile,p,queue,narrativeHtml,compact,elapsed
   <div class="game-header"><div class="shift-timeline" aria-hidden="true"><i style="width:${elapsed}%"></i></div>
     <div>
       <div class="dept-title" title="${escapeHtml(deptName)}">${pixel(state.shiftType==="night"?"moon":"sun")} ${compact ? getDeptPrimaryName(state.department) : deptName}<span class="shift-name"> · ${shiftLabel}</span></div>
-      <div class="dept-sub">第${view.level}班 · 候诊${waiting.length}人 ${examining.length ? `<span>· 检查中${examining.length}人</span>` : ''}${referring.length ? `<span>· 转介中${referring.length}人</span>` : ''}</div>
+      <div class="dept-sub"><span class="shift-count-long">第${view.level}班 · 候诊${waiting.length}人</span><span class="shift-count-short" aria-label="第${view.level}班，候诊${waiting.length}人">${view.level}班·候${waiting.length}</span> ${examining.length ? `<span>· 检查中${examining.length}人</span>` : ''}${referring.length ? `<span>· 转介中${referring.length}人</span>` : ''}</div>
     </div>
     <div class="game-header-right">
       <div>
@@ -36,13 +36,6 @@ function renderHudShell({view,state,mobile,p,queue,narrativeHtml,compact,elapsed
     ${renderHudBeds(queue, state.shiftType, state.selectedPatientId)}
     ${renderHudQueue(queue)}
     ${compact ? '</div>' : ''}
-    <aside class="patient-history" id="patientHistory" data-patient-id="${p ? escapeHtml(p.uid) : ''}" aria-labelledby="patientHistoryHeading" tabindex="-1">
-      <div class="patient-history-header">
-        <h2 id="patientHistoryHeading">历史病历</h2>
-        ${p ? `<p>${escapeHtml(p.name)} · ${escapeHtml(getSlotLabel(p.slotKey))}</p>` : ''}
-      </div>
-      <div class="patient-history-body" id="patientHistoryBody">${p ? '' : '<p class="patient-history-empty">选择患者后，在这里查看门急诊与入院记录。</p>'}</div>
-    </aside>
   </div>
   <div class="hud-bottom-dock ${dockHiddenInitial ? 'dock-hidden' : ''}" id="hudBottomDock" ${compact && mobile.drawerOpen ? 'inert' : ''} ${dockHiddenInitial ? 'aria-hidden="true"' : ''}>
     ${doctorButton()}
